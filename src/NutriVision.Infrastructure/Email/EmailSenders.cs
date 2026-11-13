@@ -9,7 +9,7 @@ using NutriVision.Infrastructure.Settings;
 namespace NutriVision.Infrastructure.Email;
 
 /// <summary>Gửi email qua SMTP (cấu hình mục Email trong appsettings / biến môi trường).</summary>
-public class SmtpEmailSender(IOptions<EmailSettings> options) : IEmailSender
+public class SmtpEmailSender(IOptions<EmailSettings> options, ILogger<SmtpEmailSender> logger) : IEmailSender
 {
     private readonly EmailSettings _s = options.Value;
 
@@ -24,8 +24,9 @@ public class SmtpEmailSender(IOptions<EmailSettings> options) : IEmailSender
         using var client = new SmtpClient();
         await client.ConnectAsync(_s.Host, _s.Port, _s.UseStartTls ? SecureSocketOptions.StartTls : SecureSocketOptions.Auto, ct);
         if (!string.IsNullOrEmpty(_s.User)) await client.AuthenticateAsync(_s.User, _s.Password, ct);
-        await client.SendAsync(msg, ct);
+        var reply = await client.SendAsync(msg, ct);
         await client.DisconnectAsync(true, ct);
+        logger.LogInformation("Đã gửi email \"{Subject}\" tới {To} qua {Host} (máy chủ trả lời: {Reply})", subject, toEmail, _s.Host, reply);
     }
 }
 
