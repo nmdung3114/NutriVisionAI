@@ -25,6 +25,7 @@ tests/
 └── NutriVision.IntegrationTests Toàn bộ API qua WebApplicationFactory: kiểm tra các AC trong tài liệu phân tích
 database/schema.sql              Script SQL Server sinh từ migration (idempotent)
 docs/api-contract.md             Hợp đồng API giữa frontend và backend
+docs/tai-lieu-man-hinh-NutriVisionAI.xlsx  Tài liệu 20 màn hình (mỗi sheet 1 màn hình) + mã lỗi API + điểm cần lưu ý
 docs/ai-integration.md           Hợp đồng kết nối dịch vụ AI riêng (Provider=Http) + mock AI server
 docs/pipeline-integration.md     Tích hợp pipeline: quyền, quy ước dữ liệu, nạp tăng dần, đánh giá AI, ghi bảng thực phẩm
 database/pipeline-access.sql     Tài khoản SQL Server quyền tối thiểu cho pipeline
