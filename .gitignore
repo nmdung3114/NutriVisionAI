@@ -106,3 +106,12 @@ $RECYCLE.BIN/
 # NutriVision runtime data (uploads, outbox email dev, SQLite dev DB, logs)
 src/NutriVision.Api/App_Data/
 src/NutriVision.Api/logs/
+
+# Tài liệu đồ án và tài liệu cũ: chỉ giữ trên máy, không đưa lên git
+/Tailieu/
+/NUTRIVISION-API-DOCUMENTATION.md
+/ke_hoach_*.md
+/nutrivision-dashboard-reference.html
+/nutrivision-demo.html
+/schema.sql
+/seed.sql
