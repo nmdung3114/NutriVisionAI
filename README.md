@@ -78,6 +78,8 @@ Tài khoản demo (chỉ seed ở Development): `user@nutrivision.ai / User@123`
 
 Email ở môi trường dev **không gửi thật**: nội dung (kèm link xác thực / đặt lại mật khẩu) được ghi vào `src/NutriVision.Api/App_Data/outbox/*.html` và log.
 
+**Gửi email thật qua Gmail:** chạy `./tools/cau-hinh-email.sh`, nhập Gmail + mật khẩu ứng dụng (tạo tại https://myaccount.google.com/apppasswords, cần bật xác minh 2 bước), rồi khởi động lại backend. Thông tin lưu bằng `dotnet user-secrets` ngoài thư mục dự án, không lên GitHub. Tắt: `./tools/cau-hinh-email.sh --tat`.
+
 ## 3. Cấu hình cho môi trường thật
 
 Mọi khóa bí mật đặt qua biến môi trường (hoặc `dotnet user-secrets`), **không commit vào repo**.
