@@ -115,3 +115,6 @@ src/NutriVision.Api/logs/
 /nutrivision-demo.html
 /schema.sql
 /seed.sql
+
+# File Excel tài liệu màn hình: chỉ giữ trên máy
+docs/*.xlsx
