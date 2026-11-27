@@ -53,6 +53,8 @@ public static partial class SqliteSchemaUpgrader
 
         if (created.Count > 0) logger.LogInformation("SQLite dev: đã tạo bảng mới {Tables}", string.Join(", ", created));
         await AddMissingColumnsAsync(db, created, logger, ct);
+        // Nhật ký cũ còn tên món/kcal/chỉ số cơ thể → làm sạch (idempotent, giống migration LamSachNhatKyHeThong).
+        foreach (var sql in AuditPrivacyScrub.Statements("")) await db.Database.ExecuteSqlRawAsync(sql, ct);
         return created;
     }
 

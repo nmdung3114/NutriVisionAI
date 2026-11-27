@@ -564,3 +564,91 @@ GO
 COMMIT;
 GO
 
+BEGIN TRANSACTION;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261127073337_LamSachNhatKyHeThong'
+)
+BEGIN
+    UPDATE "NhatKyHeThong" SET "ChiTiet" = N'Cập nhật hồ sơ' WHERE "LoaiHanhDong" = 'CAP_NHAT_HO_SO' AND "ChiTiet" LIKE N'Cập nhật hồ sơ:%'
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261127073337_LamSachNhatKyHeThong'
+)
+BEGIN
+    UPDATE "NhatKyHeThong" SET "ChiTiet" = N'Ghi cân nặng' WHERE "LoaiHanhDong" = 'GHI_CAN_NANG' AND "ChiTiet" LIKE N'Ghi cân nặng % kg%'
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261127073337_LamSachNhatKyHeThong'
+)
+BEGIN
+    UPDATE "NhatKyHeThong" SET "ChiTiet" = N'AI nhận diện ảnh bữa ăn' WHERE "LoaiHanhDong" = 'NHAN_DIEN_AI' AND "ChiTiet" LIKE N'AI nhận diện ''%'
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261127073337_LamSachNhatKyHeThong'
+)
+BEGIN
+    UPDATE "NhatKyHeThong" SET "ChiTiet" = N'Thêm bữa nhập tay' WHERE "LoaiHanhDong" = 'XAC_NHAN_BUA_AN' AND "ChiTiet" LIKE N'Thêm bữa nhập tay ''%'
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261127073337_LamSachNhatKyHeThong'
+)
+BEGIN
+    UPDATE "NhatKyHeThong" SET "ChiTiet" = N'Ăn lại bữa đã ghi' WHERE "LoaiHanhDong" = 'XAC_NHAN_BUA_AN' AND "ChiTiet" LIKE N'Ăn lại ''%'
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261127073337_LamSachNhatKyHeThong'
+)
+BEGIN
+    UPDATE "NhatKyHeThong" SET "ChiTiet" = N'Xác nhận bữa ăn' WHERE "LoaiHanhDong" = 'XAC_NHAN_BUA_AN' AND "ChiTiet" LIKE N'Xác nhận bữa ''%'
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261127073337_LamSachNhatKyHeThong'
+)
+BEGIN
+    UPDATE "NhatKyHeThong" SET "ChiTiet" = N'Sửa bữa ăn' WHERE "LoaiHanhDong" = 'SUA_BUA_AN' AND "ChiTiet" LIKE N'Sửa bữa ''%'
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261127073337_LamSachNhatKyHeThong'
+)
+BEGIN
+    UPDATE "NhatKyHeThong" SET "ChiTiet" = N'Xóa bữa ăn' WHERE "LoaiHanhDong" = 'XOA_BUA_AN' AND "ChiTiet" LIKE N'Xóa bữa ''%'
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261127073337_LamSachNhatKyHeThong'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261127073337_LamSachNhatKyHeThong', N'8.0.34');
+END;
+GO
+
+COMMIT;
+GO
+
