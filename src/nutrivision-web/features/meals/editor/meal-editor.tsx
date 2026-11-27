@@ -7,7 +7,6 @@ import { toast } from "sonner";
 import { AlertTriangle, Check, History, Info, PenLine, Sparkles, Undo2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
@@ -17,19 +16,21 @@ import { useProfile, useUnits } from "@/hooks/use-api";
 import { mealsApi } from "@/lib/api/meals";
 import { ApiError, errorMessage } from "@/lib/api/errors";
 import { MEAL_TYPES } from "@/lib/meal";
-import { todayStr } from "@/lib/date";
-import { cn } from "@/lib/utils";
+import { formatDayMonth, todayStr } from "@/lib/date";
 import type { Food, LoaiBuaAn, Meal, Nutrition } from "@/types/api";
 import { AddComponent } from "./add-component";
 import { ComponentRow } from "./component-row";
 import { NutritionSummary } from "./nutrition-summary";
+import { NoteChip, PAPER_DIALOG, PAPER_DIALOG_TITLE } from "../notebook-ui";
 import {
+  aiOriginalLines,
   blankRow,
   isDirty,
   mealToState,
   normalizeConfidence,
   per100FromNutrition,
   rowFromFood,
+  rowNeedsData,
   toUpsert,
   totalNutrition,
   validateState,
@@ -52,11 +53,11 @@ interface Props {
 
 function ConfidenceBadge({ value }: { value: number | null }) {
   if (value === null) return null;
-  const tone = value >= 80 ? "bg-brand-100 text-brand-700" : value >= 50 ? "bg-yellow/30 text-warn" : "bg-orange/20 text-danger-strong";
+  const tone = value >= 80 ? "ok" : value >= 50 ? "warn" : "bad";
   return (
-    <Badge className={cn("gap-1 rounded-full px-2.5 py-1 text-xs font-bold", tone)} title="Độ tin cậy của AI">
+    <NoteChip tone={tone} title="Độ tin cậy của AI">
       <Sparkles className="size-3.5" /> AI tin cậy {value}%
-    </Badge>
+    </NoteChip>
   );
 }
 
@@ -178,7 +179,7 @@ export function MealEditor({ mode, meal, initialLoai = "Trua", failedNotice, onE
         onExit?.();
       } else {
         const confetti = (await import("canvas-confetti")).default;
-        void confetti({ particleCount: 120, spread: 75, origin: { y: 0.7 }, colors: ["#21b45a", "#ffc934", "#ff795e", "#4b9cf5"] });
+        void confetti({ particleCount: 120, spread: 75, origin: { y: 0.7 }, colors: ["#3f8a4a", "#f2b705", "#c8102e", "#3f93d1"] });
         router.push("/meals");
       }
     },
@@ -246,130 +247,155 @@ export function MealEditor({ mode, meal, initialLoai = "Trua", failedNotice, onE
   const canRevert = (mode === "draft" && !!meal && !aiFailed && hasAi) || (mode === "edit" && hasAi);
   const saveLabel = mode === "edit" ? "LƯU THAY ĐỔI" : "XÁC NHẬN VÀ LƯU BỮA ĂN";
 
+  const missingNames = state.rows.filter(rowNeedsData).map((r) => r.tenThanhPhan.trim()).filter(Boolean);
+  const loaiShort = MEAL_TYPES.find((t) => t.value === state.loaiBuaAn)?.short.toLowerCase() ?? "";
+
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       {aiFailed && (
-        <div className="flex gap-3 rounded-2xl border border-orange/50 bg-orange/10 p-4" role="alert">
-          <AlertTriangle className="mt-0.5 size-5 shrink-0 text-danger-strong" />
-          <div className="text-sm">
-            <p className="font-bold text-danger-strong">AI chưa nhận diện được món ăn trong ảnh</p>
-            <p className="text-danger-strong/90">{failedNotice || "Bạn hãy nhập tên món và các thành phần thủ công. Ảnh đã tải lên vẫn được giữ cho bữa ăn này."}</p>
-          </div>
+        <div className="sticky-note sticky-pink motion-reduce:rotate-0" role="alert">
+          <span className="pin" />
+          <h4 className="flex items-center gap-2 text-ptit-deep">
+            <AlertTriangle className="size-4" /> AI chưa nhận diện được món ăn trong ảnh
+          </h4>
+          <p>{failedNotice || "Bạn hãy nhập tên món và các thành phần thủ công. Ảnh đã tải lên vẫn được giữ cho bữa ăn này."}</p>
         </div>
       )}
 
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)] lg:items-start">
+      <div className="grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)] lg:items-start xl:grid-cols-[330px_minmax(0,1fr)]">
         {/* Cột trái */}
-        <div className="space-y-4 lg:sticky lg:top-20">
+        <div className="grid gap-6 lg:sticky lg:top-20">
           {mode !== "manual" && (
-            <div className="overflow-hidden rounded-2xl border bg-card shadow-soft">
-              <SafeImage src={meal?.hinhAnhUrl} alt={meal?.tenMonAn || "Ảnh bữa ăn"} className="aspect-[4/3] w-full" />
-            </div>
+            <figure className="polaroid mx-auto mt-2 w-full max-w-[320px] lg:max-w-none">
+              <span aria-hidden className="tape" />
+              <SafeImage src={meal?.hinhAnhUrl} alt={meal?.tenMonAn || "Ảnh bữa ăn"} fallbackLabel="chưa có ảnh" className="aspect-[4/3] w-full rounded-[2px]" />
+              <figcaption>
+                bữa {loaiShort} · {formatDayMonth(state.ngayAn)}
+              </figcaption>
+            </figure>
           )}
-          <NutritionSummary total={total} target={target} />
+          <NutritionSummary total={total} target={target} missing={missingNames} />
         </div>
 
-        {/* Cột phải */}
-        <div className="space-y-4">
-          <div className="rounded-2xl border bg-card p-4 shadow-soft sm:p-5">
-            <div className="flex flex-wrap items-start justify-between gap-2">
-              <div className="flex flex-wrap items-center gap-2">
-                {meal?.taoTuAI && <ConfidenceBadge value={confidence} />}
-                {mode === "manual" && (
-                  <Badge variant="secondary" className="gap-1 rounded-full px-2.5 py-1">
-                    <PenLine className="size-3.5" /> Nhập tay
-                  </Badge>
-                )}
-                {meal?.nguoiDungCoSua && <Badge variant="outline" className="rounded-full">Đã chỉnh sửa</Badge>}
-              </div>
-              {canRevert && (
-                <Button type="button" variant="outline" size="sm" onClick={() => setDialog("revert")} disabled={busy}>
-                  <Undo2 /> Hoàn tác AI gốc
+        {/* Cột phải: trang vở */}
+        <section className="paper-card notebook punched relative pb-5 pr-3 pt-6 sm:pr-6" aria-label="Thông tin bữa ăn">
+          <span aria-hidden className="tape tape-right" />
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              {meal?.taoTuAI && <ConfidenceBadge value={confidence} />}
+              {mode === "manual" && (
+                <NoteChip tone="info">
+                  <PenLine className="size-3.5" /> Nhập tay
+                </NoteChip>
+              )}
+              {meal?.nguoiDungCoSua && <NoteChip tone="info">Đã chỉnh sửa</NoteChip>}
+            </div>
+            {canRevert && (
+              <Button type="button" variant="ghost" size="sm" onClick={() => setDialog("revert")} disabled={busy}>
+                <Undo2 /> Hoàn tác AI gốc
+              </Button>
+            )}
+          </div>
+
+          <div className="mt-2">
+            <label htmlFor="tenMonAn" className={editingName ? "font-hand text-base text-ink-2" : "sr-only"}>
+              Tên món ăn
+            </label>
+            {editingName ? (
+              <Input
+                id="tenMonAn"
+                ref={nameRef}
+                autoFocus
+                value={state.tenMonAn}
+                maxLength={200}
+                onChange={(e) => patch({ tenMonAn: e.target.value })}
+                onBlur={() => state.tenMonAn.trim() && setEditingName(false)}
+                onKeyDown={(e) => e.key === "Enter" && state.tenMonAn.trim() && setEditingName(false)}
+                placeholder="Ví dụ: Cơm gà xối mỡ"
+                className="mt-1 h-12 font-hand text-2xl md:text-2xl"
+                aria-invalid={!!validation?.tenMonAn}
+              />
+            ) : (
+              <div className="flex items-center gap-2">
+                <h2 id="tenMonAn" className="min-w-0 font-hand text-[28px] leading-tight sm:text-[34px]">
+                  {state.tenMonAn}
+                </h2>
+                <Button type="button" variant="secondary" size="icon" onClick={() => setEditingName(true)} aria-label="Sửa tên món ăn" className="size-[34px] shrink-0 rounded-full bg-sheet">
+                  <PenLine className="size-4" />
                 </Button>
-              )}
-            </div>
+              </div>
+            )}
+            {validation?.tenMonAn && (
+              <p role="alert" className="mt-1 text-xs font-medium text-destructive">
+                {validation.tenMonAn}
+              </p>
+            )}
+            {meal?.aiGoc?.tenMonAn && meal.aiGoc.tenMonAn !== state.tenMonAn && (
+              <p className="serif-note mt-1 text-sm">AI đoán: “{meal.aiGoc.tenMonAn}”.</p>
+            )}
+          </div>
 
-            <div className="mt-3">
-              <label htmlFor="tenMonAn" className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                Tên món ăn
+          <div className="mt-4 grid gap-x-6 gap-y-3 sm:max-w-[460px] sm:grid-cols-2">
+            <div>
+              <label className="font-hand text-base text-ink-2" htmlFor="loaiBuaAn">
+                Loại bữa
               </label>
-              {editingName ? (
-                <Input
-                  id="tenMonAn"
-                  ref={nameRef}
-                  autoFocus
-                  value={state.tenMonAn}
-                  maxLength={200}
-                  onChange={(e) => patch({ tenMonAn: e.target.value })}
-                  onBlur={() => state.tenMonAn.trim() && setEditingName(false)}
-                  onKeyDown={(e) => e.key === "Enter" && state.tenMonAn.trim() && setEditingName(false)}
-                  placeholder="Ví dụ: Cơm gà xối mỡ"
-                  className="mt-1 h-11 text-lg font-bold"
-                  aria-invalid={!!validation?.tenMonAn}
-                />
-              ) : (
-                <div className="mt-1 flex items-center gap-2">
-                  <h2 id="tenMonAn" className="min-w-0 flex-1 truncate text-2xl font-extrabold">
-                    {state.tenMonAn}
-                  </h2>
-                  <Button type="button" variant="ghost" size="icon" onClick={() => setEditingName(true)} aria-label="Sửa tên món ăn">
-                    <PenLine className="size-4" />
-                  </Button>
-                </div>
-              )}
-              {validation?.tenMonAn && (
-                <p role="alert" className="mt-1 text-xs font-medium text-destructive">
-                  {validation.tenMonAn}
-                </p>
-              )}
+              <Select value={state.loaiBuaAn} onValueChange={(v) => patch({ loaiBuaAn: v as LoaiBuaAn })}>
+                <SelectTrigger id="loaiBuaAn" className="mt-1 h-10 w-full rounded-none border-0 border-b-2 border-dotted border-grid-strong bg-transparent px-0.5 shadow-none dark:bg-transparent">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {MEAL_TYPES.map((t) => (
+                    <SelectItem key={t.value} value={t.value}>
+                      {t.emoji} {t.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
-
-            <div className="mt-4 grid grid-cols-2 gap-3 sm:max-w-md">
-              <div>
-                <label className="text-xs font-semibold text-muted-foreground" htmlFor="loaiBuaAn">
-                  Loại bữa
-                </label>
-                <Select value={state.loaiBuaAn} onValueChange={(v) => patch({ loaiBuaAn: v as LoaiBuaAn })}>
-                  <SelectTrigger id="loaiBuaAn" className="mt-1 h-10 w-full">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {MEAL_TYPES.map((t) => (
-                      <SelectItem key={t.value} value={t.value}>
-                        {t.emoji} {t.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div>
-                <label className="text-xs font-semibold text-muted-foreground" htmlFor="ngayAn">
-                  Ngày ăn
-                </label>
-                <Input id="ngayAn" type="date" max={todayStr()} value={state.ngayAn} onChange={(e) => patch({ ngayAn: e.target.value || todayStr() })} className="mt-1 h-10" />
-              </div>
+            <div>
+              <label className="font-hand text-base text-ink-2" htmlFor="ngayAn">
+                Ngày ăn
+              </label>
+              <Input
+                id="ngayAn"
+                type="date"
+                max={todayStr()}
+                value={state.ngayAn}
+                onChange={(e) => patch({ ngayAn: e.target.value || todayStr() })}
+                className="mt-1 h-10 rounded-none border-0 border-b-2 border-dotted border-grid-strong bg-transparent px-0.5 dark:bg-transparent"
+              />
             </div>
           </div>
 
-          <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <h3 className="text-lg font-extrabold">Thành phần ({state.rows.length})</h3>
-              {units.isLoading && <Skeleton className="h-5 w-24" />}
-            </div>
+          <div className="mt-6 flex items-center justify-between gap-2">
+            <h3 className="h-card text-[21px]">Thành phần ({state.rows.length})</h3>
+            {units.isLoading && <Skeleton className="h-5 w-24" />}
+          </div>
+          <div className="mb-2 mt-3">
             <AddComponent onPickFood={addFood} onAddCustom={addCustom} />
-            {validation?.general && (
-              <p role="alert" className="flex items-center gap-1.5 text-sm font-medium text-destructive">
-                <Info className="size-4" /> {validation.general}
-              </p>
-            )}
-            {state.rows.length === 0 ? (
-              <EmptyState
-                className="py-8"
-                title={mode === "manual" || aiFailed ? "Hãy thêm thành phần cho món ăn" : "Chưa có thành phần nào"}
-                description="Tìm thực phẩm ở ô phía trên để thêm vào bữa ăn, sau đó nhập khẩu phần và đơn vị."
-              />
-            ) : (
-              <ul className="space-y-3">
+          </div>
+          {validation?.general && (
+            <p role="alert" className="flex items-center gap-1.5 text-sm font-medium text-destructive">
+              <Info className="size-4" /> {validation.general}
+            </p>
+          )}
+          {state.rows.length === 0 ? (
+            <EmptyState
+              className="mt-3 bg-sheet/70 py-8"
+              title={mode === "manual" || aiFailed ? "Hãy thêm thành phần cho món ăn" : "Chưa có thành phần nào"}
+              description="Tìm thực phẩm ở ô phía trên để thêm vào bữa ăn, sau đó nhập khẩu phần và đơn vị."
+            />
+          ) : (
+            <div className="mt-2">
+              <div aria-hidden className="hidden grid-cols-[minmax(0,1.7fr)_86px_112px_minmax(0,1.5fr)_38px] gap-2.5 border-b-2 border-ink px-1 py-1.5 font-hand text-base text-ink-2 md:grid">
+                <span>Thành phần</span>
+                <span>Khẩu phần</span>
+                <span>Đơn vị</span>
+                <span>Dinh dưỡng (tạm tính)</span>
+                <span />
+              </div>
+              <ul aria-label="Danh sách thành phần">
                 {state.rows.map((r, i) => (
                   <ComponentRow
                     key={r.key}
@@ -386,38 +412,47 @@ export function MealEditor({ mode, meal, initialLoai = "Trua", failedNotice, onE
                   />
                 ))}
               </ul>
-            )}
-          </div>
-        </div>
+            </div>
+          )}
+        </section>
       </div>
 
       {/* Thanh hành động */}
-      <div className="sticky bottom-[84px] z-20 -mx-1 flex items-center justify-between gap-3 rounded-2xl border bg-card/95 p-3 shadow-lg backdrop-blur lg:bottom-4">
-        <Button type="button" variant="outline" onClick={onCancelClick} disabled={busy} className="border-destructive/40 text-destructive hover:bg-destructive/10">
+      <div className="sticky bottom-[84px] z-20 flex items-center justify-between gap-2 rounded-wobble border-[1.5px] border-rule bg-sheet px-2.5 py-2 shadow-lift sm:gap-3 sm:px-4 sm:py-3 lg:bottom-4">
+        <Button type="button" variant="secondary" onClick={onCancelClick} disabled={busy} className="border-ptit/30 bg-ptit-soft px-3 text-ptit-deep hover:bg-ptit-soft/70 sm:px-4">
           <X /> {mode === "edit" ? "HỦY CHỈNH SỬA" : "HỦY BỎ"}
         </Button>
-        <Button type="button" size="lg" onClick={onSave} disabled={busy} className="flex-1 font-extrabold sm:flex-none sm:px-8">
+        <Button type="button" size="lg" onClick={onSave} disabled={busy} className="min-w-0 flex-1 px-3 text-[13px] font-extrabold sm:flex-none sm:px-8 sm:text-base">
           {save.isPending ? (
             <>
               <History className="animate-spin" /> Đang lưu…
             </>
           ) : (
             <>
-              <Check /> {saveLabel}
+              <Check />
+              <span className="truncate sm:hidden">{mode === "edit" ? "LƯU THAY ĐỔI" : "XÁC NHẬN & LƯU"}</span>
+              <span className="hidden sm:inline">{saveLabel}</span>
             </>
           )}
         </Button>
       </div>
 
       <AlertDialog open={dialog === "revert"} onOpenChange={(o) => !o && setDialog(null)}>
-        <AlertDialogContent>
+        <AlertDialogContent className={PAPER_DIALOG}>
+          <span aria-hidden className="tape" />
           <AlertDialogHeader>
-            <AlertDialogTitle>Hoàn tác về kết quả AI gốc?</AlertDialogTitle>
+            <AlertDialogTitle className={PAPER_DIALOG_TITLE}>Hoàn tác về kết quả AI gốc?</AlertDialogTitle>
             <AlertDialogDescription>Tên món và các thành phần sẽ được khôi phục như AI nhận diện ban đầu. Mọi chỉnh sửa của bạn sẽ mất.</AlertDialogDescription>
           </AlertDialogHeader>
+          {meal?.aiGoc && (
+            <div className="sticky-note sticky-blue -rotate-[0.6deg] text-sm motion-reduce:rotate-0">
+              <b>AI gốc:</b> “{meal.aiGoc.tenMonAn}”{meal.aiGoc.thanhPhan.length > 0 && <> – {aiOriginalLines(meal.aiGoc).join(", ")}.</>}
+            </div>
+          )}
           <AlertDialogFooter>
-            <AlertDialogCancel>Giữ chỉnh sửa</AlertDialogCancel>
+            <AlertDialogCancel variant="ghost">Giữ chỉnh sửa</AlertDialogCancel>
             <AlertDialogAction
+              variant="ptit"
               onClick={(e) => {
                 e.preventDefault();
                 revert.mutate();
@@ -430,17 +465,18 @@ export function MealEditor({ mode, meal, initialLoai = "Trua", failedNotice, onE
       </AlertDialog>
 
       <AlertDialog open={dialog === "cancel"} onOpenChange={(o) => !o && setDialog(null)}>
-        <AlertDialogContent>
+        <AlertDialogContent className={PAPER_DIALOG}>
+          <span aria-hidden className="tape tape-red" />
           <AlertDialogHeader>
-            <AlertDialogTitle>{mode === "edit" ? "Bỏ các thay đổi?" : "Hủy bỏ bữa ăn này?"}</AlertDialogTitle>
+            <AlertDialogTitle className={PAPER_DIALOG_TITLE}>{mode === "edit" ? "Bỏ các thay đổi?" : "Hủy bỏ bữa ăn này?"}</AlertDialogTitle>
             <AlertDialogDescription>
               {mode === "draft" ? "Bản nháp và ảnh đã tải lên sẽ bị xóa. Bạn không thể khôi phục." : mode === "edit" ? "Các chỉnh sửa chưa lưu sẽ bị bỏ." : "Dữ liệu bạn đã nhập sẽ không được lưu."}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Tiếp tục chỉnh sửa</AlertDialogCancel>
+            <AlertDialogCancel variant="ghost">Tiếp tục chỉnh sửa</AlertDialogCancel>
             <AlertDialogAction
-              className="bg-destructive text-white hover:bg-destructive/90"
+              variant="ptit"
               onClick={(e) => {
                 e.preventDefault();
                 if (mode === "edit") {

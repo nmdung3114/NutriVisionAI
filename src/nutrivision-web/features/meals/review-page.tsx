@@ -1,20 +1,30 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { PageHeader } from "@/components/shared/page-header";
 import { PageSkeleton } from "@/components/layout/app-shell";
 import { ErrorState } from "@/components/shared/error-state";
 import { useMeal } from "@/hooks/use-api";
 import { isMealType } from "@/lib/meal";
 import { MealEditor } from "./editor/meal-editor";
 import { scanNoticeKey } from "./scan-page";
+import { NoteChip, NotebookHead } from "./notebook-ui";
+
+const crumb = (
+  <>
+    <Link href="/meals/new" className="underline-offset-2 hover:underline">
+      Ghi bữa ăn
+    </Link>{" "}
+    › Bước 2/2
+  </>
+);
 
 function ManualMode() {
   const q = useSearchParams().get("loai");
   return (
     <>
-      <PageHeader title="Nhập tay món ăn" description="Nhập tên món, thành phần và khẩu phần – hệ thống sẽ tính dinh dưỡng giúp bạn." />
+      <NotebookHead title="Nhập tay" highlight="món ăn" note="Nhập tên món, thành phần và khẩu phần – hệ thống sẽ tính dinh dưỡng giúp bạn." />
       <MealEditor mode="manual" initialLoai={isMealType(q) ? q : "Trua"} />
     </>
   );
@@ -42,7 +52,13 @@ function DraftMode({ id }: { id: string }) {
   if (data.daXacNhan) return <PageSkeleton />;
   return (
     <>
-      <PageHeader title="Kiểm tra và hiệu chỉnh" description="Bước 2/2 · Xem lại kết quả nhận diện, chỉnh sửa trước khi lưu chính thức." />
+      <NotebookHead
+        crumb={crumb}
+        title="Kiểm tra và"
+        highlight="hiệu chỉnh"
+        note="Bước 2/2 · Xem lại kết quả nhận diện, chỉnh sửa trước khi lưu chính thức."
+        actions={<NoteChip tone="info">Bản nháp · chưa tính vào hôm nay</NoteChip>}
+      />
       <MealEditor mode="draft" meal={data} failedNotice={data.aiThatBai ? (data.thongBaoAI ?? notice ?? "AI không nhận diện được món ăn.") : notice} />
     </>
   );

@@ -65,19 +65,19 @@ export function ResolverPanel({
   };
 
   return (
-    <div className="mt-3 rounded-xl border border-orange/40 bg-orange/10 p-3 text-sm" role="group" aria-label={`Bổ sung dữ liệu dinh dưỡng cho ${name}`}>
-      <p className="flex items-start gap-2 font-semibold text-danger-strong">
-        <AlertTriangle className="mt-0.5 size-4 shrink-0" />
+    <div className="mb-1 mt-3 -rotate-[0.4deg] rounded-[2px_2px_16px_2px] bg-sticky-pink px-4 py-3.5 text-sm text-ink shadow-[0_10px_16px_-12px_rgba(155,13,36,.45)] motion-reduce:rotate-0" role="group" aria-label={`Bổ sung dữ liệu dinh dưỡng cho ${name}`}>
+      <p className="flex items-start gap-2 font-hand text-lg leading-snug text-ptit-deep">
+        <AlertTriangle className="mt-1 size-4 shrink-0" />
         Chưa có dữ liệu dinh dưỡng cho &quot;{name || "thành phần này"}&quot;
       </p>
       <div className="mt-2 flex flex-wrap gap-2">
-        <Button type="button" size="sm" variant={mode === "match" ? "default" : "outline"} onClick={() => setMode(mode === "match" ? "idle" : "match")}>
+        <Button type="button" size="sm" variant={mode === "match" ? "outline" : "ghost"} aria-pressed={mode === "match"} onClick={() => setMode(mode === "match" ? "idle" : "match")}>
           <Search /> Chọn thực phẩm gần đúng
         </Button>
-        <Button type="button" size="sm" variant={mode === "manual" ? "default" : "outline"} onClick={() => setMode(mode === "manual" ? "idle" : "manual")}>
+        <Button type="button" size="sm" variant={mode === "manual" ? "outline" : "ghost"} aria-pressed={mode === "manual"} onClick={() => setMode(mode === "manual" ? "idle" : "manual")}>
           <PenLine /> Nhập tay (trên 100g)
         </Button>
-        <Button type="button" size="sm" variant="ghost" className="text-destructive" onClick={onRemove}>
+        <Button type="button" size="sm" variant="ghost" className="text-ptit hover:bg-ptit-soft hover:text-ptit" onClick={onRemove}>
           <Trash2 /> Xóa
         </Button>
       </div>
@@ -85,9 +85,9 @@ export function ResolverPanel({
       {mode === "match" && (
         <div className="mt-3">
           {match.isLoading ? (
-            <Skeleton className="h-16 rounded-lg" />
+            <Skeleton className="h-16 rounded-lg bg-sheet/60" />
           ) : !match.data?.length ? (
-            <p className="text-muted-foreground">Không có gợi ý gần đúng. Hãy nhập tay hoặc xóa thành phần này.</p>
+            <p className="text-ink-2">Không có gợi ý gần đúng. Hãy nhập tay hoặc xóa thành phần này.</p>
           ) : (
             <ul className="space-y-1.5">
               {match.data.map((m) => (
@@ -95,15 +95,15 @@ export function ResolverPanel({
                   <button
                     type="button"
                     onClick={() => onPickFood(m.food)}
-                    className="flex w-full items-center justify-between gap-3 rounded-lg border bg-card px-3 py-2 text-left hover:border-primary hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
+                    className="flex w-full items-center justify-between gap-3 rounded-[9px] border border-ptit/20 bg-sheet px-3 py-2 text-left hover:border-leaf hover:bg-leaf-soft focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <span className="min-w-0">
                       <span className="block truncate font-semibold">{m.food.tenThucPham}</span>
-                      <span className="block text-xs text-muted-foreground">
+                      <span className="block text-xs tabular-nums text-pencil">
                         {fmt(m.food.caloTren100g)} kcal/100g · Độ giống {Math.round(m.diem * 100)}%
                       </span>
                     </span>
-                    <span className="shrink-0 text-xs font-bold text-primary">Chọn</span>
+                    <span className="shrink-0 rounded-[9px] bg-primary px-3 py-1 text-xs font-bold text-primary-foreground shadow-[0_2px_0_var(--leaf-deep)]">Chọn</span>
                   </button>
                 </li>
               ))}
@@ -116,13 +116,13 @@ export function ResolverPanel({
         <div className="mt-3 space-y-2">
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
             {FIELDS.map((f) => (
-              <label key={f.key} className="block text-xs font-medium text-muted-foreground">
+              <label key={f.key} className="block text-[12.5px] font-medium text-ink-2">
                 {f.label}
                 <Input
                   inputMode="decimal"
                   value={vals[f.key]}
                   onChange={(e) => setVals((v) => ({ ...v, [f.key]: e.target.value }))}
-                  className="mt-1 h-9 bg-card"
+                  className="mt-1 h-9"
                   placeholder="0"
                   aria-label={`${f.label} trên 100g`}
                 />

@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { Camera, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { cn } from "@/lib/utils";
+import { PAPER_DIALOG, PAPER_DIALOG_TITLE } from "./notebook-ui";
 
 /** Viewfinder dùng getUserMedia; chụp frame ra File JPEG. */
 export function CameraDialog({ open, onOpenChange, onCapture }: { open: boolean; onOpenChange: (o: boolean) => void; onCapture: (f: File) => void }) {
@@ -65,27 +67,35 @@ export function CameraDialog({ open, onOpenChange, onCapture }: { open: boolean;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-xl">
+      <DialogContent className={cn(PAPER_DIALOG, "max-w-xl")}>
+        <span aria-hidden className="tape" />
         <DialogHeader>
-          <DialogTitle>Chụp ảnh bữa ăn</DialogTitle>
+          <DialogTitle className={PAPER_DIALOG_TITLE}>Chụp ảnh bữa ăn</DialogTitle>
           <DialogDescription>Đặt món ăn vào khung hình rồi bấm chụp.</DialogDescription>
         </DialogHeader>
         {error ? (
-          <p role="alert" className="rounded-xl bg-red-50 p-4 text-sm text-red-700">
+          <p role="alert" className="rounded-xl border-[1.5px] border-ptit/30 bg-ptit-soft p-4 text-sm text-ptit-deep">
             {error}
           </p>
         ) : (
-          <div className="relative overflow-hidden rounded-2xl bg-black">
+          <div className="relative overflow-hidden rounded-[10px] bg-[#2f2c27]">
             <video ref={videoRef} playsInline muted className="aspect-[4/3] w-full object-cover" />
-            {!ready && <div className="absolute inset-0 flex items-center justify-center text-sm text-white/80">Đang mở camera…</div>}
+            {!ready && <div className="absolute inset-0 flex items-center justify-center font-hand text-xl text-[#e9e2d3]">Đang mở camera…</div>}
+            <div aria-hidden className="pointer-events-none absolute inset-4 opacity-75">
+              {["left-0 top-0", "right-0 top-0 rotate-90", "bottom-0 right-0 rotate-180", "bottom-0 left-0 -rotate-90"].map((c) => (
+                <svg key={c} viewBox="0 0 36 36" className={cn("absolute size-8", c)}>
+                  <path d="M3 33 Q1.5 12 3.5 4.5 Q9 2 33 3" fill="none" stroke="#fff" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              ))}
+            </div>
           </div>
         )}
-        <div className="flex justify-end gap-2">
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
+        <div className="flex flex-wrap justify-end gap-2">
+          <Button variant="ghost" onClick={() => onOpenChange(false)}>
             Đóng
           </Button>
           {!error && (
-            <Button onClick={snap} disabled={!ready}>
+            <Button variant="ptit" onClick={snap} disabled={!ready}>
               <Camera /> Chụp
             </Button>
           )}

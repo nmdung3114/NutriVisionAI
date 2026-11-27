@@ -1,13 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { AlertCircle, Camera, ImagePlus, Loader2, PenLine, ScanLine, Trash2, UploadCloud, X } from "lucide-react";
+import { AlertCircle, Camera, Check, ImagePlus, Loader2, PenLine, ScanLine, Trash2, UploadCloud, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { PageHeader } from "@/components/shared/page-header";
 import { mealsApi } from "@/lib/api/meals";
 import { ApiError, errorHint, errorMessage } from "@/lib/api/errors";
 import { formatBytes, validateMealImage } from "@/lib/image";
@@ -17,6 +16,11 @@ import { ScanOverlay, ScanSteps } from "./scan-overlay";
 import { cn } from "@/lib/utils";
 import type { LoaiBuaAn } from "@/types/api";
 import { CameraDialog } from "./camera-dialog";
+import { NoteChip, NotebookHead, PencilBar } from "./notebook-ui";
+import { formatDayMonth, todayStr } from "@/lib/date";
+
+/** Khung giờ gợi ý theo `mealTypeByHour` trong lib/meal. */
+const MEAL_HOURS: Record<LoaiBuaAn, string> = { Sang: "6:00 – 10:00", Trua: "11:00 – 14:00", Toi: "18:00 – 21:00", Phu: "giờ khác" };
 
 interface Picked {
   file: File;
@@ -105,130 +109,216 @@ export function ScanPage() {
     }
   };
 
-  return (
-    <div className="mx-auto max-w-3xl">
-      <PageHeader title="Thêm bữa ăn" description="Bước 1/2 · Chọn loại bữa và tải ảnh để AI nhận diện món ăn." />
+  const loaiShort = MEAL_TYPES.find((t) => t.value === loai)?.short.toLowerCase() ?? "";
+  const openCamera = () => {
+    const coarse = window.matchMedia("(pointer: coarse)").matches;
+    if (!coarse && "mediaDevices" in navigator) setCamera(true);
+    else captureRef.current?.click();
+  };
 
-      <fieldset className="mb-5">
-        <legend className="mb-2 text-sm font-bold">Loại bữa ăn</legend>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" role="radiogroup">
-          {MEAL_TYPES.map((t) => (
-            <button
-              key={t.value}
-              type="button"
-              role="radio"
-              aria-checked={loai === t.value}
-              onClick={() => setLoai(t.value)}
+  return (
+    <div>
+      <NotebookHead
+        crumb={
+          <>
+            <Link href="/dashboard" className="underline-offset-2 hover:underline">
+              Tổng quan
+            </Link>{" "}
+            › Ghi bữa ăn
+          </>
+        }
+        title="Hôm nay mình ăn gì?"
+        highlight="Ghi lại nhé"
+        note="Bước 1/2 · Chọn loại bữa và tải ảnh để AI nhận diện món ăn."
+        actions={
+          <Button type="button" variant="outline" disabled={scanning} onClick={() => router.push(`/meals/review/new?mode=manual&loai=${loai}`)}>
+            <PenLine /> Nhập tay món ăn
+          </Button>
+        }
+      />
+
+      <div className="grid items-start gap-7 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+        <section className="paper-card notebook punched relative pb-5 pr-4 pt-6 sm:pr-6" aria-label="Ghi bữa ăn bằng ảnh">
+          <span aria-hidden className="tape tape-left" />
+          <fieldset>
+            <legend className="h-card">
+              <span className="font-hand text-lg text-ptit">①</span> Bữa nào đây?
+            </legend>
+            <div className="mb-1 mt-3 grid grid-cols-2 gap-3 xl:grid-cols-4" role="radiogroup" aria-label="Loại bữa ăn">
+              {MEAL_TYPES.map((t) => {
+                const on = loai === t.value;
+                return (
+                  <button
+                    key={t.value}
+                    type="button"
+                    role="radio"
+                    aria-checked={on}
+                    disabled={scanning}
+                    onClick={() => setLoai(t.value)}
+                    className={cn(
+                      "relative grid justify-items-center gap-0.5 rounded-wobble border-[1.5px] px-1.5 pb-2.5 pt-3 text-center transition-transform outline-none focus-visible:ring-[3px] focus-visible:ring-star focus-visible:ring-offset-2 disabled:opacity-60 motion-reduce:transition-none",
+                      on ? cn("-rotate-1 scale-[1.04] border-transparent", MEAL_THEME[t.value].solid) : "border-rule bg-sheet hover:-translate-y-0.5",
+                    )}
+                  >
+                    {on && (
+                      <span aria-hidden className="absolute -right-1.5 -top-2 grid size-6 place-items-center rounded-full bg-ptit text-white shadow-sm">
+                        <Check className="size-3.5" strokeWidth={3} />
+                      </span>
+                    )}
+                    <span aria-hidden className="text-[26px] leading-tight">
+                      {t.emoji}
+                    </span>
+                    <b className="font-hand text-[17px] font-normal sm:text-[19px]">{t.label}</b>
+                    <small className={cn("text-[11.5px]", on ? "text-white/85" : "text-pencil")}>{MEAL_HOURS[t.value]}</small>
+                  </button>
+                );
+              })}
+            </div>
+          </fieldset>
+
+          <h2 className="h-card mt-6">
+            <span className="font-hand text-lg text-ptit">②</span> Dán ảnh món ăn vào đây
+          </h2>
+
+          {error && (
+            <div role="alert" className="mt-3 flex items-start gap-3 rounded-xl border-[1.5px] border-ptit/30 bg-ptit-soft px-4 py-3 text-sm text-ptit-deep">
+              <AlertCircle className="mt-0.5 size-5 shrink-0" />
+              <div>
+                <b className="block">{error.title}</b>
+                {error.hint && error.hint !== error.title && <span>{error.hint}</span>}
+              </div>
+            </div>
+          )}
+
+          {!picked ? (
+            <div
+              onDragOver={(e) => {
+                e.preventDefault();
+                setDrag(true);
+              }}
+              onDragLeave={() => setDrag(false)}
+              onDrop={(e) => {
+                e.preventDefault();
+                setDrag(false);
+                void accept(e.dataTransfer.files?.[0]);
+              }}
               className={cn(
-                "flex items-center justify-center gap-2 rounded-xl border px-3 py-3 text-sm font-bold transition-all outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                loai === t.value ? cn("scale-[1.02] border-transparent shadow-md", MEAL_THEME[t.value].solid) : "bg-card hover:-translate-y-0.5 hover:border-primary/50",
+                "mt-3 rounded-wobble border-2 border-dashed px-5 py-8 text-center transition-colors sm:py-10",
+                drag ? "border-leaf bg-leaf-soft" : "border-grid-strong bg-sheet/80",
               )}
             >
-              <span aria-hidden>{t.emoji}</span>
-              {t.label}
-            </button>
-          ))}
-        </div>
-      </fieldset>
-
-      {error && (
-        <Alert variant="destructive" className="mb-4" role="alert">
-          <AlertCircle />
-          <AlertTitle>{error.title}</AlertTitle>
-          {error.hint && error.hint !== error.title && <AlertDescription>{error.hint}</AlertDescription>}
-        </Alert>
-      )}
-
-      {!picked ? (
-        <div
-          onDragOver={(e) => {
-            e.preventDefault();
-            setDrag(true);
-          }}
-          onDragLeave={() => setDrag(false)}
-          onDrop={(e) => {
-            e.preventDefault();
-            setDrag(false);
-            void accept(e.dataTransfer.files?.[0]);
-          }}
-          className={cn("rounded-3xl border-2 border-dashed bg-card p-8 text-center transition-colors sm:p-12", drag ? "border-primary bg-brand-50" : "border-input")}
-        >
-          <span className="mx-auto flex size-16 items-center justify-center rounded-2xl bg-brand-50 text-primary">
-            <UploadCloud className="size-8" />
-          </span>
-          <p className="mt-4 text-lg font-extrabold">Kéo thả ảnh món ăn vào đây</p>
-          <p className="mt-1 text-sm text-muted-foreground">JPG, JPEG, PNG hoặc WEBP · tối đa 10MB · tối thiểu 224×224 px</p>
-          <div className="mt-5 flex flex-wrap justify-center gap-3">
-            <Button type="button" onClick={() => fileRef.current?.click()}>
-              <ImagePlus /> Chọn ảnh từ máy
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => {
-                const coarse = window.matchMedia("(pointer: coarse)").matches;
-                if (!coarse && "mediaDevices" in navigator) setCamera(true);
-                else captureRef.current?.click();
-              }}
-            >
-              <Camera /> Chụp ảnh
-            </Button>
-          </div>
+              <UploadCloud aria-hidden className="mx-auto size-11 text-leaf" strokeWidth={1.6} />
+              <p className="mt-2 font-hand text-[22px] leading-tight">Kéo thả ảnh món ăn vào đây</p>
+              <p className="mt-1 text-sm text-pencil">JPG, JPEG, PNG hoặc WEBP · tối đa 10MB · tối thiểu 224×224 px</p>
+              <div className="mt-5 flex flex-wrap justify-center gap-3">
+                <Button type="button" onClick={() => fileRef.current?.click()}>
+                  <ImagePlus /> Chọn ảnh từ máy
+                </Button>
+                <Button type="button" variant="outline" onClick={openCamera}>
+                  <Camera /> Chụp ảnh
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <div className="mt-4 grid items-center justify-items-center gap-6 md:grid-cols-[minmax(0,300px)_minmax(0,1fr)] md:justify-items-stretch">
+              <figure className="polaroid w-full max-w-[300px]">
+                <span aria-hidden className="tape" />
+                <div className="relative overflow-hidden rounded-[2px]">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={picked.url} alt="Ảnh bữa ăn đã chọn" className="aspect-[4/3] w-full bg-[#f3ece0] object-contain" />
+                  {scanning && <ScanOverlay done={done} />}
+                </div>
+                <figcaption>
+                  bữa {loaiShort} · {formatDayMonth(todayStr())}
+                </figcaption>
+              </figure>
+              <div className="w-full min-w-0">
+                <dl className="grid gap-1 text-sm">
+                  <dt className="font-hand text-[15px] text-pencil">Tên tệp</dt>
+                  <dd className="mb-1.5 truncate font-semibold">{picked.file.name}</dd>
+                  <dt className="font-hand text-[15px] text-pencil">Dung lượng</dt>
+                  <dd className="mb-1.5 font-semibold tabular-nums">{formatBytes(picked.file.size)}</dd>
+                  <dt className="font-hand text-[15px] text-pencil">Kích thước</dt>
+                  <dd className="mb-1.5 flex flex-wrap items-center gap-2 font-semibold tabular-nums">
+                    {picked.width}×{picked.height} px <NoteChip tone="ok">✓ hợp lệ</NoteChip>
+                  </dd>
+                </dl>
+                <div className="mt-1 flex flex-wrap gap-2">
+                  <Button type="button" variant="secondary" size="sm" onClick={() => setPicked(null)} disabled={scanning} className="border-ptit/30 bg-ptit-soft text-ptit-deep hover:bg-ptit-soft/70">
+                    <Trash2 /> Xóa ảnh
+                  </Button>
+                  <Button type="button" variant="outline" size="sm" onClick={openCamera} disabled={scanning}>
+                    <Camera /> Chụp lại
+                  </Button>
+                </div>
+                <p className="serif-note mb-0 mt-3 text-sm">Ảnh rõ cả đĩa, đủ sáng – AI sẽ đoán chuẩn hơn đấy.</p>
+              </div>
+            </div>
+          )}
           <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" tabIndex={-1} aria-label="Chọn tệp ảnh" onChange={(e) => { void accept(e.target.files?.[0]); e.target.value = ""; }} />
           <input ref={captureRef} type="file" accept="image/*" capture="environment" className="sr-only" tabIndex={-1} aria-label="Chụp ảnh bằng camera" onChange={(e) => { void accept(e.target.files?.[0]); e.target.value = ""; }} />
-        </div>
-      ) : (
-        <div className="overflow-hidden rounded-3xl border bg-card shadow-soft">
-          <div className="relative bg-black/5">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={picked.url} alt="Ảnh bữa ăn đã chọn" className="mx-auto max-h-[420px] w-full object-contain" />
-            {scanning && <ScanOverlay done={done} />}
-          </div>
-          <div className="flex items-center justify-between gap-3 p-4">
-            <div className="min-w-0">
-              <p className="truncate font-semibold">{picked.file.name}</p>
-              <p className="text-xs text-muted-foreground">
-                {formatBytes(picked.file.size)} · {picked.width}×{picked.height} px
-              </p>
+
+          {scanning && (
+            <div className="mt-5 rounded-wobble border-[1.5px] border-rule bg-sheet p-4" role="status" aria-live="polite">
+              <div className="mb-2 flex items-center justify-between gap-2 text-sm">
+                <span className="flex items-center gap-2 font-hand text-lg">
+                  <ScanLine className="size-4 text-leaf" /> {done ? "Hoàn tất! Đang mở kết quả…" : "AI đang phân tích món ăn…"}
+                </span>
+                <span className="font-bold tabular-nums text-leaf-deep">{Math.round(progress)}%</span>
+              </div>
+              <PencilBar value={progress} label="Tiến độ nhận diện" />
+              <ScanSteps done={done} />
+              <div className="mt-3 flex items-center justify-between gap-2">
+                <p className="serif-note text-xs">Có thể mất đến vài chục giây, vui lòng không đóng trang.</p>
+                {!done && (
+                  <Button type="button" variant="ghost" size="sm" onClick={() => abortRef.current?.abort()}>
+                    <X /> Hủy
+                  </Button>
+                )}
+              </div>
             </div>
-            <Button type="button" variant="ghost" size="sm" onClick={() => setPicked(null)} disabled={scanning} className="text-destructive">
-              <Trash2 /> Xóa ảnh
+          )}
+
+          <div className="mt-6 flex flex-col-reverse gap-3 border-t-2 border-dashed border-grid-strong pt-4 sm:flex-row sm:items-center sm:justify-between">
+            <Button type="button" variant="ghost" disabled={scanning} onClick={() => router.push(`/meals/review/new?mode=manual&loai=${loai}`)}>
+              <PenLine /> Nhập tay món ăn
+            </Button>
+            <Button type="button" variant="ptit" size="lg" className="font-extrabold" disabled={!picked || scanning} onClick={() => void startScan()}>
+              {scanning ? <Loader2 className="animate-spin" /> : <ScanLine />} TIẾP TỤC NHẬN DIỆN AI
             </Button>
           </div>
-        </div>
-      )}
+        </section>
 
-      {scanning && (
-        <div className="mt-4 rounded-2xl border bg-card p-4" role="status" aria-live="polite">
-          <div className="mb-2 flex items-center justify-between text-sm">
-            <span className="flex items-center gap-2 font-semibold">
-              <ScanLine className="size-4 text-primary" /> {done ? "Hoàn tất! Đang mở kết quả…" : "AI đang phân tích món ăn…"}
-            </span>
-            <span className="font-bold text-primary">{Math.round(progress)}%</span>
-          </div>
-          <div className="h-2 overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuenow={Math.round(progress)} aria-valuemin={0} aria-valuemax={100}>
-            <div className="h-full rounded-full bg-primary transition-all duration-500" style={{ width: `${progress}%` }} />
-          </div>
-          <ScanSteps done={done} />
-          <div className="mt-3 flex items-center justify-between">
-            <p className="text-xs text-muted-foreground">Có thể mất đến vài chục giây, vui lòng không đóng trang.</p>
-            {!done && (
-              <Button type="button" variant="ghost" size="sm" onClick={() => abortRef.current?.abort()}>
-                <X /> Hủy
-              </Button>
-            )}
-          </div>
-        </div>
-      )}
-
-      <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <Button type="button" variant="outline" size="lg" disabled={scanning} onClick={() => router.push(`/meals/review/new?mode=manual&loai=${loai}`)}>
-          <PenLine /> Nhập tay món ăn
-        </Button>
-        <Button type="button" size="lg" className="font-extrabold" disabled={!picked || scanning} onClick={() => void startScan()}>
-          {scanning ? <Loader2 className="animate-spin" /> : <ScanLine />} TIẾP TỤC NHẬN DIỆN AI
-        </Button>
+        <aside className="grid gap-6 pt-2 md:grid-cols-2 lg:grid-cols-1" aria-label="Lưu ý về ảnh">
+          <article className="sticky-note">
+            <span className="pin" />
+            <h4>📏 Ảnh thế nào thì nhận?</h4>
+            <ul className="list-disc space-y-1 pl-[18px] text-sm">
+              <li>
+                <b className="text-leaf-deep">JPG, JPEG, PNG, WEBP</b> – hệ thống đọc cả “chữ ký” tệp, đổi đuôi .gif thành .jpg là không qua được đâu nha.
+              </li>
+              <li>
+                Tối đa <b>10 MB</b>.
+              </li>
+              <li>
+                Mỗi cạnh tối thiểu <b>224 px</b>.
+              </li>
+            </ul>
+          </article>
+          <article className="sticky-note sticky-green rotate-[1.3deg] motion-reduce:rotate-0">
+            <span className="pin" />
+            <h4>📸 Mẹo chụp</h4>
+            <span className="text-sm">Chụp từ trên xuống, thấy rõ cả đĩa và bát canh. Món nhiều lớp (bún, phở) thì gắp bớt rau lên cho AI thấy sợi.</span>
+          </article>
+          <section className="paper-card p-5 shadow-none md:col-span-2 lg:col-span-1">
+            <h3 className="h-card text-[19px]">Kết quả AI chỉ là gợi ý</h3>
+            <p className="mt-1.5 text-sm">
+              AI tạo một <b>bản nháp</b>. Bữa ăn chỉ được tính vào tổng hôm nay khi bạn kiểm tra và bấm <i>Xác nhận</i> ở bước 2. Bản nháp bỏ dở sẽ tự dọn sau 24 giờ cùng ảnh.
+            </p>
+          </section>
+        </aside>
       </div>
+
       {!scanning && (
         <div className="mt-8">
           <QuickLog title="Hoặc ghi lại món hay ăn" compact loai={loai} />

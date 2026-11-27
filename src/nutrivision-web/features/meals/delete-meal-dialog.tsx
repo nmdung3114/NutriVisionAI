@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { mealsApi } from "@/lib/api/meals";
 import { errorMessage } from "@/lib/api/errors";
+import { PAPER_DIALOG, PAPER_DIALOG_TITLE } from "./notebook-ui";
 
 export function DeleteMealDialog({ meal, onClose, onDeleted }: { meal: { id: string; tenMonAn: string } | null; onClose: () => void; onDeleted?: () => void }) {
   const qc = useQueryClient();
@@ -23,17 +24,18 @@ export function DeleteMealDialog({ meal, onClose, onDeleted }: { meal: { id: str
   });
   return (
     <AlertDialog open={!!meal} onOpenChange={(o) => !o && onClose()}>
-      <AlertDialogContent>
+      <AlertDialogContent className={PAPER_DIALOG}>
+        <span aria-hidden className="tape tape-red" />
         <AlertDialogHeader>
-          <AlertDialogTitle>Xóa bữa ăn này?</AlertDialogTitle>
+          <AlertDialogTitle className={PAPER_DIALOG_TITLE}>🗑️ Xóa bữa ăn này?</AlertDialogTitle>
           <AlertDialogDescription>
-            &quot;{meal?.tenMonAn}&quot; sẽ bị xóa khỏi nhật ký và tổng hợp dinh dưỡng của ngày hôm đó được tính lại.
+            “{meal?.tenMonAn}” sẽ bị xóa khỏi nhật ký và tổng hợp dinh dưỡng của ngày hôm đó được tính lại.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Giữ lại</AlertDialogCancel>
+          <AlertDialogCancel variant="ghost">Giữ lại</AlertDialogCancel>
           <AlertDialogAction
-            className="bg-destructive text-white hover:bg-destructive/90"
+            variant="ptit"
             onClick={(e) => {
               e.preventDefault();
               if (meal) del.mutate(meal.id);
