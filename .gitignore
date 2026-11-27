@@ -118,3 +118,7 @@ src/NutriVision.Api/logs/
 
 # File Excel tài liệu màn hình: chỉ giữ trên máy
 docs/*.xlsx
+
+# Mock-up giao diện và file tham khảo: chỉ giữ trên máy
+/mockup/
+/giaodien.html
