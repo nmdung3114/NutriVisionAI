@@ -63,8 +63,8 @@ export function AuthShell({ title, subtitle, children, footer }: { title: string
             <h1 className="h-page">{title}</h1>
             {subtitle && <p className="mt-1.5 text-sm text-pencil">{subtitle}</p>}
             <div className="mt-6">{children}</div>
+            {footer && <div className="mt-6 border-t-2 border-dashed border-rule pt-4 text-center text-sm text-pencil">{footer}</div>}
           </section>
-          {footer && <div className="mt-5 text-center text-sm text-pencil">{footer}</div>}
           <Signature />
         </div>
       </main>

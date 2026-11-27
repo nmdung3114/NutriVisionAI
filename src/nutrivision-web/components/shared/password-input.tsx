@@ -11,14 +11,15 @@ export const PasswordInput = forwardRef<HTMLInputElement, React.ComponentProps<"
   const [show, setShow] = useState(false);
   return (
     <div className="relative">
-      <Input ref={ref} type={show ? "text" : "password"} className={`pr-10 ${className ?? ""}`} {...props} />
+      <Input ref={ref} type={show ? "text" : "password"} className={`pr-12 ${className ?? ""}`} {...props} />
       <button
         type="button"
         onClick={() => setShow((s) => !s)}
         aria-label={show ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
-        className="absolute inset-y-0 right-0 flex w-10 items-center justify-center rounded-r-md text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+        aria-controls={props.id}
+        className="absolute right-1 top-1/2 flex size-8 -translate-y-1/2 items-center justify-center rounded-[9px] text-pencil outline-none transition-colors hover:bg-paper-2 hover:text-ink focus-visible:ring-2 focus-visible:ring-star"
       >
-        {show ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+        {show ? <EyeOff className="size-[18px]" /> : <Eye className="size-[18px]" />}
       </button>
     </div>
   );

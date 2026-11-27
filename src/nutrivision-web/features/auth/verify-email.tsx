@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { CheckCircle2, Info, Loader2, XCircle, Clock } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { authApi } from "@/lib/api/auth";
 import { ApiError, errorMessage } from "@/lib/api/errors";
 import { ResendVerificationForm } from "./resend-verification-form";
+import { NoteBlock, StateIcon } from "./notice";
 
 type State =
   | { kind: "loading" }
@@ -44,63 +45,69 @@ export function VerifyEmail({ token }: { token: string }) {
     return () => clearTimeout(t);
   }, [state, router]);
 
-  const icon = (Icon: typeof Info, cls: string) => (
-    <span className={`mx-auto flex size-16 items-center justify-center rounded-2xl ${cls}`}>
-      <Icon className="size-8" />
-    </span>
-  );
+  const today = new Date().toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" });
 
   return (
-    <div className="space-y-4 text-center" role="status" aria-live="polite">
+    <div className="grid justify-items-center gap-2 text-center" role="status" aria-live="polite">
       {state.kind === "loading" && (
         <>
-          {icon(Loader2, "bg-brand-50 text-primary [&_svg]:animate-spin")}
-          <p className="text-sm text-muted-foreground">Đang xác thực email của bạn…</p>
+          <span className="mx-auto mb-1.5 grid size-16 place-items-center rounded-[47%_53%_50%_50%/52%_48%_52%_48%] border-2 bg-leaf-soft text-leaf-deep" aria-hidden>
+            <Loader2 className="size-[30px] motion-safe:animate-spin" />
+          </span>
+          <p className="font-hand text-lg text-pencil">Đang xác thực email của bạn…</p>
         </>
       )}
       {state.kind === "success" && (
         <>
-          {icon(CheckCircle2, "bg-brand-50 text-primary")}
-          <h2 className="text-xl font-extrabold">Xác thực email thành công!</h2>
-          <p className="text-sm text-muted-foreground">Tài khoản đã được kích hoạt. Bạn sẽ được chuyển tới trang đăng nhập sau 3 giây…</p>
-          <Button asChild className="w-full">
+          <div className="stamp stamp-green" aria-hidden>
+            <span>
+              đã<b>XÁC THỰC</b>
+              {today}
+            </span>
+          </div>
+          <h2 className={H2}>Xác thực email thành công!</h2>
+          <p className={P}>Tài khoản đã được kích hoạt. Bạn sẽ được chuyển tới trang đăng nhập sau 3 giây…</p>
+          <Button asChild size="lg" className="mt-2">
             <Link href="/login">Đăng nhập ngay</Link>
           </Button>
         </>
       )}
       {state.kind === "already" && (
         <>
-          {icon(Info, "bg-blue/15 text-blue")}
-          <h2 className="text-xl font-extrabold">Email đã được xác thực trước đó</h2>
-          <p className="text-sm text-muted-foreground">Bạn có thể đăng nhập bình thường.</p>
-          <Button asChild className="w-full">
+          <StateIcon tone="info" />
+          <h2 className={H2}>Email đã được xác thực trước đó</h2>
+          <p className={P}>Bạn có thể đăng nhập bình thường.</p>
+          <Button asChild size="lg" className="mt-2">
             <Link href="/login">Đến trang đăng nhập</Link>
           </Button>
         </>
       )}
       {state.kind === "expired" && (
         <>
-          {icon(Clock, "bg-yellow/25 text-warn")}
-          <h2 className="text-xl font-extrabold">Liên kết đã hết hạn</h2>
-          <p className="text-sm text-muted-foreground">Nhập email để nhận liên kết xác thực mới.</p>
-          <div className="rounded-xl border bg-muted/50 p-4 text-left">
+          <StateIcon tone="warn" />
+          <h2 className={H2}>Liên kết đã hết hạn</h2>
+          <p className={P}>Nhập email để nhận liên kết xác thực mới.</p>
+          <NoteBlock title="Nhận liên kết mới" className="mt-2 w-full">
             <ResendVerificationForm />
-          </div>
+          </NoteBlock>
         </>
       )}
       {state.kind === "invalid" && (
         <>
-          {icon(XCircle, "bg-red-100 text-red-600")}
-          <h2 className="text-xl font-extrabold">Liên kết không hợp lệ</h2>
-          <p className="text-sm text-muted-foreground">{state.message}</p>
-          <div className="rounded-xl border bg-muted/50 p-4 text-left">
+          <StateIcon tone="err" />
+          <h2 className={H2}>Liên kết không hợp lệ</h2>
+          <p className={P}>{state.message}</p>
+          <NoteBlock title="Gửi lại liên kết xác thực" className="mt-2 w-full">
             <ResendVerificationForm />
-          </div>
-          <Link href="/login" className="inline-block text-sm font-semibold text-primary hover:underline">
-            Quay lại đăng nhập
+          </NoteBlock>
+          <Link href="/login" className="mt-2 text-sm font-bold text-leaf-deep underline-offset-4 hover:underline">
+            ← Quay lại đăng nhập
           </Link>
         </>
       )}
     </div>
   );
 }
+
+const H2 = "font-hand text-[25px] leading-tight";
+const P = "max-w-[340px] text-sm text-ink-2";

@@ -5,7 +5,6 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
-import { MailCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -17,6 +16,7 @@ import { errorMessage } from "@/lib/api/errors";
 import { applyFieldErrors } from "@/lib/forms";
 import { registerSchema, type RegisterValues } from "./schemas";
 import { ResendVerificationForm } from "./resend-verification-form";
+import { NoteBlock, StateIcon } from "./notice";
 
 export function RegisterForm() {
   const [done, setDone] = useState<{ email: string; emailDaGui: boolean } | null>(null);
@@ -42,24 +42,22 @@ export function RegisterForm() {
 
   if (done)
     return (
-      <div className="space-y-4 text-center" role="status">
-        <span className="mx-auto flex size-16 items-center justify-center rounded-2xl bg-brand-50 text-primary">
-          <MailCheck className="size-8" />
-        </span>
-        <h2 className="text-xl font-extrabold">Kiểm tra hộp thư của bạn</h2>
-        <p className="text-sm text-muted-foreground">
+      <div className="grid justify-items-center gap-2.5 text-center" role="status">
+        <StateIcon tone={done.emailDaGui ? "ok" : "warn"} />
+        <h2 className="font-hand text-[25px] leading-tight">Kiểm tra hộp thư của bạn</h2>
+        <p className="max-w-[360px] text-sm text-ink-2">
           {done.emailDaGui ? (
             <>
-              Chúng tôi đã gửi liên kết xác thực tới <b className="text-foreground">{done.email}</b>. Bấm vào liên kết để kích hoạt tài khoản.
+              Chúng tôi đã gửi liên kết xác thực tới <b className="break-all text-ink">{done.email}</b>. Bấm vào liên kết để kích hoạt tài khoản.
             </>
           ) : (
             <>Tài khoản đã được tạo nhưng chưa gửi được email xác thực. Hãy bấm gửi lại bên dưới.</>
           )}
         </p>
-        <div className="rounded-xl border bg-muted/50 p-4 text-left">
+        <NoteBlock title="Chưa thấy thư?" className="mt-1 w-full">
           <ResendVerificationForm defaultEmail={done.email} />
-        </div>
-        <Link href="/login" className="inline-block text-sm font-semibold text-primary hover:underline">
+        </NoteBlock>
+        <Link href="/login" className="mt-1 text-sm font-bold text-leaf-deep underline-offset-4 hover:underline">
           Quay lại đăng nhập
         </Link>
       </div>
@@ -67,7 +65,7 @@ export function RegisterForm() {
 
   const e = formState.errors;
   return (
-    <form onSubmit={onSubmit} className="space-y-4" noValidate>
+    <form onSubmit={onSubmit} className="grid gap-3.5" noValidate aria-label="Đăng ký">
       <Field label="Họ và tên" htmlFor="hoTen" error={e.hoTen?.message} required>
         <Input id="hoTen" autoComplete="name" placeholder="Nguyễn Văn A" aria-invalid={!!e.hoTen} {...register("hoTen")} />
       </Field>
@@ -90,17 +88,17 @@ export function RegisterForm() {
             aria-invalid={!!e.dongYDieuKhoan}
             className="mt-0.5"
           />
-          <label htmlFor="dongYDieuKhoan" className="text-sm leading-snug">
-            Tôi đồng ý với <span className="font-semibold text-primary">Điều khoản sử dụng</span> và <span className="font-semibold text-primary">Chính sách bảo mật</span> của NutriVision AI.
+          <label htmlFor="dongYDieuKhoan" className="text-sm leading-snug text-ink-2">
+            Tôi đồng ý với <span className="font-semibold text-leaf-deep">Điều khoản sử dụng</span> và <span className="font-semibold text-leaf-deep">Chính sách bảo mật</span> của NutriVision AI.
           </label>
         </div>
         {e.dongYDieuKhoan && (
-          <p role="alert" className="mt-1 text-xs font-medium text-destructive">
+          <p role="alert" className="mt-1 text-[12.5px] font-semibold text-ptit">
             {e.dongYDieuKhoan.message}
           </p>
         )}
       </div>
-      <Button type="submit" size="lg" className="w-full font-bold" disabled={formState.isSubmitting}>
+      <Button type="submit" size="lg" className="mt-1 w-full" disabled={formState.isSubmitting}>
         {formState.isSubmitting ? "Đang tạo tài khoản…" : "Tạo tài khoản"}
       </Button>
     </form>

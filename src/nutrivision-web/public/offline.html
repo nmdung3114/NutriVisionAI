@@ -3,37 +3,109 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#21b45a">
+<meta name="theme-color" content="#fbf7f0">
 <title>Mất kết nối | NutriVision AI</title>
 <link rel="icon" href="/favicon.svg">
 <style>
-  :root { --bg: #f5f8f6; --fg: #1a2420; --muted: #5b6b64; --card: #fff; --track: #e8efeb; --brand: #1a9a4c; }
-  @media (prefers-color-scheme: dark) { :root { --bg: #0d1411; --fg: #e6efe9; --muted: #93a59c; --card: #151f1a; --track: #24332b; --brand: #2ec46a; } }
+  :root { --paper:#fbf7f0; --sheet:#fffdf8; --ink:#2a2823; --ink-2:#4b473f; --pencil:#7d776b; --rule:#e8dfd0; --grid:#e3dcf0; --grid-strong:#cfc4e6;
+          --ptit:#c8102e; --leaf:#3f8a4a; --leaf-deep:#23592f; --water:#3f93d1; --sticky:#dfeefb; --note:#7b6440; }
+  @media (prefers-color-scheme: dark) {
+    :root { --paper:#1c1a17; --sheet:#22201c; --ink:#efe8da; --ink-2:#d4ccbc; --pencil:#a59d8e; --rule:#3a352e; --grid:#2d2a35; --grid-strong:#3c3750;
+            --ptit:#ef5a6f; --leaf:#7cbf74; --leaf-deep:#3d6b37; --water:#6fb2e6; --sticky:#22344a; --note:#cdb68e; }
+  }
   * { box-sizing: border-box; }
-  body { margin: 0; min-height: 100dvh; display: grid; place-items: center; padding: 16px; background: var(--bg); color: var(--fg);
-         font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; text-align: center; }
-  main { max-width: 420px; }
-  svg { width: 176px; height: 132px; animation: float 4s ease-in-out infinite; }
-  @keyframes float { 50% { transform: translateY(-6px); } }
-  @media (prefers-reduced-motion: reduce) { svg { animation: none; } }
-  h1 { font-size: 22px; margin: 16px 0 6px; }
-  p { color: var(--muted); margin: 0 0 20px; line-height: 1.5; }
-  a { display: inline-block; background: var(--brand); color: #fff; font-weight: 700; text-decoration: none; padding: 10px 20px; border-radius: 10px; }
-  a:focus-visible { outline: 3px solid var(--track); outline-offset: 2px; }
+  body { margin: 0; min-height: 100dvh; background: var(--paper); color: var(--ink);
+         font-family: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.5; }
+  .hand { font-family: "Pangolin", "Comic Sans MS", "Chalkboard SE", cursive; font-weight: 400; }
+  .serif { font-family: "Lora", Georgia, serif; font-style: italic; color: var(--note); }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 16px; min-height: 100dvh; display: flex; flex-direction: column; }
+  header { display: flex; align-items: center; gap: 10px; padding: 18px 0; }
+  header svg { width: 44px; height: 44px; }
+  .brand { font-size: 26px; color: var(--leaf-deep); line-height: 1; }
+  .brand b { color: var(--ptit); font-weight: 400; }
+  .brand small { display: block; font-family: system-ui, sans-serif; font-size: 11px; color: var(--pencil); margin-top: 4px; letter-spacing: .02em; }
+  main { flex: 1; display: grid; place-items: center; padding: 20px 0 40px; }
+  .torn-wrap { position: relative; width: min(760px, 100%); }
+  .tape { position: absolute; z-index: 2; top: -11px; left: 22px; width: 92px; height: 24px; background: rgba(242,183,5,.32); transform: rotate(-8deg); }
+  .torn { position: relative; padding: 30px 20px 56px 52px; border-radius: 4px 4px 0 0;
+          background-color: var(--sheet);
+          background-image: linear-gradient(90deg, transparent 30px, color-mix(in srgb, var(--ptit) 45%, transparent) 30px 32px, transparent 32px),
+                            repeating-linear-gradient(0deg, transparent 0 31px, var(--grid-strong) 31px 32px),
+                            repeating-linear-gradient(0deg, transparent 0 7px, var(--grid) 7px 8px),
+                            repeating-linear-gradient(90deg, transparent 0 31px, var(--grid) 31px 32px);
+          clip-path: polygon(0 0, 100% 0, 100% calc(100% - 14px), 94% calc(100% - 2px), 88% calc(100% - 14px), 82% calc(100% - 1px), 76% calc(100% - 14px), 70% calc(100% - 3px), 64% calc(100% - 14px), 58% calc(100% - 0px), 52% calc(100% - 14px), 46% calc(100% - 4px), 40% calc(100% - 14px), 34% calc(100% - 1px), 28% calc(100% - 14px), 22% calc(100% - 5px), 16% calc(100% - 14px), 10% calc(100% - 1px), 4% calc(100% - 14px), 0 calc(100% - 6px));
+          filter: drop-shadow(0 10px 14px rgba(80,60,30,.18)); }
+  @media (min-width: 640px) {
+    .torn { padding: 40px 48px 64px 96px;
+            background-image: linear-gradient(90deg, transparent 52px, color-mix(in srgb, var(--ptit) 45%, transparent) 52px 54px, transparent 54px),
+                              repeating-linear-gradient(0deg, transparent 0 31px, var(--grid-strong) 31px 32px),
+                              repeating-linear-gradient(0deg, transparent 0 7px, var(--grid) 7px 8px),
+                              repeating-linear-gradient(90deg, transparent 0 31px, var(--grid) 31px 32px); }
+  }
+  .art { display: flex; align-items: center; flex-wrap: wrap; gap: 22px; }
+  .art svg { width: 150px; height: 130px; animation: float 3.2s ease-in-out infinite; }
+  @keyframes float { 50% { transform: translateY(-8px); } }
+  @media (prefers-reduced-motion: reduce) { .art svg { animation: none; } }
+  h1 { font-size: 28px; line-height: 1.2; margin: 10px 0 8px; }
+  @media (min-width: 640px) { h1 { font-size: 34px; } }
+  p { color: var(--ink-2); font-size: 16px; margin: 0 0 22px; max-width: 470px; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; background: var(--leaf); color: #fff; font-weight: 700; text-decoration: none;
+         padding: 12px 22px; border-radius: 12px 14px 11px 15px; box-shadow: 0 3px 0 var(--leaf-deep); }
+  .btn svg { width: 18px; height: 18px; }
+  .btn:focus-visible { outline: 3px solid #f2b705; outline-offset: 2px; }
+  @media (prefers-color-scheme: dark) { .btn { color: #14200f; } }
+  .sticky { position: relative; z-index: 3; background: var(--sticky); color: var(--ink); padding: 18px 18px 16px; border-radius: 2px 2px 18px 2px;
+            box-shadow: 0 12px 18px -12px rgba(30,60,110,.45); max-width: 300px; margin: -20px 10px 0 auto; transform: rotate(2deg); font-size: 13.5px; }
+  .sticky::before { content: ""; position: absolute; top: -9px; left: 50%; width: 16px; height: 16px; border-radius: 50%; background: var(--ptit);
+                    box-shadow: inset -3px -3px 0 rgba(0,0,0,.18), 0 2px 3px rgba(0,0,0,.25); transform: translateX(-50%); }
+  .sticky h2 { font-size: 18px; margin: 2px 0 6px; }
+  .sticky ul { margin: 0; padding-left: 18px; }
+  @media (min-width: 1000px) { .sticky { position: absolute; right: -40px; top: 40px; width: 210px; margin: 0; transform: rotate(4deg); } }
+  footer { border-top: 2px dashed var(--rule); padding: 18px 0 24px; font-size: 13px; color: var(--pencil); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+  footer .hand { font-size: 20px; color: var(--ink-2); }
 </style>
 </head>
 <body>
-<main>
-  <svg viewBox="0 0 200 150" aria-hidden="true">
-    <ellipse cx="100" cy="136" rx="58" ry="7" fill="var(--track)"/>
-    <path d="M40 70a85 85 0 0 1 120 0" stroke="var(--muted)" stroke-width="9" stroke-linecap="round" fill="none" opacity=".35"/>
-    <path d="M60 92a56 56 0 0 1 80 0" stroke="var(--muted)" stroke-width="9" stroke-linecap="round" fill="none" opacity=".55"/>
-    <circle cx="100" cy="116" r="9" fill="var(--brand)"/>
-    <path d="M58 30l84 84" stroke="#ff795e" stroke-width="9" stroke-linecap="round"/>
-  </svg>
-  <h1>Bạn đang ngoại tuyến</h1>
-  <p>NutriVision AI cần kết nối mạng để nhận diện món ăn và đồng bộ dữ liệu. Hãy kiểm tra Wi-Fi/4G rồi thử lại.</p>
-  <a href="/dashboard">Thử lại</a>
-</main>
+<div class="wrap">
+  <header>
+    <svg viewBox="0 0 48 48" aria-hidden="true">
+      <path d="M8 38C8 20 20 8 41 7c1 21-11 33-29 33" fill="#8fc45a" stroke="#23592f" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M12 36C20 27 27 20 37 12" fill="none" stroke="#23592f" stroke-width="2" stroke-linecap="round"/>
+      <path d="m35 27 2.1 4.3 4.7.7-3.4 3.3.8 4.7-4.2-2.2-4.2 2.2.8-4.7-3.4-3.3 4.7-.7z" fill="#f2b705" stroke="#9b6c00" stroke-width="1" stroke-linejoin="round"/>
+    </svg>
+    <span class="brand hand">Nutri<b>Vision</b><small>sổ tay dinh dưỡng · PTIT</small></span>
+  </header>
+  <main>
+    <div class="torn-wrap">
+      <span class="tape" aria-hidden="true"></span>
+      <section class="torn" aria-labelledby="toff">
+        <div class="art">
+          <svg viewBox="0 0 150 130" role="img" aria-label="Biểu tượng mất sóng Wi-Fi">
+            <defs><filter id="r5"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="2"/><feDisplacementMap in="SourceGraphic" scale="2.8"/></filter></defs>
+            <g filter="url(#r5)" fill="none" stroke-linecap="round">
+              <path d="M18 52a82 82 0 0 1 114 0" stroke="var(--grid-strong)" stroke-width="9"/>
+              <path d="M36 72a56 56 0 0 1 78 0" stroke="var(--grid-strong)" stroke-width="9"/>
+              <path d="M54 92a30 30 0 0 1 42 0" stroke="var(--water)" stroke-width="9"/>
+              <circle cx="75" cy="110" r="7" fill="var(--water)" stroke="none"/>
+              <path d="M28 18l96 98" stroke="var(--ptit)" stroke-width="7"/>
+            </g>
+          </svg>
+          <span class="serif">sóng ơi, đi đâu rồi…</span>
+        </div>
+        <h1 class="hand" id="toff">Bạn đang ngoại tuyến</h1>
+        <p>NutriVision AI cần kết nối mạng để nhận diện món ăn và đồng bộ dữ liệu. Hãy kiểm tra Wi-Fi/4G rồi thử lại.</p>
+        <a class="btn" href="/dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4.2h-4.2"/></svg> Thử lại</a>
+      </section>
+      <aside class="sticky">
+        <h2 class="hand">Thử mấy cách này</h2>
+        <ul><li>Bật lại Wi-Fi hoặc 4G</li><li>Tắt chế độ máy bay</li><li>Ra gần cửa sổ, sóng khỏe hơn</li></ul>
+      </aside>
+    </div>
+  </main>
+  <footer>
+    <span>NutriVision AI · Đồ án tốt nghiệp – Học viện Công nghệ Bưu chính Viễn thông</span>
+    <span>thực hiện bởi <span class="hand">Nguyễn Mạnh Dũng</span></span>
+  </footer>
+</div>
 </body>
 </html>

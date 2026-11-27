@@ -20,15 +20,19 @@ export function Field({
   required?: boolean;
 }) {
   return (
-    <div className={cn("space-y-1.5", className)}>
-      <Label htmlFor={htmlFor} className="text-sm font-semibold">
+    <div className={cn("grid gap-1.5", className)}>
+      <Label htmlFor={htmlFor} className="text-sm font-semibold text-ink">
         {label}
-        {required && <span className="text-destructive"> *</span>}
+        {required && (
+          <span className="-ml-1 text-ptit" aria-hidden>
+            *
+          </span>
+        )}
       </Label>
       {children}
-      {hint && !error && <p className="text-xs text-muted-foreground">{hint}</p>}
+      {hint && !error && <p className="text-[12.5px] text-pencil">{hint}</p>}
       {error && (
-        <p id={`${htmlFor}-error`} role="alert" className="text-xs font-medium text-destructive">
+        <p id={`${htmlFor}-error`} role="alert" className="text-[12.5px] font-semibold text-ptit">
           {error}
         </p>
       )}

@@ -13,7 +13,7 @@ export default function RegisterPage() {
       footer={
         <>
           Đã có tài khoản?{" "}
-          <Link href="/login" className="font-semibold text-primary hover:underline">
+          <Link href="/login" className="font-bold text-leaf-deep underline-offset-4 hover:underline">
             Đăng nhập
           </Link>
         </>

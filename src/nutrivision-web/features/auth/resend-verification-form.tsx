@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { MailCheck } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,6 +10,7 @@ import { Field } from "@/components/shared/field";
 import { authApi } from "@/lib/api/auth";
 import { errorMessage } from "@/lib/api/errors";
 import { emailOnlySchema, type EmailOnlyValues } from "./schemas";
+import { Notice } from "./notice";
 
 export function ResendVerificationForm({ defaultEmail = "" }: { defaultEmail?: string }) {
   const [sent, setSent] = useState(false);
@@ -29,14 +29,13 @@ export function ResendVerificationForm({ defaultEmail = "" }: { defaultEmail?: s
 
   if (sent)
     return (
-      <div className="flex items-start gap-3 rounded-xl bg-brand-50 p-4 text-sm text-brand-700" role="status">
-        <MailCheck className="mt-0.5 size-5 shrink-0" />
+      <Notice tone="ok" role="status">
         Đã gửi (nếu email hợp lệ). Hãy kiểm tra hộp thư đến và cả thư rác.
-      </div>
+      </Notice>
     );
 
   return (
-    <form onSubmit={onSubmit} className="space-y-3" noValidate>
+    <form onSubmit={onSubmit} className="grid gap-3" noValidate>
       <Field label="Email nhận liên kết xác thực" htmlFor="resend-email" error={formState.errors.email?.message}>
         <Input id="resend-email" type="email" autoComplete="email" placeholder="ban@example.com" aria-invalid={!!formState.errors.email} {...register("email")} />
       </Field>
