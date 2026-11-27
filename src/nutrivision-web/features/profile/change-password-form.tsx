@@ -38,8 +38,9 @@ export function ChangePasswordForm() {
   });
 
   return (
-    <form onSubmit={onSubmit} noValidate className="max-w-lg space-y-4 rounded-2xl border bg-card p-5 shadow-soft">
-      <h2 className="text-lg font-extrabold">Đổi mật khẩu</h2>
+    <form onSubmit={onSubmit} noValidate aria-label="Đổi mật khẩu" className="paper-card notebook punched relative space-y-4 py-6 pr-5 sm:pr-6">
+      <span className="tape tape-red" aria-hidden />
+      <h2 className="h-card">🔑 Đổi mật khẩu</h2>
       <Field label="Mật khẩu hiện tại" htmlFor="matKhauHienTai" error={e.matKhauHienTai?.message}>
         <PasswordInput id="matKhauHienTai" autoComplete="current-password" aria-invalid={!!e.matKhauHienTai} {...register("matKhauHienTai")} />
       </Field>
@@ -50,7 +51,7 @@ export function ChangePasswordForm() {
       <Field label="Xác nhận mật khẩu mới" htmlFor="xacNhanMatKhau" error={e.xacNhanMatKhau?.message}>
         <PasswordInput id="xacNhanMatKhau" autoComplete="new-password" aria-invalid={!!e.xacNhanMatKhau} {...register("xacNhanMatKhau")} />
       </Field>
-      <Button type="submit" disabled={formState.isSubmitting} className="font-bold">
+      <Button type="submit" variant="ptit" disabled={formState.isSubmitting} className="w-full font-bold">
         <KeyRound /> {formState.isSubmitting ? "Đang đổi…" : "Đổi mật khẩu"}
       </Button>
     </form>

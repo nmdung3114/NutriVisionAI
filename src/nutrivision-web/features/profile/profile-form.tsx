@@ -22,6 +22,9 @@ import { profileSchema, type ProfileValues } from "./schemas";
 import { MetricsCards } from "./metrics-cards";
 
 const PRESETS = [1500, 1800, 2000, 2200, 2500];
+/** Ô nhập kiểu dòng kẻ chấm trên trang vở. */
+const LINED = "rounded-none border-0 border-b-2 border-dotted border-[var(--grid-strong)] bg-transparent px-0.5 shadow-none focus-visible:border-leaf focus-visible:ring-0 dark:bg-transparent";
+const LINED_SELECT = "rounded-none border-0 border-b-2 border-dotted border-[var(--grid-strong)] bg-transparent px-0.5 shadow-none data-[size=default]:h-10 dark:bg-transparent dark:hover:bg-transparent";
 
 function toValues(p: Profile): ProfileValues {
   const custom = p.mucTieuCalo && p.chiSoTDEE !== null && Math.round(p.mucTieuCalo) !== Math.round(p.chiSoTDEE);
@@ -80,18 +83,27 @@ export function ProfileForm({ profile }: { profile: Profile }) {
 
   // Giá trị hiển thị: server sau khi lưu (không có thay đổi) hoặc ước tính khi đang chỉnh.
   const dirty = formState.isDirty;
+  const serverMode = toValues(profile).mucTieuMode;
+  const age = v.ngaySinh ? calcAge(v.ngaySinh) : null;
   const showServer = !dirty && profile.daDayDu;
   const cards = showServer ? { bmi: profile.chiSoBMI, bmr: profile.chiSoBMR, tdee: profile.chiSoTDEE } : live;
 
   return (
-    <form onSubmit={handleSubmit((x) => save.mutate(x))} className="space-y-6" noValidate>
-      <MetricsCards bmi={cards.bmi} bmr={cards.bmr} tdee={cards.tdee} preview={!showServer && cards.tdee !== null} />
+    <form onSubmit={handleSubmit((x) => save.mutate(x))} className="space-y-6" noValidate aria-label="Hồ sơ cá nhân">
+      <MetricsCards
+        bmi={cards.bmi}
+        bmr={cards.bmr}
+        tdee={cards.tdee}
+        preview={!showServer && cards.tdee !== null}
+        target={{ value: profile.mucTieuCalo, note: serverMode === "custom" ? "Mục tiêu tự đặt" : "Đang dùng TDEE" }}
+      />
 
-      <section className="rounded-2xl border bg-card p-5 shadow-soft">
-        <h2 className="mb-4 text-lg font-extrabold">Thông tin cá nhân</h2>
-        <div className="grid gap-4 sm:grid-cols-2">
+      <section className="paper-card notebook punched relative py-5 pr-5 sm:py-6 sm:pr-6" aria-label="Thông tin thể trạng">
+        <span className="tape tape-right tape-green" aria-hidden />
+        <h2 className="h-card mb-3">📝 Thông tin thể trạng</h2>
+        <div className="grid gap-x-4 gap-y-4 sm:grid-cols-2">
           <Field label="Họ và tên" htmlFor="hoTen" error={e.hoTen?.message} required className="sm:col-span-2">
-            <Input id="hoTen" aria-invalid={!!e.hoTen} {...register("hoTen")} />
+            <Input id="hoTen" className={LINED} aria-invalid={!!e.hoTen} {...register("hoTen")} />
           </Field>
           <Field label="Giới tính" htmlFor="gioiTinh" error={e.gioiTinh?.message} required>
             <Controller
@@ -99,7 +111,7 @@ export function ProfileForm({ profile }: { profile: Profile }) {
               name="gioiTinh"
               render={({ field }) => (
                 <Select value={field.value} onValueChange={field.onChange}>
-                  <SelectTrigger id="gioiTinh" className="w-full">
+                  <SelectTrigger id="gioiTinh" className={cn(LINED_SELECT, "w-full")}>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -110,14 +122,14 @@ export function ProfileForm({ profile }: { profile: Profile }) {
               )}
             />
           </Field>
-          <Field label="Ngày sinh" htmlFor="ngaySinh" error={e.ngaySinh?.message} required>
-            <Input id="ngaySinh" type="date" max={todayStr()} aria-invalid={!!e.ngaySinh} {...register("ngaySinh")} />
+          <Field label="Ngày sinh" htmlFor="ngaySinh" error={e.ngaySinh?.message} required hint={age !== null && Number.isFinite(age) && age >= 0 ? `${age} tuổi` : undefined}>
+            <Input id="ngaySinh" className={LINED} type="date" max={todayStr()} aria-invalid={!!e.ngaySinh} {...register("ngaySinh")} />
           </Field>
-          <Field label="Chiều cao (cm)" htmlFor="chieuCao" error={e.chieuCao?.message} required>
-            <Input id="chieuCao" type="number" inputMode="decimal" step="0.1" aria-invalid={!!e.chieuCao} {...register("chieuCao", { valueAsNumber: true })} />
+          <Field label="Chiều cao (cm)" htmlFor="chieuCao" error={e.chieuCao?.message} required hint="50 – 200 cm">
+            <Input id="chieuCao" className={LINED} type="number" inputMode="decimal" step="0.1" aria-invalid={!!e.chieuCao} {...register("chieuCao", { valueAsNumber: true })} />
           </Field>
-          <Field label="Cân nặng (kg)" htmlFor="canNang" error={e.canNang?.message} required>
-            <Input id="canNang" type="number" inputMode="decimal" step="0.1" aria-invalid={!!e.canNang} {...register("canNang", { valueAsNumber: true })} />
+          <Field label="Cân nặng (kg)" htmlFor="canNang" error={e.canNang?.message} required hint="10 – 150 kg">
+            <Input id="canNang" className={LINED} type="number" inputMode="decimal" step="0.1" aria-invalid={!!e.canNang} {...register("canNang", { valueAsNumber: true })} />
           </Field>
           <Field label="Mức độ vận động" htmlFor="mucDoVanDong" error={e.mucDoVanDong?.message} required className="sm:col-span-2">
             <Controller
@@ -125,7 +137,7 @@ export function ProfileForm({ profile }: { profile: Profile }) {
               name="mucDoVanDong"
               render={({ field }) => (
                 <Select value={field.value} onValueChange={field.onChange}>
-                  <SelectTrigger id="mucDoVanDong" className="h-auto w-full py-2 text-left">
+                  <SelectTrigger id="mucDoVanDong" className={cn(LINED_SELECT, "h-auto w-full py-2 text-left")}>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -143,11 +155,11 @@ export function ProfileForm({ profile }: { profile: Profile }) {
             />
           </Field>
         </div>
-      </section>
 
-      <section className="rounded-2xl border bg-card p-5 shadow-soft">
-        <h2 className="mb-1 text-lg font-extrabold">Mục tiêu calo mỗi ngày</h2>
-        <p className="mb-4 text-sm text-muted-foreground">Mục tiêu hiện tại: <b className="text-foreground">{profile.mucTieuCalo.toLocaleString("vi-VN")} kcal</b></p>
+        <h3 className="mt-7 font-hand text-[21px]">🎯 Mục tiêu calo mỗi ngày</h3>
+        <p className="mb-3 text-sm text-ink-2">
+          Mục tiêu hiện tại: <b className="tabular-nums text-ink">{profile.mucTieuCalo.toLocaleString("vi-VN")} kcal</b>
+        </p>
         <Controller
           control={control}
           name="mucTieuMode"
@@ -167,10 +179,18 @@ export function ProfileForm({ profile }: { profile: Profile }) {
                     if (o.v === "tdee") setValue("mucTieuCalo", null, { shouldDirty: true });
                     else if (v.mucTieuCalo === null) setValue("mucTieuCalo", profile.mucTieuCalo, { shouldDirty: true });
                   }}
-                  className={cn("rounded-xl border p-4 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring", field.value === o.v ? "border-primary bg-brand-50" : "hover:border-primary/50")}
+                  className={cn(
+                    "grid grid-cols-[20px_1fr] gap-2.5 rounded-xl border-[1.5px] bg-sheet px-3.5 py-3 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
+                    field.value === o.v ? "border-leaf bg-leaf-soft" : "border-rule hover:border-leaf/50",
+                  )}
                 >
-                  <p className="font-bold">{o.t}</p>
-                  <p className="text-xs text-muted-foreground">{o.d}</p>
+                  <span aria-hidden className={cn("mt-0.5 grid size-[18px] place-items-center rounded-full border-2", field.value === o.v ? "border-leaf" : "border-pencil/60")}>
+                    {field.value === o.v && <span className="size-2 rounded-full bg-leaf" />}
+                  </span>
+                  <span>
+                    <b className="block">{o.t}</b>
+                    <span className="text-sm text-pencil">{o.d}</span>
+                  </span>
                 </button>
               ))}
             </div>
@@ -190,7 +210,7 @@ export function ProfileForm({ profile }: { profile: Profile }) {
                     value={field.value ?? ""}
                     onChange={(ev) => field.onChange(ev.target.value === "" ? null : Number(ev.target.value))}
                     aria-invalid={!!e.mucTieuCalo}
-                    className="max-w-xs"
+                    className={cn(LINED, "max-w-xs")}
                   />
                 )}
               />
@@ -204,13 +224,13 @@ export function ProfileForm({ profile }: { profile: Profile }) {
             </div>
           </div>
         )}
-      </section>
 
-      <div className="flex justify-end">
-        <Button type="submit" size="lg" className="font-bold" disabled={save.isPending}>
-          <Save /> {save.isPending ? "Đang lưu…" : "Lưu hồ sơ"}
-        </Button>
-      </div>
+        <div className="mt-6 flex justify-end">
+          <Button type="submit" size="lg" className="font-bold max-sm:w-full" disabled={save.isPending}>
+            <Save /> {save.isPending ? "Đang lưu…" : "Lưu hồ sơ"}
+          </Button>
+        </div>
+      </section>
     </form>
   );
 }
