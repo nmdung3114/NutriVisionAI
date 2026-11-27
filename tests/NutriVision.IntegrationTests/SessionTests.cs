@@ -60,4 +60,70 @@ public class SessionTests(ApiFactory f) : IntegrationTestBase(f)
         // rx đã bị thu hồi cùng phiên khi đăng xuất → từ chối; phiên khác (z) không bị ảnh hưởng
         Assert.True((await z.Get("/api/auth/me")).Success);
     }
+
+    [Fact] // mục 4: đổi mật khẩu → access token của thiết bị khác bị từ chối ngay, thiết bị đang đổi dùng tiếp
+    public async Task Change_Password_Invalidates_Access_Tokens_Of_Other_Devices()
+    {
+        var (y, email) = await NewVerifiedUser(Pw, withProfile: false);
+        var x = await LoginAs(email, Pw);
+        Assert.True((await x.Get("/api/auth/me")).Success);
+
+        var ok = await y.Post("/api/auth/change-password", new { matKhauHienTai = Pw, matKhauMoi = NewPw, xacNhanMatKhau = NewPw });
+        Assert.True(ok.Success);
+        var oldYAccess = y.AccessToken;
+        y.AccessToken = ok.Data.GetProperty("accessToken").GetString();
+        y.RefreshToken = ok.Data.GetProperty("refreshToken").GetString();
+
+        Assert.Equal(401, (await x.Get("/api/auth/me")).Status);
+        Assert.True((await y.Get("/api/auth/me")).Success);
+        Assert.True((await y.Get("/api/profile")).Success);
+        await Refresh(y, y.RefreshToken!); // phiên mới làm mới bình thường
+        Assert.True((await y.Get("/api/auth/me")).Success);
+
+        var stale = NewClient();
+        stale.AccessToken = oldYAccess;
+        Assert.Equal(401, (await stale.Get("/api/auth/me")).Status); // access token cũ của chính thiết bị đổi cũng hết hiệu lực
+    }
+
+    [Fact] // mục 4: đặt lại mật khẩu → mọi access token cũ bị từ chối
+    public async Task Reset_Password_Invalidates_All_Access_Tokens()
+    {
+        var (x, email) = await NewVerifiedUser(Pw, withProfile: false);
+        await NewClient().Post("/api/auth/forgot-password", new { email });
+        var token = Factory.Email.TokenFor(email);
+        Assert.True((await NewClient().Post("/api/auth/reset-password", new { token, matKhauMoi = NewPw, xacNhanMatKhau = NewPw })).Success);
+        Assert.Equal(401, (await x.Get("/api/auth/me")).Status);
+        var again = await LoginAs(email, NewPw);
+        Assert.True((await again.Get("/api/auth/me")).Success);
+    }
+
+    [Fact] // mục 4: đăng xuất → access token của phiên đó (kể cả access token trước khi làm mới) hết hiệu lực; thiết bị khác không ảnh hưởng
+    public async Task Logout_Invalidates_Access_Token_Of_That_Session_Only()
+    {
+        var (x, email) = await NewVerifiedUser(Pw, withProfile: false);
+        var y = await LoginAs(email, Pw);
+        var accessBeforeRefresh = x.AccessToken;
+        await Refresh(x, x.RefreshToken!);
+
+        Assert.True((await x.Post("/api/auth/logout", new { refreshToken = x.RefreshToken })).Success);
+        Assert.Equal(401, (await x.Get("/api/auth/me")).Status);
+        var old = NewClient();
+        old.AccessToken = accessBeforeRefresh;
+        Assert.Equal(401, (await old.Get("/api/auth/me")).Status);
+        Assert.Equal(401, (await x.Post("/api/auth/refresh", new { refreshToken = x.RefreshToken })).Status);
+
+        Assert.True((await y.Get("/api/auth/me")).Success);
+        await Refresh(y, y.RefreshToken!);
+        Assert.True((await y.Get("/api/auth/me")).Success);
+    }
+
+    [Fact] // mục 4: đăng xuất không gửi refresh token vẫn hủy phiên của access token đang dùng
+    public async Task Logout_Without_Refresh_Token_Uses_Current_Session()
+    {
+        var (x, _) = await NewVerifiedUser(Pw, withProfile: false);
+        var rx = x.RefreshToken!;
+        Assert.True((await x.Post("/api/auth/logout", new { })).Success);
+        Assert.Equal(401, (await x.Get("/api/auth/me")).Status);
+        Assert.Equal(401, (await x.Post("/api/auth/refresh", new { refreshToken = rx })).Status);
+    }
 }

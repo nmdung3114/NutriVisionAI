@@ -27,7 +27,7 @@ public class JwtTokenService(IOptions<JwtSettings> options, AppClock clock) : IT
 {
     private readonly JwtSettings _s = options.Value;
 
-    public (string Token, DateTimeOffset ExpiresAt) CreateAccessToken(NguoiDung user)
+    public (string Token, DateTimeOffset ExpiresAt) CreateAccessToken(NguoiDung user, Guid maPhien)
     {
         var now = clock.UtcNow;
         var expires = now.AddMinutes(_s.AccessTokenMinutes);
@@ -38,6 +38,7 @@ public class JwtTokenService(IOptions<JwtSettings> options, AppClock clock) : IT
             new(JwtRegisteredClaimNames.Email, user.Email),
             new(ClaimTypes.Name, user.HoTen),
             new(ClaimTypes.Role, user.VaiTro),
+            new(AppClaimTypes.MaPhien, maPhien.ToString()),
             new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString("N")),
         };
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_s.Secret));
@@ -58,6 +59,7 @@ public class CurrentUser(IHttpContextAccessor accessor) : ICurrentUser
     private ClaimsPrincipal? Principal => accessor.HttpContext?.User;
 
     public Guid? UserId => Guid.TryParse(Principal?.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ? id : null;
+    public Guid? SessionId => Guid.TryParse(Principal?.FindFirstValue(AppClaimTypes.MaPhien), out var id) ? id : null;
     public string? Role => Principal?.FindFirstValue(ClaimTypes.Role);
     public string? IpAddress => accessor.HttpContext?.Connection.RemoteIpAddress?.ToString();
     public bool IsAuthenticated => Principal?.Identity?.IsAuthenticated == true;

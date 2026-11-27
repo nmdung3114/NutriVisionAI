@@ -205,7 +205,8 @@ public class AuthTests(ApiFactory f) : IntegrationTestBase(f)
         Assert.Equal(ErrorCodes.AccountDisabled, (await NewClient().Login(email, "Passw0rd1")).Code);
 
         Assert.True((await admin.Put($"/api/admin/users/{id}/status", new { trangThai = "ACTIVE" })).Success);
-        Assert.True((await NewClient().Login(email, "Passw0rd1")).Success);
+        Assert.Equal(401, (await victim.Get("/api/profile")).Status); // phiên đã bị hủy khi khóa không sống lại sau khi mở khóa
+        Assert.True((await victim.Login(email, "Passw0rd1")).Success);
 
         Assert.True((await admin.Put($"/api/admin/users/{id}/role", new { vaiTro = "ADMIN" })).Success);
         Assert.True((await admin.Put($"/api/admin/users/{id}/role", new { vaiTro = "USER" })).Success);

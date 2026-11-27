@@ -22,7 +22,7 @@ Phân trang: `data = { items: T[], page, pageSize, totalCount, totalPages, … }
 | POST | `/resend-verification` | – | `{email}` → luôn 200 thông báo chung |
 | POST | `/login` | – | `{email,matKhau}` → `AuthResult` |
 | POST | `/refresh` | – | `{refreshToken}` → `AuthResult` (refresh token xoay vòng, token cũ bị vô hiệu). Gửi lại token vừa xoay vòng trong 30 giây chỉ được chấp nhận khi token thay thế của chính nó chưa bị thu hồi; ngoài ra → 401 và thu hồi mọi phiên |
-| POST | `/logout` | Bearer | `{refreshToken}` → null (thu hồi token đó) |
+| POST | `/logout` | Bearer | `{refreshToken?}` → null (thu hồi cả phiên: refresh token đó và phiên của access token đang dùng; access token của phiên → 401 ngay; thiết bị khác không ảnh hưởng) |
 | POST | `/forgot-password` | – | `{email}` → luôn 200 thông báo chung (không lộ email) |
 | POST | `/reset-password` | – | `{token,matKhauMoi,xacNhanMatKhau}` → null; thu hồi mọi refresh token (kể cả token đã xoay vòng) |
 | POST | `/change-password` | Bearer | `{matKhauHienTai,matKhauMoi,xacNhanMatKhau}` → `AuthResult` mới cho thiết bị hiện tại (mọi phiên khác bị thu hồi) |
@@ -30,7 +30,7 @@ Phân trang: `data = { items: T[], page, pageSize, totalCount, totalPages, … }
 
 `AuthResult = { accessToken, refreshToken, accessTokenExpiresAt, user: UserInfo }`
 `UserInfo = { id, email, hoTen, vaiTro: "USER"|"ADMIN", trangThai: "PENDING"|"ACTIVE"|"LOCKED", emailDaXacThuc, anhDaiDienUrl: string|null }`
-Mật khẩu: ≥8 ký tự, có chữ và số. Access token sống 30 phút; refresh 7 ngày. Email xác thực / reset chứa link tới **frontend**: `{FrontendUrl}/verify-email?token=…` và `{FrontendUrl}/reset-password?token=…`.
+Mật khẩu: ≥8 ký tự, có chữ và số. Access token sống 30 phút; refresh 7 ngày. Access token mang claim `ma_phien`; mỗi request kiểm tra phiên còn hiệu lực (chưa đăng xuất, chưa đổi/đặt lại mật khẩu, tài khoản không bị khóa, vai trò không đổi) → nếu không trả 401, frontend thử refresh rồi đưa về đăng nhập. Email xác thực / reset chứa link tới **frontend**: `{FrontendUrl}/verify-email?token=…` và `{FrontendUrl}/reset-password?token=…`.
 
 ## 3. Profile (`/api/profile`, Bearer)
 - `GET /api/profile` → `Profile`

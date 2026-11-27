@@ -5,10 +5,18 @@ namespace NutriVision.Application.Abstractions;
 public interface ICurrentUser
 {
     Guid? UserId { get; }
+    /// <summary>Mã phiên đăng nhập (claim <see cref="AppClaimTypes.MaPhien"/> của access token).</summary>
+    Guid? SessionId { get; }
     string? Role { get; }
     string? IpAddress { get; }
     bool IsAuthenticated { get; }
     Guid RequireUserId();
+}
+
+public static class AppClaimTypes
+{
+    /// <summary>Mã phiên (TokenLamMoi.MaPhien) gắn vào access token; phiên bị thu hồi → access token hết hiệu lực ngay.</summary>
+    public const string MaPhien = "ma_phien";
 }
 
 public interface IPasswordHasher
@@ -19,7 +27,7 @@ public interface IPasswordHasher
 
 public interface ITokenService
 {
-    (string Token, DateTimeOffset ExpiresAt) CreateAccessToken(NguoiDung user);
+    (string Token, DateTimeOffset ExpiresAt) CreateAccessToken(NguoiDung user, Guid maPhien);
     /// <summary>Sinh chuỗi ngẫu nhiên an toàn (opaque token) dùng cho refresh / xác thực email / đặt lại mật khẩu.</summary>
     string GenerateOpaqueToken();
     /// <summary>Băm token (SHA-256 hex) trước khi lưu DB.</summary>

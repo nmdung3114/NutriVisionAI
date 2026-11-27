@@ -65,15 +65,18 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         };
         o.Events = new JwtBearerEvents
         {
-            // Tài khoản bị khóa / đổi vai trò có hiệu lực ngay, không chờ access token hết hạn.
+            // Tài khoản bị khóa / đổi vai trò / phiên bị thu hồi (đăng xuất, đổi hoặc đặt lại mật khẩu) có hiệu lực ngay,
+            // không chờ access token hết hạn: phiên còn hiệu lực khi còn refresh token cùng MaPhien chưa bị thu hồi.
             OnTokenValidated = async ctx =>
             {
                 var idStr = ctx.Principal?.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
                 var role = ctx.Principal?.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value;
-                if (!Guid.TryParse(idStr, out var id)) { ctx.Fail("invalid"); return; }
+                var sidStr = ctx.Principal?.FindFirst(AppClaimTypes.MaPhien)?.Value;
+                if (!Guid.TryParse(idStr, out var id) || !Guid.TryParse(sidStr, out var sid)) { ctx.Fail("invalid"); return; }
                 var db = ctx.HttpContext.RequestServices.GetRequiredService<IApplicationDbContext>();
-                var ok = await db.NguoiDungs.AsNoTracking().AnyAsync(u => u.Id == id && u.TrangThai == TrangThaiTaiKhoan.Active && u.VaiTro == role);
-                if (!ok) ctx.Fail("Tài khoản không còn hợp lệ.");
+                var ok = await db.TokenLamMois.AsNoTracking().AnyAsync(t => t.MaPhien == sid && t.NguoiDungId == id && !t.DaThuHoi
+                    && t.NguoiDung!.TrangThai == TrangThaiTaiKhoan.Active && t.NguoiDung.VaiTro == role);
+                if (!ok) ctx.Fail("Phiên đăng nhập không còn hợp lệ.");
             },
             OnChallenge = async ctx =>
             {

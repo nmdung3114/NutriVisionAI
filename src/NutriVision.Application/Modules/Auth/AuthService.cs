@@ -190,7 +190,7 @@ public class AuthService(
             thayCho.DaSuDung = true;
             thayCho.TokenThayTheId = moi.Id;
         }
-        var (access, expires) = tokens.CreateAccessToken(user);
+        var (access, expires) = tokens.CreateAccessToken(user, moi.MaPhien);
         await db.SaveChangesAsync(ct);
 
         var avatar = user.HoSo?.DuongDanAnhDaiDien ?? (await db.HoSoNguoiDungs.AsNoTracking().Where(h => h.NguoiDungId == user.Id).Select(h => h.DuongDanAnhDaiDien).FirstOrDefaultAsync(ct));
@@ -241,14 +241,23 @@ public class AuthService(
     }
 
     // ---------- FR-04 Đăng xuất ----------
+    /// <summary>Thu hồi cả phiên hiện tại (mọi refresh token cùng MaPhien, kể cả token đã xoay vòng) →
+    /// access token của phiên này cũng hết hiệu lực ngay (kiểm tra ở OnTokenValidated). Phiên trên thiết bị khác không bị ảnh hưởng.</summary>
     public async Task LogoutAsync(string? refreshToken, CancellationToken ct = default)
     {
         var userId = currentUser.RequireUserId();
+        var phien = new HashSet<Guid>();
+        if (currentUser.SessionId is { } sid) phien.Add(sid);
         if (!string.IsNullOrWhiteSpace(refreshToken))
         {
             var hash = tokens.HashToken(refreshToken.Trim());
-            var stored = await db.TokenLamMois.FirstOrDefaultAsync(t => t.MaToken == hash && t.NguoiDungId == userId, ct);
-            if (stored is not null) stored.DaThuHoi = true;
+            var stored = await db.TokenLamMois.AsNoTracking().FirstOrDefaultAsync(t => t.MaToken == hash && t.NguoiDungId == userId, ct);
+            if (stored is not null) phien.Add(stored.MaPhien);
+        }
+        if (phien.Count > 0)
+        {
+            var list = await db.TokenLamMois.Where(t => t.NguoiDungId == userId && !t.DaThuHoi && phien.Contains(t.MaPhien)).ToListAsync(ct);
+            foreach (var t in list) t.DaThuHoi = true;
         }
         audit.Ghi(HanhDong.DangXuat, "NguoiDung", userId.ToString(), "Đăng xuất");
         await db.SaveChangesAsync(ct);
@@ -309,7 +318,8 @@ public class AuthService(
         await db.SaveChangesAsync(ct);
     }
 
-    /// <summary>Thu hồi mọi refresh token của người dùng, kể cả token đã dùng (để không lọt qua khoảng ân hạn) (BR-08).</summary>
+    /// <summary>Thu hồi mọi refresh token của người dùng, kể cả token đã dùng (để không lọt qua khoảng ân hạn)
+    /// → mọi phiên và access token của chúng hết hiệu lực (BR-08).</summary>
     private async Task RevokeAllNoSaveAsync(Guid userId, CancellationToken ct)
     {
         var active = await db.TokenLamMois.Where(t => t.NguoiDungId == userId && !t.DaThuHoi).ToListAsync(ct);
@@ -332,7 +342,7 @@ public class AuthService(
         await RevokeAllNoSaveAsync(user.Id, ct);
         audit.Ghi(HanhDong.DoiMatKhau, "NguoiDung", user.Id.ToString(), "Đổi mật khẩu", user.Id);
         await db.SaveChangesAsync(ct);
-        return await IssueTokensAsync(user, ct); // phiên mới cho thiết bị hiện tại; các phiên khác đã bị hủy (BR-08)
+        return await IssueTokensAsync(user, ct); // phiên mới cho thiết bị hiện tại; mọi phiên cũ (kể cả access token) đã bị hủy (BR-08)
     }
 
     // ---------- FR-07 ----------
