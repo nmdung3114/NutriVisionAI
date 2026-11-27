@@ -14,18 +14,19 @@ Nhánh làm việc `feature/rebuild-modern-ui` có lịch sử chứa tài liệ
    FILTER_BRANCH_SQUELCH_WARNING=1 git filter-branch -f --prune-empty --index-filter \
      'git rm -r -q --cached --ignore-unmatch -- Tailieu NUTRIVISION-API-DOCUMENTATION.md ke_hoach_thuc_hien_do_an.md ke_hoach_trien_khai_web.md nutrivision-dashboard-reference.html nutrivision-demo.html schema.sql seed.sql docs/tai-lieu-man-hinh-NutriVisionAI.xlsx mockup giaodien.html' \
      -- gitlab-sach
+   # Xóa khóa JWT cũ trong commit đầu tiên – mẫu regex, KHÔNG ghi nguyên văn khóa vào repo.
    FILTER_BRANCH_SQUELCH_WARNING=1 git filter-branch -f --tree-filter \
-     "grep -rlI 'NutriVisionAI_SuperSecretSecurityKey' . 2>/dev/null | xargs -r sed -i 's/NutriVisionAI_SuperSecretSecurityKey_2026_EnterpriseGrade_HealthTech!/REDACTED-khoa-bi-mat-da-bi-xoa-khoi-lich-su/g'" \
+     "grep -rlIE 'NutriVisionAI_Super[A-Za-z]+Key_2026' . 2>/dev/null | xargs -r sed -i -E 's/NutriVisionAI_Super[A-Za-z]+Key_2026_[A-Za-z_]+!?/REDACTED-khoa-bi-mat-da-bi-xoa-khoi-lich-su/g'" \
      -- gitlab-sach
    git update-ref -d refs/original/refs/heads/gitlab-sach
    ```
 3. Kiểm tra (đều phải rỗng):
    ```bash
    git log gitlab-sach --name-only --pretty=format: | grep -E '^(Tailieu/|NUTRIVISION-API|ke_hoach|nutrivision-(demo|dashboard)|schema\.sql$|seed\.sql$|mockup/|giaodien\.html$)|\.xlsx$'
-   git log gitlab-sach -S'SuperSecretSecurityKey' --oneline
+   git log gitlab-sach -G'SuperSecretSecurity[K]ey_2026_Enterprise' --oneline   # [K] để lệnh không tự khớp chính nó
    git diff --stat feature/rebuild-modern-ui gitlab-sach   # chỉ khác các file bị loại
    ```
-   Quét thêm khóa: `git log gitlab-sach -p | grep -E 'AIza|glpat-|ghp_|BEGIN .*PRIVATE KEY'`.
+   Quét thêm khóa: `git log gitlab-sach -p | grep -E 'AI[z]a|glp[a]t-|gh[p]_|BEGIN .*PRIVATE [K]EY'` (ký tự trong [] để lệnh không tự khớp chính nó).
 4. Lấy `main` trên GitLab và ghép (không ghi đè lịch sử người khác):
    ```bash
    git fetch nutrivision-app main
