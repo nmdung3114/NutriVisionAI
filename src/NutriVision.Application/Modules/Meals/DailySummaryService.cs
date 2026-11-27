@@ -9,7 +9,8 @@ namespace NutriVision.Application.Modules.Meals;
 
 public interface IDailySummaryService
 {
-    /// <summary>Tính lại tổng hợp ngày từ các bữa đã xác nhận & chưa xóa (BR-26, BR-28). Lưu vào DB.</summary>
+    /// <summary>Tính lại tổng hợp ngày từ các bữa đã xác nhận & chưa xóa (BR-26, BR-28). Lưu vào DB.
+    /// Ngày không còn bữa nào: dòng được giữ lại với tổng = 0, SoBuaAnDaGhi = 0 (không xóa cứng).</summary>
     Task RecomputeAsync(Guid userId, DateOnly ngay, CancellationToken ct = default);
 }
 
@@ -26,8 +27,13 @@ public class DailySummaryService(IApplicationDbContext db, AppClock clock) : IDa
 
         if (meals.Count == 0)
         {
-            if (row is not null) db.TongHopDinhDuongNgays.Remove(row);
-            await db.SaveChangesAsync(ct);
+            // Không xóa cứng: pipeline nạp tăng dần theo NgayCapNhat cần thấy ngày đã về 0 bữa.
+            // Các màn hình đọc tổng hợp coi SoBuaAnDaGhi = 0 là "chưa ghi". Giữ nguyên mục tiêu lịch sử.
+            if (row is not null)
+            {
+                row.Gan(NutritionValues.Zero, 0, row.MucTieuCaloNgay, clock.UtcNow);
+                await db.SaveChangesAsync(ct);
+            }
             return;
         }
 

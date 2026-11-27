@@ -48,7 +48,7 @@ public class HabitService(IApplicationDbContext db, ICurrentUser currentUser, Ap
         var rows = first > last
             ? []
             : await db.TongHopDinhDuongNgays.AsNoTracking()
-                .Where(t => t.NguoiDungId == userId && t.Ngay >= first && t.Ngay <= last).ToListAsync(ct);
+                .Where(t => t.NguoiDungId == userId && t.SoBuaAnDaGhi > 0 && t.Ngay >= first && t.Ngay <= last).ToListAsync(ct);
         var byDay = rows.ToDictionary(r => r.Ngay);
 
         var days = new List<CalendarDayDto>();

@@ -39,7 +39,7 @@ public class DashboardService(IApplicationDbContext db, ICurrentUser currentUser
         var target = profile is > 0 ? profile.Value : HealthMetricsCalculator.DefaultCalorieTarget;
 
         var rows = await db.TongHopDinhDuongNgays.AsNoTracking()
-            .Where(t => t.NguoiDungId == userId && t.Ngay >= start && t.Ngay <= today).ToListAsync(ct);
+            .Where(t => t.NguoiDungId == userId && t.SoBuaAnDaGhi > 0 && t.Ngay >= start && t.Ngay <= today).ToListAsync(ct); // 0 bữa = chưa ghi
 
         var homNayRow = rows.FirstOrDefault(r => r.Ngay == today);
         var n = homNayRow?.Tong ?? NutritionValues.Zero;

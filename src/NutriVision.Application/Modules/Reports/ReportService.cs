@@ -38,7 +38,7 @@ public class ReportService(IApplicationDbContext db, ICurrentUser currentUser, A
 
         // BR-38: chỉ dữ liệu đã xác nhận của chính người dùng trong khoảng chọn (bảng tổng hợp chỉ gồm bữa confirmed).
         var rows = await db.TongHopDinhDuongNgays.AsNoTracking()
-            .Where(t => t.NguoiDungId == userId && t.Ngay >= from && t.Ngay <= to).ToListAsync(ct);
+            .Where(t => t.NguoiDungId == userId && t.SoBuaAnDaGhi > 0 && t.Ngay >= from && t.Ngay <= to).ToListAsync(ct);
         var byDay = rows.ToDictionary(r => r.Ngay);
 
         var daily = Enumerable.Range(0, soNgay).Select(i =>

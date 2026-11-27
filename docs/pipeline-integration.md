@@ -29,7 +29,7 @@ Nguồn dữ liệu là **SQL Server** của web (database `NutriVisionDb`); sch
 | `BuaAn` | Bữa ăn, tổng dinh dưỡng đã chốt | `NgayCapNhat` | Lọc `DaXacNhan=1`; giữ cờ `DaXoa` để loại bữa đã xóa |
 | `ThanhPhanBuaAn` | Thành phần từng bữa | *không có* → theo `BuaAn.NgayCapNhat` | Khi bữa được sửa, **thành phần cũ bị xóa hẳn và thay mới** → với mỗi `BuaAnId` thay đổi, nạp lại toàn bộ thành phần của bữa đó (delete + insert) |
 | `LichSuNhanDienAI` | Kết quả AI gốc vs người dùng chốt | `NgayCapNhat` | Được cập nhật khi người dùng xác nhận/sửa/hoàn tác |
-| `TongHopDinhDuongNgay` | Tổng dinh dưỡng theo ngày (chỉ bữa hợp lệ) | `NgayCapNhat` | Khóa tự nhiên (`NguoiDungId`, `Ngay`). `MucTieuCaloNgay` là mục tiêu **lịch sử** của ngày: lấy từ hồ sơ khi dòng được tạo lần đầu; chỉ mục tiêu của **hôm nay** đi theo khi người dùng đổi hồ sơ/cân nặng; sửa bữa của ngày cũ không ghi đè |
+| `TongHopDinhDuongNgay` | Tổng dinh dưỡng theo ngày (chỉ bữa hợp lệ) | `NgayCapNhat` | Khóa tự nhiên (`NguoiDungId`, `Ngay`). `MucTieuCaloNgay` là mục tiêu **lịch sử** của ngày: lấy từ hồ sơ khi dòng được tạo lần đầu; chỉ mục tiêu của **hôm nay** đi theo khi người dùng đổi hồ sơ/cân nặng; sửa bữa của ngày cũ không ghi đè. Ngày bị xóa hết bữa **không bị xóa dòng**: các tổng về 0, `SoBuaAnDaGhi = 0`, `NgayCapNhat` cập nhật → mart coi `SoBuaAnDaGhi = 0` là ngày chưa ghi |
 | `NhatKyCanNang`, `NhatKyNuocUong` | Cân nặng, nước uống theo ngày | `NgayCapNhat` | Khóa tự nhiên (`NguoiDungId`, `Ngay`); bản ghi cân nặng có thể bị người dùng xóa hẳn |
 | `NguoiDung`, `HoSoNguoiDung` | Người dùng, thể trạng, mục tiêu calo | `NgayCapNhat` | Không đọc cột bí mật (đã bị DENY) |
 | `ThucPhamThamChieu` | Thực phẩm tham chiếu | – | Pipeline **ghi** bảng này (mục 5) |

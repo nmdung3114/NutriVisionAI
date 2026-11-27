@@ -437,7 +437,7 @@ public class MealService(
         var days = rows.Select(r => r.NgayAn).Distinct().ToList();
         var summaries = days.Count == 0
             ? new List<TongHopDinhDuongNgay>()
-            : await db.TongHopDinhDuongNgays.AsNoTracking().Where(t => t.NguoiDungId == userId && days.Contains(t.Ngay)).ToListAsync(ct);
+            : await db.TongHopDinhDuongNgays.AsNoTracking().Where(t => t.NguoiDungId == userId && t.SoBuaAnDaGhi > 0 && days.Contains(t.Ngay)).ToListAsync(ct);
 
         return new MealHistoryResult
         {

@@ -53,4 +53,58 @@ public class DataIntegrityTests(ApiFactory f) : IntegrationTestBase(f)
         rep = await c.Get($"/api/reports?from={other:yyyy-MM-dd}&to={other:yyyy-MM-dd}");
         Assert.Equal(2600m, ReportDay(rep, other).GetProperty("mucTieuCalo").GetDecimal());
     }
+
+    [Fact] // mục 13: xóa bữa cuối của ngày → giữ dòng tổng hợp với giá trị 0 (pipeline nạp tăng dần thấy thay đổi)
+    public async Task Deleting_Last_Meal_Zeroes_Daily_Summary_Instead_Of_Deleting()
+    {
+        var (c, _) = await NewVerifiedUser();
+        var uid = await UserId(c);
+        var day = Today.AddDays(-1);
+        var id = await HabitTests.LogMeal(c, day, "Trua", 700);
+        var before = await InDb(db => db.TongHopDinhDuongNgays.AsNoTracking().SingleAsync(t => t.NguoiDungId == uid && t.Ngay == day));
+
+        Assert.True((await c.Delete($"/api/meals/{id}")).Success);
+
+        var after = await InDb(db => db.TongHopDinhDuongNgays.AsNoTracking().SingleOrDefaultAsync(t => t.NguoiDungId == uid && t.Ngay == day));
+        Assert.NotNull(after);
+        Assert.Equal(0, after.SoBuaAnDaGhi);
+        Assert.Equal(0m, after.TongCalo);
+        Assert.Equal(0m, after.TongChatDam);
+        Assert.Equal(0m, after.TongTinhBot);
+        Assert.Equal(0m, after.TongChatBeo);
+        Assert.Equal(0m, after.TongChatXo);
+        Assert.Equal(before.MucTieuCaloNgay, after.MucTieuCaloNgay);
+        Assert.True(after.NgayCapNhat >= before.NgayCapNhat);
+
+        // Mọi nơi đọc vẫn coi ngày 0 bữa là "chưa ghi"
+        var dash = (await c.Get("/api/dashboard")).Data;
+        Assert.False(dash.GetProperty("coDuLieu").GetBoolean());
+        var point = dash.GetProperty("bayNgay").EnumerateArray().Single(x => x.GetProperty("ngay").GetString() == day.ToString("yyyy-MM-dd"));
+        Assert.Equal(0, point.GetProperty("soBuaAn").GetInt32());
+        Assert.Equal(0m, point.GetProperty("calo").GetDecimal());
+
+        var cal = (await c.Get($"/api/dashboard/calendar?nam={day.Year}&thang={day.Month}")).Data;
+        Assert.Equal(0, cal.GetProperty("soNgayCoDuLieu").GetInt32());
+
+        var streak = (await c.Get("/api/dashboard/streak")).Data;
+        Assert.Equal(0, streak.GetProperty("tongNgayGhiNhan").GetInt32());
+        Assert.Equal(0, streak.GetProperty("chuoiHienTai").GetInt32());
+
+        var insights = (await c.Get("/api/dashboard/insights")).Data;
+        Assert.Equal(0, insights.GetProperty("soNgayCoDuLieu").GetInt32());
+
+        var rep = (await c.Get($"/api/reports?from={day.AddDays(-6):yyyy-MM-dd}&to={day:yyyy-MM-dd}")).Data;
+        Assert.Equal(0, rep.GetProperty("soNgayCoDuLieu").GetInt32());
+        Assert.Equal(0, rep.GetProperty("tongSoBuaAn").GetInt32());
+
+        var hist = (await c.Get("/api/meals")).Data;
+        Assert.Equal(0, hist.GetProperty("tongHopNgay").GetArrayLength());
+
+        // Ghi lại bữa cho ngày đó: dòng cũ được dùng lại
+        await HabitTests.LogMeal(c, day, "Toi", 400);
+        var again = await InDb(db => db.TongHopDinhDuongNgays.AsNoTracking().Where(t => t.NguoiDungId == uid && t.Ngay == day).ToListAsync());
+        Assert.Single(again);
+        Assert.Equal(400m, again[0].TongCalo);
+        Assert.Equal(1, again[0].SoBuaAnDaGhi);
+    }
 }
