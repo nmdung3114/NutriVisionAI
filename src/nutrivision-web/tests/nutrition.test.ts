@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { computeGram, gramPerUnit, macroEnergyShare, normalizeText, nutritionForGram, sumNutrition } from "@/lib/nutrition";
+import { calorieStatus, computeGram, gramPerUnit, isOverTarget, macroEnergyShare, normalizeText, nutritionForGram, sumNutrition } from "@/lib/nutrition";
 import { blankRow, rowFromFood, toUpsert, totalNutrition, validateState } from "@/features/meals/editor/editor-state";
 import type { Food, UnitConversion } from "@/types/api";
 
@@ -70,5 +70,20 @@ describe("editor state", () => {
   it("nhập tay gửi nhapTay", () => {
     const r = { ...blankRow("Tự nấu"), per100: { calo: 100, chatDam: 1, tinhBot: 2, chatBeo: 3, chatXo: 0 }, nhapTay: true };
     expect(toUpsert({ tenMonAn: "A", loaiBuaAn: "Sang", ngayAn: "x", rows: [r] }).thanhPhan[0].nhapTay).toEqual({ caloTren100g: 100, chatDamTren100g: 1, tinhBotTren100g: 2, chatBeoTren100g: 3, chatXoTren100g: 0 });
+  });
+});
+
+describe("ngưỡng calo dùng chung (khớp CalorieStatus backend)", () => {
+  it("phân loại Thiếu < 90% · Đạt 90–110% · Vượt > 110%", () => {
+    expect(calorieStatus(85)).toBe("Thieu");
+    expect(calorieStatus(89.9)).toBe("Thieu");
+    expect(calorieStatus(90)).toBe("DatChuan");
+    expect(calorieStatus(110)).toBe("DatChuan");
+    expect(calorieStatus(110.1)).toBe("Vuot");
+  });
+  it("isOverTarget bỏ qua mục tiêu 0 và dùng ngưỡng trên", () => {
+    expect(isOverTarget(2300, 2000)).toBe(true);
+    expect(isOverTarget(2200, 2000)).toBe(false);
+    expect(isOverTarget(500, 0)).toBe(false);
   });
 });

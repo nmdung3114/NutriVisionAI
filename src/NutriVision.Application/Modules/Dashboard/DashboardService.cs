@@ -26,7 +26,8 @@ public interface IDashboardService
 
 public class DashboardService(IApplicationDbContext db, ICurrentUser currentUser, AppClock clock, MealMapper mapper) : IDashboardService
 {
-    public static string TrangThai(decimal phanTram) => phanTram > 110m ? "Vuot" : phanTram >= 90m ? "DatChuan" : "Thieu";
+    /// <summary>Trạng thái calo theo ngưỡng chung <see cref="CalorieStatus"/> (Thiếu &lt; 90% · Đạt 90–110% · Vượt &gt; 110%).</summary>
+    public static string TrangThai(decimal phanTram) => CalorieStatus.Classify(phanTram);
 
     public async Task<DashboardDto> GetAsync(CancellationToken ct = default)
     {

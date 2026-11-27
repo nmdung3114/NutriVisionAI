@@ -135,3 +135,20 @@ export function dailyMacroTargets(targetCalo: number) {
     chatXo: 25,
   };
 }
+
+/**
+ * Ngưỡng đánh giá calo so với mục tiêu – khớp `CalorieStatus` ở backend (Domain):
+ * Thiếu < 90% · Đạt chuẩn 90–110% · Vượt > 110%.
+ */
+export const CALO_LOWER_PCT = 90;
+export const CALO_UPPER_PCT = 110;
+
+/** Phân loại theo phần trăm mục tiêu (làm tròn 1 chữ số như backend). */
+export function calorieStatus(pct: number): "Thieu" | "DatChuan" | "Vuot" {
+  return pct > CALO_UPPER_PCT ? "Vuot" : pct >= CALO_LOWER_PCT ? "DatChuan" : "Thieu";
+}
+
+/** Calo vượt ngưỡng trên của mục tiêu (mục tiêu ≤ 0 ⇒ không đánh giá). */
+export function isOverTarget(calo: number, target: number): boolean {
+  return target > 0 && calorieStatus(Math.round((calo / target) * 1000) / 10) === "Vuot";
+}

@@ -4,6 +4,7 @@ import { useId } from "react";
 import { Bar, BarChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { formatDayMonth, todayStr, weekdayShort } from "@/lib/date";
 import { fmt } from "@/lib/meal";
+import { isOverTarget } from "@/lib/nutrition";
 
 export interface DayPoint {
   ngay: string;
@@ -29,7 +30,7 @@ export function CalorieBarChart({ data, height = 260 }: { data: DayPoint[]; heig
     label: data.length <= 7 ? weekdayShort(d.ngay) : formatDayMonth(d.ngay),
     full: `${d.ngay === today ? "Hôm nay" : weekdayShort(d.ngay)} · ${formatDayMonth(d.ngay)}`,
   }));
-  const over = rows.filter((r) => r.mucTieuCalo > 0 && r.calo > r.mucTieuCalo * 1.1).length;
+  const over = rows.filter((r) => isOverTarget(r.calo, r.mucTieuCalo)).length;
   const withData = rows.filter((r) => r.calo > 0).length;
 
   return (
@@ -104,7 +105,7 @@ export function CalorieBarChart({ data, height = 260 }: { data: DayPoint[]; heig
             shape={(props: unknown) => {
               const { x, y, width, height: h, payload } = props as { x: number; y: number; width: number; height: number; payload: Row };
               if (!h || h <= 0) return <g />;
-              const isOver = payload.mucTieuCalo > 0 && payload.calo > payload.mucTieuCalo * 1.1;
+              const isOver = isOverTarget(payload.calo, payload.mucTieuCalo);
               const isToday = payload.ngay === today;
               return (
                 <rect

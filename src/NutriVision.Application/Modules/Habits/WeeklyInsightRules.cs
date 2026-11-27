@@ -34,10 +34,11 @@ public static class WeeklyInsightRules
         var avgCalo = week.Average(d => d.Tong.Calo);
         var avgTarget = week.Average(d => d.MucTieuCalo);
         var pct = avgTarget > 0 ? avgCalo / avgTarget * 100m : 0m;
-        if (pct < 85m)
+        var status = CalorieStatus.Classify(avgCalo, avgTarget); // cùng ngưỡng 90/110 với dashboard, báo cáo
+        if (status == CalorieStatus.Thieu)
             list.Add(new("CALO_LOW", CanhBao, $"Calo trung bình chỉ đạt {P(pct)}% mục tiêu",
                 $"Trung bình {K(avgCalo)} kcal/ngày so với mục tiêu {K(avgTarget)} kcal. Ăn quá ít kéo dài có thể gây mệt mỏi, mất cơ.", "⚠️"));
-        else if (pct > 115m)
+        else if (status == CalorieStatus.Vuot)
             list.Add(new("CALO_HIGH", CanhBao, $"Calo trung bình vượt {P(pct - 100m)}% mục tiêu",
                 $"Trung bình {K(avgCalo)} kcal/ngày so với mục tiêu {K(avgTarget)} kcal. Thử giảm đồ chiên, đồ ngọt và nước có đường.", "⚠️"));
         else

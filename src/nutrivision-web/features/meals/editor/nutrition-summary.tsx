@@ -1,7 +1,7 @@
 "use client";
 
 import { NumberTicker } from "@/components/shared/number-ticker";
-import { dailyMacroTargets, percentOf } from "@/lib/nutrition";
+import { calorieStatus, dailyMacroTargets, percentOf } from "@/lib/nutrition";
 import { MACRO_COLORS } from "@/lib/meal";
 import type { Nutrition } from "@/types/api";
 import { NoteChip, PencilBar } from "../notebook-ui";
@@ -21,11 +21,11 @@ export function NutritionSummary({ total, target, missing = [] }: { total: Nutri
       <div className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-1">
         <NumberTicker value={total.calo} className="font-hand text-[50px] leading-none tabular-nums" />
         <span className="text-pencil">kcal</span>
-        <NoteChip tone={caloPct > 110 ? "bad" : "ok"} className="ml-auto self-center">
+        <NoteChip tone={calorieStatus(caloPct) === "Vuot" ? "bad" : "ok"} className="ml-auto self-center">
           {caloPct}% nhu cầu ngày
         </NoteChip>
       </div>
-      <PencilBar value={caloPct} color={caloPct > 110 ? "var(--ptit)" : undefined} className="mt-2" />
+      <PencilBar value={caloPct} color={calorieStatus(caloPct) === "Vuot" ? "var(--ptit)" : undefined} className="mt-2" />
       <dl className="mt-4 grid grid-cols-2 gap-2.5">
         {items.map((i) => (
           <div key={i.label} className="rounded-[10px] border-[1.5px] border-dashed border-rule bg-sheet px-2.5 py-2">

@@ -17,6 +17,7 @@ import { reportsApi } from "@/lib/api/dashboard";
 import { errorMessage } from "@/lib/api/errors";
 import { formatDate, lastNDays, todayStr } from "@/lib/date";
 import { fmt } from "@/lib/meal";
+import { CALO_LOWER_PCT, CALO_UPPER_PCT } from "@/lib/nutrition";
 import { cn } from "@/lib/utils";
 import type { Rating, Report, Trend } from "@/types/api";
 import { EnergyChart } from "./energy-chart";
@@ -224,7 +225,7 @@ export function ReportsPage() {
                 <StatNote i={2} color="sticky-green" emoji="🌾" label="Tinh bột trung bình" value={fmt(data.trungBinhNgay.tinhBot, 1)} unit="g/ngày" hint={`${fmt(data.tyLeNangLuong.tinhBot, 1)}% năng lượng`} rating={data.danhGia.tinhBot} />
                 <StatNote i={3} color="sticky-blue" emoji="🥑" label="Chất béo trung bình" value={fmt(data.trungBinhNgay.chatBeo, 1)} unit="g/ngày" hint={`${fmt(data.tyLeNangLuong.chatBeo, 1)}% năng lượng`} rating={data.danhGia.chatBeo} />
               </div>
-              <p className="serif-note mt-3 text-sm">Cách chấm: calo Thấp &lt; 90% · Cao &gt; 110% mục tiêu; đạm/tinh bột/béo so với 20/50/30% năng lượng, Thấp &lt; 85% · Cao &gt; 115%.</p>
+              <p className="serif-note mt-3 text-sm">Cách chấm: calo Thấp &lt; {CALO_LOWER_PCT}% · Cao &gt; {CALO_UPPER_PCT}% mục tiêu; đạm/tinh bột/béo so với 20/50/30% năng lượng, Thấp &lt; 85% · Cao &gt; 115%.</p>
             </div>
 
             <div className="grid gap-6 lg:grid-cols-2">
@@ -237,7 +238,7 @@ export function ReportsPage() {
                 <p className="mt-1 text-sm">
                   <b>{data.soNgayVuotMucTieu}</b> ngày vượt mục tiêu · <b>{data.soNgayThieuNangLuong}</b> ngày thiếu năng lượng · <b>{data.tongSoBuaAn}</b> bữa ăn
                 </p>
-                <p className="text-xs text-pencil">Cột cam: vượt 110% mục tiêu · cột xanh đậm: hôm nay.</p>
+                <p className="text-xs text-pencil">Cột cam: vượt {CALO_UPPER_PCT}% mục tiêu · cột xanh đậm: hôm nay.</p>
               </section>
 
               <section className="paper-card notebook relative min-w-0 py-5 pr-5" aria-label="Cơ cấu nhóm chất">

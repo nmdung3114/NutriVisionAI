@@ -4,6 +4,7 @@ import { useId, useState } from "react";
 import { RoughFilter, niceTicks, useElementWidth } from "@/components/shared/sketch";
 import { formatDate, formatDayMonth, todayStr } from "@/lib/date";
 import { fmt } from "@/lib/meal";
+import { CALO_UPPER_PCT, isOverTarget } from "@/lib/nutrition";
 
 export interface EnergyPoint {
   ngay: string;
@@ -36,11 +37,11 @@ export function EnergyChart({ data }: { data: EnergyPoint[] }) {
   const showValues = slot >= 44;
   const labelEvery = Math.max(1, Math.ceil(44 / slot));
 
-  const over = (d: EnergyPoint) => d.calo > d.mucTieuCalo * 1.1;
+  const over = (d: EnergyPoint) => isOverTarget(d.calo, d.mucTieuCalo);
   const fillOf = (d: EnergyPoint) => (over(d) ? `url(#${uid}-o)` : d.ngay === today ? `url(#${uid}-d)` : `url(#${uid}-g)`);
 
   const overDays = data.filter(over).length;
-  const aria = `Biểu đồ calo ${data.length} ngày từ ${formatDate(data[0]?.ngay)} đến ${formatDate(data[data.length - 1]?.ngay)}, mục tiêu ${fmt(target)} kcal, ${overDays} ngày vượt trên 110% mục tiêu`;
+  const aria = `Biểu đồ calo ${data.length} ngày từ ${formatDate(data[0]?.ngay)} đến ${formatDate(data[data.length - 1]?.ngay)}, mục tiêu ${fmt(target)} kcal, ${overDays} ngày vượt trên ${CALO_UPPER_PCT}% mục tiêu`;
 
   const h = hover !== null ? data[hover] : null;
   const hx = hover !== null ? left + slot * hover + slot / 2 : 0;

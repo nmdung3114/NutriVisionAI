@@ -58,7 +58,7 @@ public class HabitService(IApplicationDbContext db, ICurrentUser currentUser, Ap
             {
                 var t = r.MucTieuCaloNgay > 0 ? r.MucTieuCaloNgay : target;
                 var pct = t > 0 ? Math.Round(r.TongCalo / t * 100m, 1) : 0m;
-                days.Add(new CalendarDayDto(d, r.TongCalo, t, r.SoBuaAnDaGhi, pct, DashboardService.TrangThai(pct)));
+                days.Add(new CalendarDayDto(d, r.TongCalo, t, r.SoBuaAnDaGhi, pct, CalorieStatus.Classify(pct)));
             }
             else days.Add(new CalendarDayDto(d, 0, target, 0, 0, null));
         }
@@ -82,7 +82,7 @@ public class HabitService(IApplicationDbContext db, ICurrentUser currentUser, Ap
         var datChuan = rows.Count(r =>
         {
             var t = r.MucTieuCaloNgay > 0 ? r.MucTieuCaloNgay : target;
-            return t > 0 && DashboardService.TrangThai(r.TongCalo / t * 100m) == "DatChuan";
+            return t > 0 && CalorieStatus.Classify(r.TongCalo, t) == CalorieStatus.DatChuan;
         });
         var duXo = rows.Count(r => r.TongChatXo >= MacroTargets.FiberTargetGrams);
         var duDam = rows.Count(r => r.TongChatDam >= MacroTargets.TargetGrams(r.MucTieuCaloNgay > 0 ? r.MucTieuCaloNgay : target).ChatDam);

@@ -8,6 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useCalendar } from "@/hooks/use-api";
 import { fmt } from "@/lib/meal";
+import { CALO_LOWER_PCT, CALO_UPPER_PCT } from "@/lib/nutrition";
 import { cn } from "@/lib/utils";
 import type { CalendarDay, DayState } from "@/types/api";
 
@@ -15,9 +16,9 @@ const WEEKDAYS = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
 
 const CELL: Record<DayState | "none", { cls: string; label: string }> = {
   none: { cls: "border-rule bg-sheet text-ink-2", label: "Chưa ghi nhận" },
-  Thieu: { cls: "border-star/50 bg-star-soft text-warn", label: "Thiếu (< 90%)" },
-  DatChuan: { cls: "border-leaf/35 bg-leaf-soft text-leaf-deep", label: "Đạt (90–110%)" },
-  Vuot: { cls: "border-ptit/35 bg-ptit-soft text-ptit-deep", label: "Vượt (> 110%)" },
+  Thieu: { cls: "border-star/50 bg-star-soft text-warn", label: `Thiếu (< ${CALO_LOWER_PCT}%)` },
+  DatChuan: { cls: "border-leaf/35 bg-leaf-soft text-leaf-deep", label: `Đạt (${CALO_LOWER_PCT}–${CALO_UPPER_PCT}%)` },
+  Vuot: { cls: "border-ptit/35 bg-ptit-soft text-ptit-deep", label: `Vượt (> ${CALO_UPPER_PCT}%)` },
 };
 
 function monthLabel(nam: number, thang: number) {

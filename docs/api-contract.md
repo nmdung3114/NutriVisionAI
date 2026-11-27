@@ -115,6 +115,8 @@ Bản nháp `ngayAn` mặc định hôm nay; thành phần của bản nháp do 
   theoNgay: [{ ngay, calo, chatDam, tinhBot, chatBeo, chatXo, soBuaAn, mucTieuCalo }],   // đủ mọi ngày trong khoảng
   khuyenNghi: [{ muc: "info"|"warning"|"success", noiDung }] }
 ```
+**Ngưỡng calo dùng chung** (`Domain/Services/CalorieStatus`, frontend `lib/nutrition.ts`): theo % mục tiêu làm tròn 1 chữ số, **Thiếu < 90% · Đạt chuẩn 90–110% · Vượt > 110%**. Áp dụng cho `dashboard.homNay.trangThai`, lịch tháng, huy hiệu `ON_TARGET_7`, `danhGia.calo` (Thap/DatChuan/Cao), `soNgayVuotMucTieu`/`soNgayThieuNangLuong` và nhận xét tuần (`CALO_LOW`/`CALO_OK`/`CALO_HIGH`). Khuyến nghị "Tuyệt vời…" chỉ xuất hiện khi không có ngày thiếu/vượt và `danhGia.calo = DatChuan`.
+
 `GET /api/reports/export?from=&to=&format=pdf|csv` → file (Content-Disposition attachment). Frontend tải bằng `fetch` + Bearer rồi tạo blob. Chỉ chứa dữ liệu của chính người dùng.
 
 ## 9. Admin (`/api/admin`, role ADMIN, user thường → 403)

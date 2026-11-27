@@ -1,4 +1,5 @@
 import { mealTypeEmoji, MEAL_TYPES, MACRO_COLORS } from "@/lib/meal";
+import { isOverTarget } from "@/lib/nutrition";
 import type { Dashboard } from "@/types/api";
 
 export const SHARE_W = 1080;
@@ -155,7 +156,7 @@ export function drawShareCard(canvas: HTMLCanvasElement, d: Dashboard, opts: { s
   ctx.arc(cx, cy, r, 0, Math.PI * 2);
   ctx.stroke();
   if (pct > 0) {
-    ctx.strokeStyle = pct > 1.1 ? C.ptit : C.leaf;
+    ctx.strokeStyle = isOverTarget(d.homNay.calo, d.mucTieuCalo) ? C.ptit : C.leaf;
     ctx.beginPath();
     ctx.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(pct, 1));
     ctx.stroke();

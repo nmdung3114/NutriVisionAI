@@ -58,14 +58,15 @@ public class ReportService(IApplicationDbContext db, ICurrentUser currentUser, A
         var share = MacroTargets.EnergyPercent(tong);
 
         var assessment = new ReportAssessmentDto(
-            MacroTargets.DanhGia(avg.Calo, avgTarget, 0.9m, 1.1m),
+            CalorieStatus.Classify(avg.Calo, avgTarget) switch { CalorieStatus.Thieu => "Thap", CalorieStatus.Vuot => "Cao", _ => "DatChuan" },
             MacroTargets.DanhGia(avg.ChatDam, goals.ChatDam),
             MacroTargets.DanhGia(avg.TinhBot, goals.TinhBot),
             MacroTargets.DanhGia(avg.ChatBeo, goals.ChatBeo),
             MacroTargets.DanhGia(avg.ChatXo, MacroTargets.FiberTargetGrams));
 
-        var over = dataDays.Count(d => d.Calo > d.MucTieuCalo * 1.1m);
-        var under = dataDays.Count(d => d.Calo < d.MucTieuCalo * 0.8m);
+        // Cùng ngưỡng với dashboard/lịch tháng/nhận xét tuần (CalorieStatus: < 90% thiếu, > 110% vượt).
+        var over = dataDays.Count(d => CalorieStatus.IsOver(d.Calo, d.MucTieuCalo));
+        var under = dataDays.Count(d => CalorieStatus.IsUnder(d.Calo, d.MucTieuCalo));
 
         var report = new ReportDto(
             from, to, soNgay, dataDays.Count, dataDays.Sum(d => d.SoBuaAn), avgTarget,
@@ -98,11 +99,11 @@ public class ReportService(IApplicationDbContext db, ICurrentUser currentUser, A
 
         var d = r.SoNgayCoDuLieu;
         if (r.SoNgayVuotMucTieu > 0)
-            list.Add(new("warning", $"Có {r.SoNgayVuotMucTieu}/{d} ngày bạn ăn vượt mục tiêu calo (trên 110%). Hãy giảm khẩu phần tinh bột và đồ chiên rán."));
+            list.Add(new("warning", $"Có {r.SoNgayVuotMucTieu}/{d} ngày bạn ăn vượt mục tiêu calo (trên {CalorieStatus.UpperPercent:0}%). Hãy giảm khẩu phần tinh bột và đồ chiên rán."));
         if (r.SoNgayThieuNangLuong > 0)
-            list.Add(new("warning", $"Có {r.SoNgayThieuNangLuong}/{d} ngày nạp dưới 80% mục tiêu calo. Thiếu năng lượng kéo dài có thể gây mệt mỏi, hãy bổ sung bữa phụ lành mạnh."));
-        if (r.SoNgayVuotMucTieu == 0 && r.SoNgayThieuNangLuong == 0)
-            list.Add(new("success", $"Tuyệt vời! Cả {d} ngày có dữ liệu đều nằm trong ngưỡng mục tiêu calo."));
+            list.Add(new("warning", $"Có {r.SoNgayThieuNangLuong}/{d} ngày nạp dưới {CalorieStatus.LowerPercent:0}% mục tiêu calo. Thiếu năng lượng kéo dài có thể gây mệt mỏi, hãy bổ sung bữa phụ lành mạnh."));
+        if (r.SoNgayVuotMucTieu == 0 && r.SoNgayThieuNangLuong == 0 && r.DanhGia.Calo == "DatChuan")
+            list.Add(new("success", $"Tuyệt vời! Cả {d} ngày có dữ liệu đều nằm trong ngưỡng mục tiêu calo ({CalorieStatus.LowerPercent:0}–{CalorieStatus.UpperPercent:0}%)."));
 
         if (r.DanhGia.ChatXo == "Thap")
             list.Add(new("warning", $"Chất xơ trung bình chỉ {r.TrungBinhNgay.ChatXo:0.#} g/ngày (khuyến nghị ≥ {MacroTargets.FiberTargetGrams:0} g). Hãy ăn thêm rau xanh, trái cây và ngũ cốc nguyên hạt."));

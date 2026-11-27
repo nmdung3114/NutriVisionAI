@@ -16,6 +16,7 @@ import { useMealHistory } from "@/hooks/use-api";
 import { formatDate, formatDayMonth, lastNDays, relativeDayLabel, todayStr, weekdayName, weekdayShort } from "@/lib/date";
 import { cn } from "@/lib/utils";
 import { MEAL_TYPES, fmt } from "@/lib/meal";
+import { CALO_UPPER_PCT, calorieStatus } from "@/lib/nutrition";
 import type { LoaiBuaAn, MealSummary } from "@/types/api";
 import { MealCard } from "./meal-card";
 import { DeleteMealDialog } from "./delete-meal-dialog";
@@ -61,7 +62,7 @@ export function HistoryPage() {
   const pageStats = useMemo(() => {
     const days = [...(data?.tongHopNgay ?? [])].sort((a, b) => a.ngay.localeCompare(b.ngay));
     const avg = days.length ? days.reduce((sum, d) => sum + d.tongCalo, 0) / days.length : 0;
-    return { days, avg, over: days.filter((d) => d.phanTram > 110).length };
+    return { days, avg, over: days.filter((d) => calorieStatus(d.phanTram) === "Vuot").length };
   }, [data]);
 
   return (
@@ -146,7 +147,7 @@ export function HistoryPage() {
             {groups.map(([day, meals], gi) => {
               const t = data.tongHopNgay.find((x) => x.ngay === day);
               const pct = t?.phanTram ?? 0;
-              const over = pct > 110;
+              const over = calorieStatus(pct) === "Vuot";
               const label = relativeDayLabel(day);
               const relative = label === "Hôm nay" || label === "Hôm qua";
               const count = t?.soBuaAn ?? meals.length;
@@ -213,7 +214,7 @@ export function HistoryPage() {
                     <span
                       key={d.ngay}
                       title={`${formatDate(d.ngay)}: ${fmt(d.tongCalo)} kcal (${Math.round(d.phanTram)}%)`}
-                      className={cn("pencil-fill block min-w-0 flex-1 rounded-t-[5px] rounded-b-[2px] border-[1.5px] border-ink", d.phanTram > 110 ? "bg-orange" : "bg-leaf")}
+                      className={cn("pencil-fill block min-w-0 flex-1 rounded-t-[5px] rounded-b-[2px] border-[1.5px] border-ink", calorieStatus(d.phanTram) === "Vuot" ? "bg-orange" : "bg-leaf")}
                       style={{ height: `${Math.max(6, Math.min(d.phanTram, 120) / 1.2)}%` }}
                     />
                   ))}
@@ -234,7 +235,7 @@ export function HistoryPage() {
                 )}
                 <p className="mt-3 text-sm">
                   <b className="tabular-nums">{fmt(data.items.length)}</b> bữa · TB <b className="tabular-nums">{fmt(pageStats.avg)}</b> kcal/ngày
-                  {pageStats.over > 0 && <> · {pageStats.over} ngày vượt 110%</>}
+                  {pageStats.over > 0 && <> · {pageStats.over} ngày vượt {CALO_UPPER_PCT}%</>}
                 </p>
               </section>
             )}
@@ -250,7 +251,7 @@ export function HistoryPage() {
                   <AiChip /> bữa được tạo từ ảnh AI nhận diện
                 </span>
                 <span>
-                  <NoteChip tone="ok">≤ 110%</NoteChip> thanh xanh · <NoteChip tone="bad">&gt; 110%</NoteChip> thanh đỏ
+                  <NoteChip tone="ok">≤ {CALO_UPPER_PCT}%</NoteChip> thanh xanh · <NoteChip tone="bad">&gt; {CALO_UPPER_PCT}%</NoteChip> thanh đỏ
                 </span>
               </div>
             </section>
