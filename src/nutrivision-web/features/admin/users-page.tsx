@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Lock, Search, ShieldCheck, Unlock } from "lucide-react";
+import { Lock, ScrollText, Search, ShieldCheck, Unlock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -153,6 +154,11 @@ export function UsersPage() {
           </TooltipTrigger>
           {self && <TooltipContent>{selfHint}</TooltipContent>}
         </Tooltip>
+        <Button asChild size="sm" variant="ghost">
+          <Link href={`/admin/logs?email=${encodeURIComponent(u.email)}`} aria-label={`Xem nhật ký của ${u.email}`} title="Xem nhật ký của người này">
+            <ScrollText /> <span className="lg:sr-only">Xem nhật ký</span>
+          </Link>
+        </Button>
       </div>
     );
   };

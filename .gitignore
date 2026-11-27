@@ -42,6 +42,8 @@ dist/
 [Oo]bj/
 [Ll]og/
 [Ll]ogs/
+# Route Next.js /admin/logs không phải thư mục log
+!src/nutrivision-web/app/(app)/admin/logs/
 
 # User-specific files
 *.rsuser

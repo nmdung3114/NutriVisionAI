@@ -23,9 +23,9 @@ public class AdminController(IAdminService admin) : ApiControllerBase
         Success(await admin.ChangeRoleAsync(id, request, ct), "Đã cập nhật vai trò.");
 
     [HttpGet("logs")]
-    public async Task<IActionResult> Logs([FromQuery] Guid? userId, [FromQuery] string? loai, [FromQuery] DateOnly? from, [FromQuery] DateOnly? to,
+    public async Task<IActionResult> Logs([FromQuery] Guid? userId, [FromQuery] string? email, [FromQuery] string? loai, [FromQuery] DateOnly? from, [FromQuery] DateOnly? to,
         [FromQuery] int page = 1, [FromQuery] int pageSize = 30, CancellationToken ct = default) =>
-        Success(await admin.ListLogsAsync(userId, loai, from, to, page, pageSize, ct));
+        Success(await admin.ListLogsAsync(userId, email, loai, from, to, page, pageSize, ct));
 
     [HttpGet("logs/types")]
     public async Task<IActionResult> LogTypes(CancellationToken ct) => Success(await admin.LogTypesAsync(ct));

@@ -12,7 +12,7 @@ public interface IAdminService
     Task<PagedResult<AdminUserDto>> ListUsersAsync(string? q, string? trangThai, string? vaiTro, int page, int pageSize, CancellationToken ct = default);
     Task<AdminUserDto> ChangeStatusAsync(Guid id, ChangeStatusRequest request, CancellationToken ct = default);
     Task<AdminUserDto> ChangeRoleAsync(Guid id, ChangeRoleRequest request, CancellationToken ct = default);
-    Task<PagedResult<AdminLogDto>> ListLogsAsync(Guid? userId, string? loai, DateOnly? from, DateOnly? to, int page, int pageSize, CancellationToken ct = default);
+    Task<PagedResult<AdminLogDto>> ListLogsAsync(Guid? userId, string? email, string? loai, DateOnly? from, DateOnly? to, int page, int pageSize, CancellationToken ct = default);
     Task<IReadOnlyList<string>> LogTypesAsync(CancellationToken ct = default);
     Task<AdminStatisticsDto> StatisticsAsync(DateOnly? from, DateOnly? to, CancellationToken ct = default);
 }
@@ -23,6 +23,8 @@ public interface IAdminService
 /// </summary>
 public class AdminService(IApplicationDbContext db, ICurrentUser currentUser, IAuditService audit, AppClock clock) : IAdminService
 {
+    private const int MaxEmailLength = 256;
+
     public async Task<PagedResult<AdminUserDto>> ListUsersAsync(string? q, string? trangThai, string? vaiTro, int page, int pageSize, CancellationToken ct = default)
     {
         (page, pageSize) = Paging.Normalize(page, pageSize);
@@ -97,11 +99,28 @@ public class AdminService(IApplicationDbContext db, ICurrentUser currentUser, IA
         return ToDto(user);
     }
 
-    public async Task<PagedResult<AdminLogDto>> ListLogsAsync(Guid? userId, string? loai, DateOnly? from, DateOnly? to, int page, int pageSize, CancellationToken ct = default)
+    public async Task<PagedResult<AdminLogDto>> ListLogsAsync(Guid? userId, string? email, string? loai, DateOnly? from, DateOnly? to, int page, int pageSize, CancellationToken ct = default)
     {
         (page, pageSize) = Paging.Normalize(page, pageSize, 30, 100);
         IQueryable<NhatKyHeThong> query = db.NhatKyHeThongs.AsNoTracking();
-        if (userId.HasValue) query = query.Where(l => l.NguoiDungThucHienId == userId);
+
+        // Lọc theo người dùng (userId hoặc email): gồm dòng người đó thực hiện HOẶC là đối tượng bị tác động
+        // (BangTacDong = NguoiDung, IdDoiTuong = id) – ví dụ admin khóa/mở khóa/đổi vai trò tài khoản đó.
+        var target = userId;
+        if (!string.IsNullOrWhiteSpace(email))
+        {
+            var mail = email.Trim().ToLowerInvariant();
+            if (mail.Length > MaxEmailLength) throw ValidationAppException.Single("email", $"Email tối đa {MaxEmailLength} ký tự.");
+            var found = await db.NguoiDungs.AsNoTracking().Where(u => u.Email.ToLower() == mail).Select(u => (Guid?)u.Id).FirstOrDefaultAsync(ct);
+            if (found is null || (userId.HasValue && userId != found))
+                return new PagedResult<AdminLogDto> { Items = [], Page = page, PageSize = pageSize, TotalCount = 0 };
+            target = found;
+        }
+        if (target is { } uid)
+        {
+            var idText = uid.ToString();
+            query = query.Where(l => l.NguoiDungThucHienId == uid || (l.BangTacDong == "NguoiDung" && l.IdDoiTuong == idText));
+        }
         if (!string.IsNullOrWhiteSpace(loai)) query = query.Where(l => l.LoaiHanhDong == loai);
         if (from.HasValue) { var f = clock.StartOfDay(from.Value); query = query.Where(l => l.NgayTao >= f); }
         if (to.HasValue) { var t = clock.StartOfDay(to.Value.AddDays(1)); query = query.Where(l => l.NgayTao < t); }

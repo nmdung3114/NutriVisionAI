@@ -123,7 +123,8 @@ Bản nháp `ngayAn` mặc định hôm nay; thành phần của bản nháp do 
 - `GET /users?q=&trangThai=&vaiTro=&page=1&pageSize=20` → paged `{id,email,hoTen,vaiTro,trangThai,emailDaXacThuc,ngayTao}` (không có dữ liệu cá nhân/bữa ăn/mật khẩu)
 - `PUT /users/{id}/status` `{trangThai:"ACTIVE"|"LOCKED", lyDo?}` → user item (tự khóa mình → 400 `SELF_ACTION_FORBIDDEN`)
 - `PUT /users/{id}/role` `{vaiTro:"USER"|"ADMIN"}` → user item (tự hạ quyền → 400 `SELF_ACTION_FORBIDDEN`)
-- `GET /logs?userId=&loai=&from=&to=&page=1&pageSize=30` → paged `{id,nguoiDungThucHienId,emailNguoiThucHien,loaiHanhDong,bangTacDong,idDoiTuong,chiTiet,diaChiIP,ngayTao}`
+- `GET /logs?email=&userId=&loai=&from=&to=&page=1&pageSize=30` → paged `{id,nguoiDungThucHienId,emailNguoiThucHien,loaiHanhDong,bangTacDong,idDoiTuong,chiTiet,diaChiIP,ngayTao}`
+  - `email` (khớp đúng email, không phân biệt hoa/thường, tối đa 256 ký tự) hoặc `userId`: trả các dòng người đó **thực hiện** HOẶC là **đối tượng** bị tác động (`bangTacDong = "NguoiDung"` và `idDoiTuong = id`, ví dụ admin khóa/mở khóa/đổi vai trò). Email không tồn tại → danh sách rỗng. Truyền cả hai mà không cùng một người → rỗng.
 - `GET /logs/types` → `string[]`
 - `GET /statistics?from=&to=` (mặc định 30 ngày) → `{ tongNguoiDung, nguoiDungHoatDong, nguoiDungBiKhoa, tongBuaAn, soAnhAIXuLy, soLanAIThatBai, tyLeAIChinhXacPhanTram|null, thoiGianXuLyAITrungBinhMs|null, nguoiDungMoiTheoNgay:[{ngay,soLuong}], buaAnTheoNgay:[{ngay,soLuong}], aiTheoNgay:[{ngay,soLuong}] }`
 

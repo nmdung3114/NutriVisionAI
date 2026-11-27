@@ -272,6 +272,17 @@ export interface AdminLog {
   ngayTao: string;
 }
 
+/** Bộ lọc `GET /api/admin/logs`: `email`/`userId` khớp người thực hiện HOẶC người bị tác động. */
+export type AdminLogQuery = {
+  email?: string;
+  userId?: string;
+  loai?: string;
+  from?: string;
+  to?: string;
+  page?: number;
+  pageSize?: number;
+};
+
 export interface DayCount {
   ngay: string;
   soLuong: number;

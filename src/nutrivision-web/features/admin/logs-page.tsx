@@ -1,6 +1,8 @@
 "use client";
 
 import { Fragment, useState } from "react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -16,7 +18,8 @@ import type { AdminLog } from "@/types/api";
 import { AdminHeader, LedgerBook, NoteSticky, SectionTitle } from "./admin-chrome";
 import { Pagination } from "./pagination";
 
-const GUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+/** Chỉ gửi khi đã gõ đủ dạng email (backend khớp đúng email, tối đa 256 ký tự). */
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PAGE_SIZE = 30;
 
 type Kind = "info" | "warn" | "ok" | "ai" | "phu" | "bad";
@@ -92,16 +95,17 @@ export function LogsPage() {
   const [loai, setLoai] = useState("all");
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
-  const [userId, setUserId] = useState("");
+  const search = useSearchParams();
+  const [email, setEmail] = useState(() => search.get("email") ?? "");
   const [page, setPage] = useState(1);
   const types = useLogTypes();
-  const duser = useDebounced(userId.trim(), 400);
-  const userInvalid = !!duser && !GUID.test(duser);
+  const demail = useDebounced(email.trim(), 400);
+  const emailInvalid = !!demail && (!EMAIL.test(demail) || demail.length > 256);
 
-  const params = { loai: loai === "all" ? undefined : loai, from: from || undefined, to: to || undefined, userId: duser && !userInvalid ? duser : undefined, page, pageSize: PAGE_SIZE };
+  const params = { loai: loai === "all" ? undefined : loai, from: from || undefined, to: to || undefined, email: demail && !emailInvalid ? demail : undefined, page, pageSize: PAGE_SIZE };
   const { data, error, isLoading, isFetching, refetch } = useQuery({ queryKey: ["admin", "logs", params], queryFn: () => adminApi.logs(params), placeholderData: (p) => p });
 
-  const activeFilters = [loai !== "all", !!from, !!to, !!params.userId].filter(Boolean).length;
+  const activeFilters = [loai !== "all", !!from, !!to, !!params.email].filter(Boolean).length;
 
   // nhóm theo ngày (giờ địa phương), giữ nguyên thứ tự mới nhất trước
   const groups: { day: string; items: AdminLog[] }[] = [];
@@ -138,25 +142,36 @@ export function LogsPage() {
             <Input id="log-to" type="date" value={to} onChange={(e) => { setTo(e.target.value); setPage(1); }} />
           </div>
           <div className="col-span-2 min-w-0 sm:col-span-1">
-            <label htmlFor="log-uid" className="mb-1.5 block text-sm font-semibold text-ink-2">Mã người dùng</label>
+            <label htmlFor="log-email" className="mb-1.5 block text-sm font-semibold text-ink-2">Email người dùng</label>
             <Input
-              id="log-uid"
-              value={userId}
-              onChange={(e) => { setUserId(e.target.value); setPage(1); }}
-              placeholder="ID người dùng (GUID)"
-              aria-invalid={userInvalid}
-              aria-describedby="log-uid-hint"
-              className="font-mono text-[13px]"
+              id="log-email"
+              type="email"
+              inputMode="email"
+              autoComplete="off"
+              value={email}
+              onChange={(e) => { setEmail(e.target.value); setPage(1); }}
+              placeholder="ten@vidu.vn"
+              aria-invalid={emailInvalid}
+              aria-describedby="log-email-hint"
+              className="text-[13px]"
             />
-            {userInvalid ? (
-              <p id="log-uid-hint" className="mt-1 text-xs text-destructive">ID không đúng định dạng GUID</p>
+            {emailInvalid ? (
+              <p id="log-email-hint" className="mt-1 text-xs text-destructive">Nhập email đầy đủ, ví dụ ten@vidu.vn</p>
             ) : (
-              <p id="log-uid-hint" className="mt-1 text-xs text-pencil">Dán mã của người thực hiện để chỉ xem thao tác của họ.</p>
+              <p id="log-email-hint" className="mt-1 text-xs text-pencil">Gồm thao tác của người đó và thao tác quản trị tác động lên tài khoản đó.</p>
             )}
           </div>
         </div>
         <div className="mt-3 flex flex-wrap justify-between gap-2.5 text-[13px] text-pencil">
-          <span>“Đến ngày” tính trọn cả ngày.</span>
+          <span>
+            “Đến ngày” tính trọn cả ngày.
+            {params.email && (
+              <>
+                {" "}Đang xem nhật ký liên quan tới <b className="text-ink-2 [overflow-wrap:anywhere]">{params.email}</b> ·{" "}
+                <Link href="/admin/logs" onClick={() => setEmail("")} className="font-semibold text-ptit underline-offset-2 hover:underline">bỏ lọc</Link>
+              </>
+            )}
+          </span>
           <span>{activeFilters ? `Đang bật ${activeFilters} bộ lọc.` : "Không có bộ lọc nào đang bật."}</span>
         </div>
 
