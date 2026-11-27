@@ -1,4 +1,4 @@
-/** Chân trang "ký tên" – dấu ấn của đồ án tốt nghiệp PTIT. */
+/** Chân trang "ký tên" – logo PTIT và người thực hiện. */
 export function Signature() {
   return (
     <footer className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t-2 border-dashed border-rule pt-[18px] text-[13px] text-pencil">
@@ -6,7 +6,7 @@ export function Signature() {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/images/ptit-logo.png" alt="" width={34} height={34} className="size-[34px]" />
         <span>
-          NutriVision AI · Đồ án tốt nghiệp <i>“Xây dựng nền tảng dữ liệu cho hệ thống NutriVisionAI”</i>
+          © 2026 NutriVision AI · Học viện Công nghệ Bưu chính Viễn thông
         </span>
       </div>
       <div className="flex items-center gap-2">

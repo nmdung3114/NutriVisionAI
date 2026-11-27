@@ -332,13 +332,12 @@ export function Landing() {
           </div>
           <div className="stamp hidden xl:inline-grid" aria-hidden>
             <span>
-              PTIT<b>2026</b>đồ án
+              sổ tay<b>PTIT</b>dinh dưỡng
             </span>
           </div>
         </section>
       </main>
 
-      <p className="mt-[30px] text-center text-[13px] text-pencil">© NutriVision AI – Đồ án tốt nghiệp</p>
       <Signature />
     </div>
   );

@@ -48,8 +48,6 @@ export function SchoolCard({ className }: { className?: string }) {
           <br />
           Bưu chính Viễn thông
         </b>
-        <br />
-        Đồ án tốt nghiệp 2026
       </p>
     </div>
   );

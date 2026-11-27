@@ -35,7 +35,7 @@ export function AuthShell({ title, subtitle, children, footer }: { title: string
           <div className="paper-card px-5 py-[18px]">
             <div className="stamp stamp-sm absolute -right-4 -top-8" aria-hidden>
               <span>
-                PTIT<b>2026</b>đồ án
+                sổ tay<b>PTIT</b>dinh dưỡng
               </span>
             </div>
             <h2 className="h-display text-[34px]">
@@ -51,7 +51,6 @@ export function AuthShell({ title, subtitle, children, footer }: { title: string
                 </li>
               ))}
             </ul>
-            <p className="serif-note mt-3 text-[13px]">© NutriVision AI – Đồ án tốt nghiệp · Học viện Công nghệ Bưu chính Viễn thông</p>
           </div>
         </div>
       </aside>
