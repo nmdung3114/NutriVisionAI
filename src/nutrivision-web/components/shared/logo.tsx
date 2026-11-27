@@ -1,30 +1,56 @@
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 
+/** Dấu hiệu NutriVision: chiếc lá vẽ tay + ngôi sao vàng (lấy từ logo PTIT). */
 export function LogoMark({ className }: { className?: string }) {
   return (
-    <span
-      className={cn(
-        "inline-flex size-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#2ed16f] to-[#168d47] text-white shadow-sm",
-        className,
-      )}
-      aria-hidden
-    >
-      <svg viewBox="0 0 64 64" className="size-5" fill="none">
-        <path d="M32 14c-8 0-14 6-14 15 0 10 7 21 14 21s14-11 14-21c0-9-6-15-14-15z" fill="#fff" />
-        <path d="M32 8c1 5 5 7 9 7-1 5-5 8-9 7z" fill="#ffc934" />
-      </svg>
-    </span>
+    <svg viewBox="0 0 48 48" className={cn("size-11 shrink-0", className)} aria-hidden>
+      <path d="M8 38C8 20 20 8 41 7c1 21-11 33-29 33" fill="#8fc45a" stroke="#23592f" strokeWidth="2" strokeLinejoin="round" />
+      <path d="M12 36C20 27 27 20 37 12" fill="none" stroke="#23592f" strokeWidth="2" strokeLinecap="round" />
+      <path
+        d="m35 27 2.1 4.3 4.7.7-3.4 3.3.8 4.7-4.2-2.2-4.2 2.2.8-4.7-3.4-3.3 4.7-.7z"
+        fill="#f2b705"
+        stroke="#9b6c00"
+        strokeWidth="1"
+        strokeLinejoin="round"
+      />
+    </svg>
   );
 }
 
-export function Logo({ href = "/", className }: { href?: string; className?: string }) {
+export function Logo({ href = "/", className, compact = false }: { href?: string; className?: string; compact?: boolean }) {
   return (
-    <Link href={href} className={cn("inline-flex items-center gap-2.5 rounded-lg focus-visible:ring-2 focus-visible:ring-ring", className)}>
-      <LogoMark />
-      <span className="text-lg font-extrabold tracking-tight text-foreground">
-        Nutri<span className="text-primary">Vision</span> <span className="text-orange">AI</span>
+    <Link
+      href={href}
+      aria-label="NutriVision – sổ tay dinh dưỡng"
+      className={cn("inline-flex items-center gap-2.5 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-star", className)}
+    >
+      <LogoMark className={compact ? "size-9" : undefined} />
+      <span className="leading-none">
+        <span className={cn("block font-hand text-leaf-deep", compact ? "text-[22px]" : "text-[26px]")}>
+          Nutri<span className="text-ptit">Vision</span>
+        </span>
+        {!compact && <span className="mt-1 block text-[11px] tracking-wide text-pencil">sổ tay dinh dưỡng · PTIT</span>}
       </span>
     </Link>
+  );
+}
+
+/** Thẻ nhỏ mang logo Học viện Công nghệ Bưu chính Viễn thông. */
+export function SchoolCard({ className }: { className?: string }) {
+  return (
+    <div className={cn("grid grid-cols-[46px_1fr] items-center gap-2.5 rounded-wobble border-[1.5px] border-rule bg-paper p-2.5", className)}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/images/ptit-logo.png" alt="Logo Học viện Công nghệ Bưu chính Viễn thông" width={46} height={46} className="size-[46px]" />
+      <p className="text-[11.5px] leading-snug text-ink-2">
+        <b className="text-ptit">
+          Học viện Công nghệ
+          <br />
+          Bưu chính Viễn thông
+        </b>
+        <br />
+        Đồ án tốt nghiệp 2026
+      </p>
+    </div>
   );
 }

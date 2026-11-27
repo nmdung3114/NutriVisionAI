@@ -8,45 +8,45 @@ export const MEAL_TYPES: { value: LoaiBuaAn; label: string; short: string; emoji
 ];
 
 /**
- * Màu nhận diện từng loại bữa (sáng cam-vàng, trưa xanh lá, tối tím-xanh, phụ hồng-cam).
- * Viết đầy đủ tên class để Tailwind quét được; dùng màu có độ trong suốt nên hợp cả nền sáng lẫn tối.
+ * Màu nhận diện từng loại bữa theo phong cách "sổ tay" (màu phẳng, không gradient):
+ * sáng cam, trưa xanh lá, tối xanh chàm, phụ hồng. Viết đầy đủ tên class để Tailwind quét được.
  */
 export const MEAL_THEME: Record<LoaiBuaAn, { tint: string; soft: string; text: string; border: string; dot: string; solid: string; hex: string }> = {
   Sang: {
-    tint: "bg-gradient-to-br from-yellow/30 via-orange/10 to-transparent",
-    soft: "bg-yellow/20",
-    text: "text-warn",
-    border: "border-yellow/60",
-    dot: "bg-yellow",
-    solid: "bg-gradient-to-br from-[#ffd25e] to-[#ff9a3c] text-[#3b2a00]",
-    hex: "#f5a524",
+    tint: "bg-[#fdebd6]/60 dark:bg-[#e8963b]/12",
+    soft: "bg-[#fdebd6] dark:bg-[#e8963b]/18",
+    text: "text-[#9a5512] dark:text-[#f3b877]",
+    border: "border-[#f4d3ad] dark:border-[#e8963b]/45",
+    dot: "bg-[#e8963b]",
+    solid: "bg-[#e8963b] text-white shadow-[0_3px_0_#b86a1c]",
+    hex: "#e8963b",
   },
   Trua: {
-    tint: "bg-gradient-to-br from-brand-500/25 via-brand-500/5 to-transparent",
-    soft: "bg-brand-500/15",
-    text: "text-brand-700",
-    border: "border-brand-500/50",
-    dot: "bg-brand-500",
-    solid: "bg-gradient-to-br from-[#2ed16f] to-[#168d47] text-white",
-    hex: "#21b45a",
+    tint: "bg-leaf-soft/70",
+    soft: "bg-leaf-soft",
+    text: "text-leaf-deep",
+    border: "border-[#cfe3bb] dark:border-leaf/45",
+    dot: "bg-leaf",
+    solid: "bg-[#3f8a4a] text-white shadow-[0_3px_0_#23592f]",
+    hex: "#3f8a4a",
   },
   Toi: {
-    tint: "bg-gradient-to-br from-purple/25 via-blue/10 to-transparent",
-    soft: "bg-purple/15",
-    text: "text-violet",
-    border: "border-purple/50",
-    dot: "bg-purple",
-    solid: "bg-gradient-to-br from-[#8f6bf0] to-[#4b6cf5] text-white",
-    hex: "#9d68ed",
+    tint: "bg-[#e3e7f8]/60 dark:bg-[#5b6fc4]/14",
+    soft: "bg-[#e3e7f8] dark:bg-[#5b6fc4]/20",
+    text: "text-[#3c4c9c] dark:text-[#b4bdf5]",
+    border: "border-[#cbd2f0] dark:border-[#5b6fc4]/50",
+    dot: "bg-[#5b6fc4]",
+    solid: "bg-[#5b6fc4] text-white shadow-[0_3px_0_#3c4c9c]",
+    hex: "#5b6fc4",
   },
   Phu: {
-    tint: "bg-gradient-to-br from-pink/25 via-orange/10 to-transparent",
-    soft: "bg-pink/15",
-    text: "text-danger-strong",
-    border: "border-pink/50",
-    dot: "bg-pink",
-    solid: "bg-gradient-to-br from-[#ff7aa8] to-[#ff795e] text-white",
-    hex: "#ff6fa8",
+    tint: "bg-[#fbe2e8]/60 dark:bg-[#d1607a]/14",
+    soft: "bg-[#fbe2e8] dark:bg-[#d1607a]/20",
+    text: "text-[#a33a55] dark:text-[#f2a3b5]",
+    border: "border-[#f2c9d3] dark:border-[#d1607a]/50",
+    dot: "bg-[#d1607a]",
+    solid: "bg-[#d1607a] text-white shadow-[0_3px_0_#a33a55]",
+    hex: "#d1607a",
   },
 };
 
@@ -75,11 +75,11 @@ export function isMealType(v: string | null | undefined): v is LoaiBuaAn {
 }
 
 export const MACRO_COLORS = {
-  calo: "#21b45a",
-  chatDam: "#ff795e",
-  tinhBot: "#ffc934",
-  chatBeo: "#4b9cf5",
-  chatXo: "#9d68ed",
+  calo: "#3f8a4a",
+  chatDam: "#e8743b",
+  tinhBot: "#e2a92b",
+  chatBeo: "#4a86d6",
+  chatXo: "#8a63c9",
 } as const;
 
 export const fmt = (n: number | null | undefined, digits = 0): string =>

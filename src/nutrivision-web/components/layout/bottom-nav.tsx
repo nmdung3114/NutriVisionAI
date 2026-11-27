@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Plus } from "lucide-react";
-import { USER_NAV, isActive } from "./nav-items";
+import { Camera, House } from "lucide-react";
+import { ADMIN_NAV, USER_NAV, isActive, type NavItem } from "./nav-items";
 import { cn } from "@/lib/utils";
 
 export function BottomNav() {
@@ -11,7 +11,7 @@ export function BottomNav() {
   const byHref = Object.fromEntries(USER_NAV.map((n) => [n.href, n]));
   const left = [byHref["/dashboard"], byHref["/meals"]];
   const right = [byHref["/reports"], byHref["/profile"]];
-  const renderItem = (item: (typeof USER_NAV)[number]) => {
+  const renderItem = (item: NavItem) => {
     const active = isActive(pathname, item);
     return (
       <li key={item.href} className="flex-1">
@@ -19,30 +19,41 @@ export function BottomNav() {
           href={item.href}
           aria-current={active ? "page" : undefined}
           className={cn(
-            "flex flex-col items-center gap-0.5 py-2 text-[11px] font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring",
-            active ? "text-primary" : "text-muted-foreground",
+            "flex flex-col items-center gap-0.5 py-1.5 text-[11px] outline-none focus-visible:ring-2 focus-visible:ring-star",
+            active ? "font-bold text-leaf-deep" : "text-pencil",
           )}
         >
-          <item.icon className="size-5" />
-          {item.label}
+          <item.icon className="size-[22px]" strokeWidth={1.8} />
+          {item.short}
         </Link>
       </li>
     );
   };
+  if (pathname.startsWith("/admin")) {
+    const items: NavItem[] = [...ADMIN_NAV, { href: "/dashboard", label: "Trang dùng", short: "Trang dùng", icon: House }];
+    return (
+      <nav
+        aria-label="Điều hướng quản trị"
+        className="fixed inset-x-0 bottom-0 z-30 border-t-2 border-dashed border-rule bg-sheet px-1.5 pb-[calc(6px+env(safe-area-inset-bottom))] pt-1.5 lg:hidden"
+      >
+        <ul className="mx-auto flex max-w-lg items-end">{items.map(renderItem)}</ul>
+      </nav>
+    );
+  }
   return (
     <nav
       aria-label="Điều hướng nhanh"
-      className="fixed inset-x-0 bottom-0 z-30 border-t bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 border-t-2 border-dashed border-rule bg-sheet px-1.5 pb-[calc(6px+env(safe-area-inset-bottom))] pt-1.5 lg:hidden"
     >
       <ul className="mx-auto flex max-w-lg items-end">
         {left.map(renderItem)}
         <li className="flex flex-1 justify-center">
           <Link
             href="/meals/new"
-            aria-label="Thêm bữa ăn"
-            className="-mt-6 flex size-14 items-center justify-center rounded-full bg-gradient-to-br from-[#2ed16f] to-[#168d47] text-white shadow-lg ring-4 ring-background outline-none transition-transform active:scale-95 focus-visible:ring-ring"
+            aria-label="Ghi bữa ăn"
+            className="-mt-6 flex size-14 items-center justify-center rounded-full border-[3px] border-paper bg-ptit text-white shadow-[0_4px_0_var(--ptit-deep),0_10px_18px_-8px_rgba(155,13,36,.6)] outline-none transition-transform active:scale-95 focus-visible:ring-2 focus-visible:ring-star"
           >
-            <Plus className="size-7" strokeWidth={3} />
+            <Camera className="size-[26px]" strokeWidth={1.9} />
           </Link>
         </li>
         {right.map(renderItem)}

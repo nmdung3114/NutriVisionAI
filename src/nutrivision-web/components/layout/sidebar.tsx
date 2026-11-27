@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Logo } from "@/components/shared/logo";
+import { Logo, SchoolCard } from "@/components/shared/logo";
 import { useAuth } from "@/providers/auth-provider";
 import { ADMIN_NAV, USER_NAV, isActive, type NavItem } from "./nav-items";
 import { cn } from "@/lib/utils";
@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 export function NavList({ items, onNavigate }: { items: NavItem[]; onNavigate?: () => void }) {
   const pathname = usePathname();
   return (
-    <ul className="space-y-1">
+    <ul className="grid gap-1">
       {items.map((item) => {
         const active = isActive(pathname, item);
         return (
@@ -20,12 +20,19 @@ export function NavList({ items, onNavigate }: { items: NavItem[]; onNavigate?: 
               onClick={onNavigate}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                active ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
+                "relative flex items-center gap-3 rounded-[10px] px-3 py-2.5 text-[15px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-star",
+                active ? "bg-leaf-soft font-bold text-leaf-deep" : "font-medium text-ink-2 hover:bg-paper-2",
               )}
             >
-              <item.icon className="size-5" />
+              <item.icon className="size-5 shrink-0" strokeWidth={1.8} />
               {item.label}
+              {/* dải ruy-băng đánh dấu trang đang mở */}
+              {active && (
+                <span
+                  aria-hidden
+                  className="absolute -right-6 top-1.5 h-[calc(100%-12px)] w-3 bg-ptit [clip-path:polygon(0_0,100%_0,100%_100%,50%_78%,0_100%)]"
+                />
+              )}
             </Link>
           </li>
         );
@@ -34,25 +41,37 @@ export function NavList({ items, onNavigate }: { items: NavItem[]; onNavigate?: 
   );
 }
 
+function NavLabel({ children }: { children: React.ReactNode }) {
+  return <p className="mx-2.5 mb-1 mt-2 font-hand text-[15px] text-pencil">{children}</p>;
+}
+
 export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   const { user } = useAuth();
+  const isAdmin = user?.vaiTro === "ADMIN";
   return (
-    <div className="flex h-full flex-col gap-6 p-4">
-      <div className="px-1 pt-1">
+    <div className="flex h-full flex-col gap-5 px-[18px] pb-[18px] pt-6">
+      <div className="px-1.5">
         <Logo href="/dashboard" />
       </div>
-      <nav aria-label="Điều hướng chính" className="flex-1 space-y-6 overflow-y-auto">
+      <nav aria-label="Điều hướng chính" className="grid gap-1">
+        <NavLabel>Sổ tay của mình</NavLabel>
         <NavList items={USER_NAV} onNavigate={onNavigate} />
-        {user?.vaiTro === "ADMIN" && (
-          <div>
-            <p className="mb-2 px-3 text-xs font-bold uppercase tracking-wider text-muted-foreground">Quản trị</p>
+        {isAdmin && (
+          <>
+            <NavLabel>Bàn quản trị</NavLabel>
             <NavList items={ADMIN_NAV} onNavigate={onNavigate} />
-          </div>
+          </>
         )}
       </nav>
-      <div className="rounded-2xl bg-gradient-to-br from-brand-50 to-brand-100 p-4 text-sm">
-        <p className="font-bold text-brand-700">Mẹo hôm nay</p>
-        <p className="mt-1 text-xs leading-relaxed text-brand-700/80">Chụp ảnh bữa ăn ngay khi dọn ra để AI nhận diện chính xác hơn.</p>
+      <div className="mt-auto grid gap-3 pt-4">
+        {!isAdmin && (
+          <div className="sticky-note sticky-green rotate-[1.5deg]">
+            <span className="pin" aria-hidden />
+            <h4>Mẹo hôm nay</h4>
+            <p className="text-[13px] leading-snug">Chụp món ăn ngay khi dọn ra, đủ sáng và thấy rõ cả đĩa – AI đoán chuẩn hơn hẳn.</p>
+          </div>
+        )}
+        <SchoolCard />
       </div>
     </div>
   );
@@ -60,7 +79,9 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
 
 export function Sidebar() {
   return (
-    <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 border-r bg-sidebar lg:block">
+    <aside className="fixed inset-y-0 left-0 z-30 hidden w-[268px] overflow-y-auto border-r-2 border-dashed border-rule bg-sheet lg:block">
+      {/* đường lề đỏ như vở */}
+      <span aria-hidden className="pointer-events-none absolute inset-y-0 right-3.5 w-0.5 bg-ptit/30" />
       <SidebarContent />
     </aside>
   );

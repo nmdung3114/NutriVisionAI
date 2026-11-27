@@ -7,7 +7,7 @@ export function MealTypeBadge({ loai, className, short }: { loai: LoaiBuaAn | st
   const t = mealTheme(loai);
   const label = mealTypeLabel(loai);
   return (
-    <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold", t.soft, t.text, className)}>
+    <span className={cn("inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold", t.soft, t.text, t.border, className)}>
       <span aria-hidden>{mealTypeEmoji(loai)}</span>
       {short ? (MEAL_TYPES.find((m) => m.value === loai)?.short ?? label) : label}
     </span>

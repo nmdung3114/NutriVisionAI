@@ -8,13 +8,15 @@ import { Sidebar } from "./sidebar";
 import { Topbar } from "./topbar";
 import { BottomNav } from "./bottom-nav";
 import { MealReminderRunner } from "./meal-reminder-runner";
+import { Signature } from "./signature";
+import { LogoMark } from "@/components/shared/logo";
 
 export function FullPageLoader() {
   return (
     <div className="flex min-h-dvh items-center justify-center bg-background" role="status" aria-label="Đang tải">
       <div className="flex flex-col items-center gap-3">
-        <div className="size-10 animate-spin rounded-full border-4 border-brand-100 border-t-primary" />
-        <p className="text-sm text-muted-foreground">Đang tải NutriVision AI…</p>
+        <LogoMark className="size-14 motion-safe:animate-pulse" />
+        <p className="font-hand text-lg text-pencil">Đang mở sổ tay…</p>
       </div>
     </div>
   );
@@ -57,10 +59,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <AuthGuard>
       <div className="min-h-dvh">
         <Sidebar />
-        <div className="lg:pl-64">
+        <div className="lg:pl-[268px]">
           <Topbar />
-          <main id="main" className="mx-auto w-full max-w-6xl px-4 py-6 pb-28 lg:px-8 lg:pb-10">
+          <main id="main" className="mx-auto w-full max-w-6xl px-4 pb-28 pt-2 lg:px-8 lg:pb-10">
             {children}
+            <Signature />
           </main>
         </div>
         <BottomNav />
@@ -74,8 +77,8 @@ export function PageSkeleton() {
   return (
     <div className="space-y-4">
       <Skeleton className="h-9 w-64" />
-      <Skeleton className="h-48 w-full rounded-2xl" />
-      <Skeleton className="h-48 w-full rounded-2xl" />
+      <Skeleton className="h-48 w-full rounded-wobble" />
+      <Skeleton className="h-48 w-full rounded-wobble" />
     </div>
   );
 }

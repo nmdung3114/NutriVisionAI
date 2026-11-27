@@ -7,7 +7,31 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-jakarta);
+  --font-sans: var(--font-be-vietnam), "Segoe UI", Arial, sans-serif;
+  --color-paper: var(--paper);
+  --color-paper-2: var(--paper-2);
+  --color-sheet: var(--sheet);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-pencil: var(--pencil);
+  --color-rule: var(--rule);
+  --color-grid: var(--grid);
+  --color-ptit: var(--ptit);
+  --color-ptit-deep: var(--ptit-deep);
+  --color-ptit-soft: var(--ptit-soft);
+  --color-star: var(--star);
+  --color-star-soft: var(--star-soft);
+  --color-leaf: var(--leaf);
+  --color-leaf-deep: var(--leaf-deep);
+  --color-leaf-soft: var(--leaf-soft);
+  --color-water: var(--water);
+  --color-water-soft: var(--water-soft);
+  --color-sticky: var(--sticky);
+  --color-sticky-pink: var(--sticky-pink);
+  --color-sticky-green: var(--sticky-green);
+  --color-sticky-blue: var(--sticky-blue);
+  --font-hand: var(--font-pangolin), "Comic Neue", cursive;
+  --font-serif: var(--font-lora), Georgia, serif;
   --font-mono: var(--font-geist-mono);
   --font-heading: var(--font-sans);
   --color-sidebar-ring: var(--sidebar-ring);
@@ -41,14 +65,14 @@
   --color-card: var(--card);
   --color-brand-50: var(--brand-50);
   --color-brand-100: var(--brand-100);
-  --color-brand-500: #21b45a;
-  --color-brand-600: #1a9a4c;
+  --color-brand-500: var(--leaf);
+  --color-brand-600: var(--leaf-deep);
   --color-brand-700: var(--brand-700);
-  --color-orange: #ff795e;
-  --color-yellow: #ffc934;
-  --color-blue: #4b9cf5;
-  --color-purple: #9d68ed;
-  --color-pink: #ff6fa8;
+  --color-orange: #e8743b;
+  --color-yellow: #e2a92b;
+  --color-blue: #4a86d6;
+  --color-purple: #5b6fc4;
+  --color-pink: #d1607a;
   --color-warn: var(--warn);
   --color-danger-strong: var(--danger-strong);
   --color-info: var(--info);
@@ -64,92 +88,122 @@
 }
 
 
+/* =====================================================================
+   "Sổ tay dinh dưỡng PTIT": giấy kem, mực, lề đỏ PTIT, vàng ngôi sao.
+   Chế độ tối là "giấy than": nền than chì, mực trắng ngà.
+   ===================================================================== */
 :root {
-  --background: #f5f8f6;
-  --foreground: #1a2420;
-  --card: #ffffff;
-  --card-foreground: #1a2420;
-  --popover: #ffffff;
-  --popover-foreground: #1a2420;
-  --primary: #1a9a4c;
+  --paper: #fbf7f0;
+  --paper-2: #f6efe3;
+  --sheet: #fffdf8;
+  --ink: #2a2823;
+  --ink-2: #4b473f;
+  --pencil: #7d776b;
+  --rule: #e8dfd0;
+  --grid: #e3dcf0;
+  --grid-strong: #cfc4e6;
+  --ptit: #c8102e;
+  --ptit-deep: #9b0d24;
+  --ptit-soft: #fbe9e9;
+  --star: #f2b705;
+  --star-soft: #fff4cf;
+  --leaf: #3f8a4a;
+  --leaf-deep: #23592f;
+  --leaf-soft: #e8f2dc;
+  --water: #3f93d1;
+  --water-soft: #e3f0fa;
+  --sticky: #fff3b8;
+  --sticky-pink: #fde2e6;
+  --sticky-green: #e4f2d4;
+  --sticky-blue: #dfeefb;
+  --paper-shadow: 0 1px 0 rgba(80, 60, 30, .06), 0 10px 24px -14px rgba(80, 60, 30, .28);
+  --paper-shadow-lift: 0 2px 0 rgba(80, 60, 30, .08), 0 18px 34px -18px rgba(80, 60, 30, .38);
+  --grain-opacity: .05;
+
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --card: var(--sheet);
+  --card-foreground: var(--ink);
+  --popover: var(--sheet);
+  --popover-foreground: var(--ink);
+  --primary: var(--leaf);
   --primary-foreground: #ffffff;
-  --secondary: #effaf3;
-  --secondary-foreground: #146b37;
-  --muted: #eef2f0;
-  --muted-foreground: #5b6b64;
-  --accent: #e6f6ec;
-  --accent-foreground: #146b37;
-  --destructive: #e5484d;
-  --border: #e3e9e6;
-  --input: #d5ded9;
-  --ring: #21b45a;
-  --chart-1: #21b45a;
-  --chart-2: #ff795e;
-  --chart-3: #ffc934;
-  --chart-4: #4b9cf5;
-  --chart-5: #9d68ed;
+  --secondary: var(--paper-2);
+  --secondary-foreground: var(--ink-2);
+  --muted: var(--paper-2);
+  --muted-foreground: var(--pencil);
+  --accent: var(--leaf-soft);
+  --accent-foreground: var(--leaf-deep);
+  --destructive: var(--ptit);
+  --border: var(--rule);
+  --input: #ddd3c2;
+  --ring: var(--leaf);
+  --chart-1: var(--leaf);
+  --chart-2: #e8743b;
+  --chart-3: #e2a92b;
+  --chart-4: #4a86d6;
+  --chart-5: #5b6fc4;
   --radius: 0.75rem;
-  --sidebar: #ffffff;
-  --sidebar-foreground: #1a2420;
-  --sidebar-primary: #1a9a4c;
+  --sidebar: var(--sheet);
+  --sidebar-foreground: var(--ink);
+  --sidebar-primary: var(--leaf);
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #e6f6ec;
-  --sidebar-accent-foreground: #146b37;
-  --sidebar-border: #e3e9e6;
-  --sidebar-ring: #21b45a;
-  /* Màu chữ ngữ nghĩa đủ tương phản (WCAG AA) trên nền sáng */
-  --warn: #8a5a00;
-  --danger-strong: #a8341c;
-  --info: #2a6fc4;
-  --violet: #6f3fc4;
-  /* Rãnh vòng tiến độ, lưới biểu đồ */
-  --track: #e8efeb;
-  --brand-50: #effaf3;
-  --brand-100: #d6f3e1;
-  --brand-700: #168d47;
+  --sidebar-accent: var(--leaf-soft);
+  --sidebar-accent-foreground: var(--leaf-deep);
+  --sidebar-border: var(--rule);
+  --sidebar-ring: var(--leaf);
+  /* Màu chữ ngữ nghĩa đủ tương phản (WCAG AA) trên nền giấy */
+  --warn: #7a5600;
+  --danger-strong: var(--ptit-deep);
+  --info: #1f5a85;
+  --violet: #3c4c9c;
+  --track: #efe7d8;
+  --brand-50: var(--leaf-soft);
+  --brand-100: #d5e8c3;
+  --brand-700: var(--leaf-deep);
 }
 
 .dark {
   color-scheme: dark;
-  --background: #0d1411;
-  --foreground: #e6efe9;
-  --card: #151f1a;
-  --card-foreground: #e6efe9;
-  --popover: #18231d;
-  --popover-foreground: #e6efe9;
-  --primary: #2ec46a;
-  --primary-foreground: #06240f;
-  --secondary: #17321f;
-  --secondary-foreground: #9de5b8;
-  --muted: #1c2822;
-  --muted-foreground: #93a59c;
-  --accent: #1b3324;
-  --accent-foreground: #a9eac2;
-  --destructive: #f26266;
-  --border: #25332c;
-  --input: #2d3d35;
-  --ring: #2ec46a;
-  --chart-1: #2ec46a;
-  --chart-2: #ff8a73;
-  --chart-3: #ffd257;
-  --chart-4: #6aafff;
-  --chart-5: #b08cf5;
-  --sidebar: #111a15;
-  --sidebar-foreground: #e6efe9;
-  --sidebar-primary: #2ec46a;
-  --sidebar-primary-foreground: #06240f;
-  --sidebar-accent: #1b3324;
-  --sidebar-accent-foreground: #a9eac2;
-  --sidebar-border: #25332c;
-  --sidebar-ring: #2ec46a;
+  --paper: #1c1a17;
+  --paper-2: #26231f;
+  --sheet: #22201c;
+  --ink: #efe8da;
+  --ink-2: #d4ccbc;
+  --pencil: #a59d8e;
+  --rule: #3a352e;
+  --grid: #2d2a35;
+  --grid-strong: #3c3750;
+  --ptit: #ef5a6f;
+  --ptit-deep: #ff8a98;
+  --ptit-soft: #3a1c21;
+  --star: #f5c63c;
+  --star-soft: #3a3016;
+  --leaf: #7cbf74;
+  --leaf-deep: #a6dc9c;
+  --leaf-soft: #22301f;
+  --water: #6fb2e6;
+  --water-soft: #1b2a36;
+  --sticky: #4a4220;
+  --sticky-pink: #48262d;
+  --sticky-green: #2b3a25;
+  --sticky-blue: #22344a;
+  --paper-shadow: 0 1px 0 rgba(0, 0, 0, .3), 0 10px 24px -14px rgba(0, 0, 0, .7);
+  --paper-shadow-lift: 0 2px 0 rgba(0, 0, 0, .35), 0 18px 34px -18px rgba(0, 0, 0, .8);
+  --grain-opacity: .08;
+
+  --primary-foreground: #14200f;
+  --input: #4a443a;
+  --chart-2: #f09464;
+  --chart-3: #ebbd52;
+  --chart-4: #7aa8ec;
+  --chart-5: #8f9ee6;
+  --sidebar-primary-foreground: #14200f;
   --warn: #f5c451;
-  --danger-strong: #ff8f78;
-  --info: #7cb8ff;
-  --violet: #c2a2ff;
-  --track: #24332b;
-  --brand-50: #14291c;
-  --brand-100: #1b3a26;
-  --brand-700: #8fe3b0;
+  --info: #8cc4f0;
+  --violet: #b4bdf5;
+  --track: #302c26;
+  --brand-100: #2c4127;
 }
 
 @layer base {
@@ -158,6 +212,14 @@
   }
   body {
     @apply bg-background text-foreground antialiased;
+    /* hạt giấy */
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .38  0 0 0 0 .25  0 0 0 1 0'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='.05'/></svg>");
+  }
+  .dark body {
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1 0'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='.035'/></svg>");
+  }
+  :focus-visible {
+    outline-color: var(--star);
   }
   html {
     @apply font-sans;
@@ -166,11 +228,111 @@
 
 @layer utilities {
   .shadow-soft {
-    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 8px 24px -8px rgba(16, 24, 40, 0.08);
+    box-shadow: var(--paper-shadow);
   }
-  .dark .shadow-soft {
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px -8px rgba(0, 0, 0, 0.5);
+  .shadow-paper {
+    box-shadow: var(--paper-shadow);
   }
+  .shadow-lift {
+    box-shadow: var(--paper-shadow-lift);
+  }
+  /* viền "vẽ tay" hơi méo */
+  .rounded-wobble {
+    border-radius: 16px 12px 18px 13px / 13px 17px 12px 16px;
+  }
+}
+
+/* =====================================================================
+   Thành phần "sổ tay" dùng chung
+   ===================================================================== */
+@layer components {
+  .font-hand { letter-spacing: -0.2px; }
+  .h-display { font-family: var(--font-hand); font-size: clamp(30px, 4vw, 44px); line-height: 1.1; letter-spacing: -0.5px; }
+  .h-page { font-family: var(--font-hand); font-size: clamp(28px, 3vw, 34px); line-height: 1.15; }
+  .h-card { font-family: var(--font-hand); font-size: 22px; line-height: 1.2; }
+  .serif-note { font-family: var(--font-serif); font-style: italic; color: #7b6440; }
+  .dark .serif-note { color: #cdb68e; }
+
+  /* gạch chân vẽ tay */
+  .squiggle { position: relative; display: inline-block; }
+  .squiggle::after {
+    content: ""; position: absolute; left: -2%; right: -2%; bottom: -6px; height: 10px; opacity: .85;
+    background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 10' preserveAspectRatio='none'><path d='M2 6 Q 25 1 50 5 T 100 5 T 150 4 T 198 6' fill='none' stroke='%23c8102e' stroke-width='3' stroke-linecap='round'/></svg>") no-repeat center / 100% 100%;
+  }
+  .squiggle-green::after { filter: hue-rotate(115deg) saturate(.7); }
+  .marker { background: linear-gradient(transparent 55%, var(--star-soft) 55% 92%, transparent 92%); padding: 0 2px; }
+
+  /* tờ giấy */
+  .paper-card {
+    position: relative; background: var(--sheet); border: 1.5px solid var(--rule);
+    border-radius: 16px 12px 18px 13px / 13px 17px 12px 16px; box-shadow: var(--paper-shadow);
+  }
+
+  /* trang vở ô li: dòng kẻ tím + lề đỏ */
+  .notebook {
+    background-color: var(--sheet);
+    background-image:
+      linear-gradient(90deg, transparent 52px, color-mix(in srgb, var(--ptit) 45%, transparent) 52px 54px, transparent 54px),
+      repeating-linear-gradient(0deg, transparent 0 31px, var(--grid-strong) 31px 32px),
+      repeating-linear-gradient(0deg, transparent 0 7px, var(--grid) 7px 8px),
+      repeating-linear-gradient(90deg, transparent 0 31px, var(--grid) 31px 32px);
+    padding-left: 72px;
+  }
+  .punched::before {
+    content: ""; position: absolute; left: 18px; top: 26px; bottom: 26px; width: 14px;
+    background: radial-gradient(circle at 7px 7px, var(--paper) 5px, rgba(0,0,0,.08) 6px, transparent 7px) 0 0 / 14px 46px repeat-y;
+  }
+  @media (max-width: 640px) {
+    .notebook {
+      padding-left: 44px;
+      background-image:
+        linear-gradient(90deg, transparent 30px, color-mix(in srgb, var(--ptit) 45%, transparent) 30px 32px, transparent 32px),
+        repeating-linear-gradient(0deg, transparent 0 31px, var(--grid-strong) 31px 32px),
+        repeating-linear-gradient(0deg, transparent 0 7px, var(--grid) 7px 8px),
+        repeating-linear-gradient(90deg, transparent 0 31px, var(--grid) 31px 32px);
+    }
+    .punched::before { display: none; }
+  }
+
+  /* băng keo giấy */
+  .tape { position: absolute; width: 92px; height: 24px; background: rgba(242, 183, 5, .32); top: -11px; left: 50%; transform: translateX(-50%) rotate(-3deg); box-shadow: 0 1px 2px rgba(0,0,0,.05); pointer-events: none; z-index: 1; }
+  .tape-red { background: rgba(200, 16, 46, .2); }
+  .tape-green { background: rgba(63, 138, 74, .24); }
+  .tape-left { left: 22px; transform: rotate(-8deg); }
+  .tape-right { left: auto; right: 18px; transform: rotate(7deg); }
+
+  /* ảnh polaroid */
+  .polaroid { background: #fff; padding: 8px 8px 30px; box-shadow: var(--paper-shadow-lift); border-radius: 3px; position: relative; transform: rotate(-2deg); }
+  .dark .polaroid { background: #efe8da; }
+  .polaroid img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 2px; display: block; }
+  .polaroid figcaption { position: absolute; left: 0; right: 0; bottom: 6px; text-align: center; font-family: var(--font-hand); font-size: 15px; color: #4b473f; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 8px; }
+  .polaroid-r { transform: rotate(2.5deg); }
+
+  /* giấy nhớ */
+  .sticky-note {
+    position: relative; background: var(--sticky); color: var(--ink); padding: 18px 18px 16px; border-radius: 2px 2px 18px 2px;
+    box-shadow: 0 12px 18px -12px rgba(110, 85, 10, .45); transform: rotate(-1.2deg); font-size: 14px;
+  }
+  .sticky-pink { background: var(--sticky-pink); }
+  .sticky-green { background: var(--sticky-green); }
+  .sticky-blue { background: var(--sticky-blue); }
+  .sticky-note .pin { position: absolute; top: -9px; left: 50%; width: 16px; height: 16px; border-radius: 50%; background: var(--ptit); box-shadow: inset -3px -3px 0 rgba(0,0,0,.18), 0 2px 3px rgba(0,0,0,.25); transform: translateX(-50%); }
+  .sticky-note h4 { font-family: var(--font-hand); font-size: 18px; font-weight: 400; margin: 2px 0 6px; }
+
+  /* con dấu đỏ PTIT */
+  .stamp {
+    display: inline-grid; place-items: center; text-align: center; width: 96px; height: 96px; border-radius: 50%;
+    border: 3px double var(--ptit); color: var(--ptit); font-family: var(--font-hand); font-size: 14px; line-height: 1.05;
+    transform: rotate(-12deg); opacity: .88; padding: 8px; flex: none;
+    background: radial-gradient(circle, transparent 58%, color-mix(in srgb, var(--ptit) 7%, transparent) 60%);
+  }
+  .stamp b { display: block; font-size: 18px; letter-spacing: 1px; font-weight: 400; }
+  .stamp-sm { width: 70px; height: 70px; font-size: 11px; }
+  .stamp-sm b { font-size: 13px; }
+  .stamp-green { border-color: var(--leaf); color: var(--leaf); background: radial-gradient(circle, transparent 58%, color-mix(in srgb, var(--leaf) 8%, transparent) 60%); }
+
+  /* thanh tô bút chì */
+  .pencil-fill { background-image: repeating-linear-gradient(-45deg, rgba(255,255,255,.28) 0 4px, transparent 4px 8px); }
 }
 
 @keyframes scan-line {

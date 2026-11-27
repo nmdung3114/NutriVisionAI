@@ -21,7 +21,7 @@ export function ThemeToggle() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label="Đổi giao diện sáng/tối" className="rounded-full">
+        <Button variant="ghost" size="icon" aria-label="Đổi giao diện sáng/tối" className="rounded-full border-[1.5px] border-rule bg-sheet">
           <Icon className="size-5 transition-transform duration-300 hover:rotate-12" />
         </Button>
       </DropdownMenuTrigger>
