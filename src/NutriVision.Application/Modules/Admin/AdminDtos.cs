@@ -12,5 +12,5 @@ public record DayCountDto(DateOnly Ngay, int SoLuong);
 
 public record AdminStatisticsDto(
     int TongNguoiDung, int NguoiDungHoatDong, int NguoiDungBiKhoa, int TongBuaAn, int SoAnhAIXuLy, int SoLanAIThatBai,
-    decimal? TyLeAIChinhXacPhanTram, int? ThoiGianXuLyAITrungBinhMs,
+    decimal? TyLeAIChinhXacPhanTram, int SoBuaAIDaXacNhan, int? ThoiGianXuLyAITrungBinhMs,
     IReadOnlyList<DayCountDto> NguoiDungMoiTheoNgay, IReadOnlyList<DayCountDto> BuaAnTheoNgay, IReadOnlyList<DayCountDto> AiTheoNgay);

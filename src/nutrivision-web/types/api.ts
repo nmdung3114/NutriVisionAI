@@ -296,6 +296,8 @@ export interface AdminStatistics {
   soAnhAIXuLy: number;
   soLanAIThatBai: number;
   tyLeAIChinhXacPhanTram: number | null;
+  /** Mẫu số của tỷ lệ chính xác: số bữa tạo từ AI (lượt thành công trong kỳ) đã xác nhận, chưa xóa. */
+  soBuaAIDaXacNhan: number;
   thoiGianXuLyAITrungBinhMs: number | null;
   nguoiDungMoiTheoNgay: DayCount[];
   buaAnTheoNgay: DayCount[];

@@ -172,7 +172,7 @@ public class AdminService(IApplicationDbContext db, ICurrentUser currentUser, IA
 
         var days = Enumerable.Range(0, to.DayNumber - from.DayNumber + 1).Select(i => from.AddDays(i)).ToList();
         return new AdminStatisticsDto(
-            tongNguoiDung, hoatDong, biKhoa, tongBuaAn, soAnh, thatBai, tyLe, thoiGian is null ? null : (int)Math.Round(thoiGian.Value),
+            tongNguoiDung, hoatDong, biKhoa, tongBuaAn, soAnh, thatBai, tyLe, daXacNhan, thoiGian is null ? null : (int)Math.Round(thoiGian.Value),
             days.Select(d => new DayCountDto(d, newUsers.GetValueOrDefault(d))).ToList(),
             days.Select(d => new DayCountDto(d, mealsDict.GetValueOrDefault(d))).ToList(),
             days.Select(d => new DayCountDto(d, aiDates.GetValueOrDefault(d))).ToList());

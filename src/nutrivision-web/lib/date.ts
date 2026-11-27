@@ -24,6 +24,24 @@ export function lastNDays(n: number, today: string = todayStr()): { from: string
   return { from: addDays(today, -(n - 1)), to: today };
 }
 
+/** Số ngày của khoảng [from, to] tính cả hai đầu (0 nếu thiếu ngày). */
+export function daysInRange(from: string, to: string): number {
+  if (!from || !to) return 0;
+  return Math.round((parseDateOnly(to).getTime() - parseDateOnly(from).getTime()) / 86_400_000) + 1;
+}
+
+/**
+ * Kiểm tra khoảng ngày tùy chọn (khớp ràng buộc backend: from ≤ to, tối đa `maxDays` ngày)
+ * và không cho chọn ngày tương lai. Trả về thông báo lỗi tiếng Việt hoặc null nếu hợp lệ.
+ */
+export function validateDateRange(from: string, to: string, maxDays = 366, today: string = todayStr()): string | null {
+  if (!from || !to) return "Vui lòng chọn đủ ngày bắt đầu và kết thúc.";
+  if (from > today || to > today) return "Không chọn được ngày trong tương lai.";
+  if (from > to) return "Ngày bắt đầu phải trước hoặc trùng ngày kết thúc.";
+  if (daysInRange(from, to) > maxDays) return `Khoảng thời gian tối đa ${maxDays} ngày.`;
+  return null;
+}
+
 /** yyyy-MM-dd -> dd/MM/yyyy */
 export function formatDate(s: string | null | undefined): string {
   if (!s) return "";

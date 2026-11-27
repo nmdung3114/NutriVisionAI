@@ -126,7 +126,8 @@ Bản nháp `ngayAn` mặc định hôm nay; thành phần của bản nháp do 
 - `GET /logs?email=&userId=&loai=&from=&to=&page=1&pageSize=30` → paged `{id,nguoiDungThucHienId,emailNguoiThucHien,loaiHanhDong,bangTacDong,idDoiTuong,chiTiet,diaChiIP,ngayTao}`
   - `email` (khớp đúng email, không phân biệt hoa/thường, tối đa 256 ký tự) hoặc `userId`: trả các dòng người đó **thực hiện** HOẶC là **đối tượng** bị tác động (`bangTacDong = "NguoiDung"` và `idDoiTuong = id`, ví dụ admin khóa/mở khóa/đổi vai trò). Email không tồn tại → danh sách rỗng. Truyền cả hai mà không cùng một người → rỗng.
 - `GET /logs/types` → `string[]`
-- `GET /statistics?from=&to=` (mặc định 30 ngày) → `{ tongNguoiDung, nguoiDungHoatDong, nguoiDungBiKhoa, tongBuaAn, soAnhAIXuLy, soLanAIThatBai, tyLeAIChinhXacPhanTram|null, thoiGianXuLyAITrungBinhMs|null, nguoiDungMoiTheoNgay:[{ngay,soLuong}], buaAnTheoNgay:[{ngay,soLuong}], aiTheoNgay:[{ngay,soLuong}] }`
+- `GET /statistics?from=&to=` (mặc định 30 ngày) → `{ tongNguoiDung, nguoiDungHoatDong, nguoiDungBiKhoa, tongBuaAn, soAnhAIXuLy, soLanAIThatBai, tyLeAIChinhXacPhanTram|null, soBuaAIDaXacNhan /* mẫu số của tỷ lệ chính xác */, thoiGianXuLyAITrungBinhMs|null, nguoiDungMoiTheoNgay:[{ngay,soLuong}], buaAnTheoNgay:[{ngay,soLuong}], aiTheoNgay:[{ngay,soLuong}] }`
+  - `from ≤ to`, tối đa 366 ngày (sai → 400 `VALIDATION_ERROR`). Số "Mục A" (người dùng, tổng bữa) là toàn thời gian; số AI và ba chuỗi theo ngày tính trong khoảng chọn. Giao diện chỉ cho chọn tới hôm nay.
 
 ## 10. Khác
 - `GET /health` → `{status:"Healthy"}` (không envelope).

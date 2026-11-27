@@ -1,10 +1,13 @@
 "use client";
 
+import { useMemo, useState } from "react";
 import { Bot, Camera, Lock, Target, Timer, UserCheck, Users, UtensilsCrossed } from "lucide-react";
+import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ErrorState } from "@/components/shared/error-state";
 import { useAdminStats } from "@/hooks/use-api";
-import { formatDate, formatDayMonth } from "@/lib/date";
+import { daysInRange, formatDate, formatDayMonth, lastNDays, todayStr, validateDateRange } from "@/lib/date";
 import { fmt } from "@/lib/meal";
 import { cn } from "@/lib/utils";
 import type { AdminStatistics, DayCount } from "@/types/api";
@@ -87,9 +90,27 @@ function range(d: DayCount[]): string {
   return `${formatDayMonth(d[0].ngay)} – ${formatDayMonth(d[d.length - 1].ngay)}`;
 }
 
-function Content({ data }: { data: AdminStatistics }) {
+type Preset = "7" | "30" | "90" | "custom";
+const MAX_DAYS = 366; // khớp giới hạn backend
+
+/** Mẫu số dưới ~20 bữa thì tỷ lệ % dao động mạnh – nhắc người đọc. */
+const SMALL_SAMPLE = 20;
+
+function accuracyHint(n: number) {
+  if (n === 0) return "chưa có bữa AI nào được xác nhận trong kỳ";
+  return (
+    <>
+      <b className="text-ink-2">n = {fmt(n)}</b> bữa AI đã xác nhận · tỷ lệ bữa không phải sửa{n < SMALL_SAMPLE && " · mẫu còn nhỏ, chỉ tham khảo"}
+    </>
+  );
+}
+
+function Content({ data, period }: { data: AdminStatistics; period: { from: string; to: string } }) {
   const pending = Math.max(0, data.tongNguoiDung - data.nguoiDungHoatDong - data.nguoiDungBiKhoa);
   const days = data.aiTheoNgay.length || data.buaAnTheoNgay.length;
+  // Kỳ của chính dữ liệu đang hiển thị (khi đổi kỳ, dữ liệu cũ còn hiện mờ tới lúc có số mới).
+  const shown = data.aiTheoNgay.length ? { from: data.aiTheoNgay[0].ngay, to: data.aiTheoNgay[data.aiTheoNgay.length - 1].ngay } : period;
+  const endsToday = shown.to === todayStr();
   const failPct = data.soAnhAIXuLy > 0 ? (data.soLanAIThatBai / data.soAnhAIXuLy) * 100 : null;
   const meals = data.buaAnTheoNgay;
   const n = meals.length;
@@ -132,7 +153,7 @@ function Content({ data }: { data: AdminStatistics }) {
               label: "Tỷ lệ AI chính xác",
               value: data.tyLeAIChinhXacPhanTram === null ? "–" : fmt(data.tyLeAIChinhXacPhanTram, 1),
               unit: data.tyLeAIChinhXacPhanTram === null ? undefined : "%",
-              hint: "Bữa ăn người dùng không phải sửa",
+              hint: accuracyHint(data.soBuaAIDaXacNhan),
               icon: <Target />,
               tone: "green",
             },
@@ -146,7 +167,9 @@ function Content({ data }: { data: AdminStatistics }) {
             },
           ]}
         />
-        <p className="serif-note mt-3 text-[13.5px]">Số liệu AI tính trong {days} ngày gần nhất, tới hết hôm nay.</p>
+        <p className="serif-note mt-3 text-[13.5px]">
+          Số liệu AI tính trong kỳ {formatDate(shown.from)} – {formatDate(shown.to)} ({days} ngày{endsToday ? ", tới hết hôm nay" : ""}). Mục A luôn là toàn thời gian.
+        </p>
       </LedgerBook>
 
       <div className="mt-6 grid gap-5 lg:grid-cols-2">
@@ -214,26 +237,77 @@ function Content({ data }: { data: AdminStatistics }) {
 }
 
 export function AdminStatsPage() {
-  const { data, error, isLoading, refetch } = useAdminStats();
-  const series = data?.aiTheoNgay ?? [];
+  const [preset, setPreset] = useState<Preset>("30");
+  const [custom, setCustom] = useState(() => lastNDays(30));
+  const today = todayStr();
+  const customError = preset === "custom" ? validateDateRange(custom.from, custom.to, MAX_DAYS, today) : null;
+  const period = useMemo(() => (preset === "custom" ? custom : lastNDays(Number(preset), today)), [preset, custom, today]);
+  const { data, error, isLoading, isFetching, refetch } = useAdminStats(period.from, period.to, !customError);
+  const spanDays = daysInRange(period.from, period.to);
+  const periodText = `${formatDayMonth(period.from)} – ${formatDate(period.to)}`;
+
   return (
     <div>
       <AdminHeader
         crumb="Thống kê"
         title="Thống kê hệ thống"
-        description="Số liệu tổng hợp 30 ngày gần nhất. Quản trị viên không xem được dữ liệu cá nhân hay bữa ăn của người dùng."
+        description="Số liệu tổng hợp theo kỳ bạn chọn. Quản trị viên không xem được dữ liệu cá nhân hay bữa ăn của người dùng."
         extra={
-          series.length ? (
+          !customError ? (
             <div>
-              Kỳ số liệu:{" "}
-              <b className="text-ink">
-                {formatDayMonth(series[0].ngay)} – {formatDate(series[series.length - 1].ngay)}
-              </b>{" "}
-              ({series.length} ngày)
+              Kỳ số liệu: <b className="text-ink">{periodText}</b> ({spanDays} ngày)
             </div>
           ) : undefined
         }
       />
+
+      <section aria-label="Chọn kỳ thống kê" className="paper-card mb-6 mt-6 p-4">
+        <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2.5">
+          <span className="font-hand text-[17px] text-ink-2">Kỳ thống kê:</span>
+          <Tabs value={preset} onValueChange={(v) => setPreset(v as Preset)}>
+            <TabsList>
+              <TabsTrigger value="7" className="px-3">7 ngày</TabsTrigger>
+              <TabsTrigger value="30" className="px-3">30 ngày</TabsTrigger>
+              <TabsTrigger value="90" className="px-3">90 ngày</TabsTrigger>
+              <TabsTrigger value="custom" className="px-3">Tùy chọn</TabsTrigger>
+            </TabsList>
+          </Tabs>
+          {!customError && (
+            <span className="text-[13px] text-pencil lg:ml-auto" aria-live="polite">
+              Đang xem <b className="text-ink-2">{formatDate(period.from)} – {formatDate(period.to)}</b> · {spanDays} ngày
+            </span>
+          )}
+        </div>
+        {preset === "custom" && (
+          <div className="mt-3.5 flex flex-wrap items-end gap-3">
+            <label className="min-w-[170px] text-sm font-semibold text-ink-2 max-sm:w-full">
+              Từ ngày
+              <Input
+                type="date"
+                max={custom.to && custom.to < today ? custom.to : today}
+                value={custom.from}
+                onChange={(e) => setCustom((c) => ({ ...c, from: e.target.value }))}
+                aria-invalid={!!customError}
+                className="mt-1"
+              />
+            </label>
+            <label className="min-w-[170px] text-sm font-semibold text-ink-2 max-sm:w-full">
+              Đến ngày
+              <Input
+                type="date"
+                min={custom.from || undefined}
+                max={today}
+                value={custom.to}
+                onChange={(e) => setCustom((c) => ({ ...c, to: e.target.value }))}
+                aria-invalid={!!customError}
+                className="mt-1"
+              />
+            </label>
+            <span className="pb-2 text-xs text-pencil">tối đa {MAX_DAYS} ngày, không quá hôm nay</span>
+          </div>
+        )}
+        {customError && <p role="alert" className="mt-2.5 text-sm font-medium text-destructive">{customError}</p>}
+      </section>
       {isLoading ? (
         <LedgerBook label="Đang tải số liệu">
           <div className="grid grid-cols-2 gap-3 xl:grid-cols-4" role="status" aria-label="Đang tải">
@@ -242,12 +316,14 @@ export function AdminStatsPage() {
             ))}
           </div>
         </LedgerBook>
-      ) : error || !data ? (
+      ) : customError ? null : error || !data ? (
         <LedgerBook label="Lỗi tải số liệu">
           <ErrorState error={error} onRetry={() => void refetch()} />
         </LedgerBook>
       ) : (
-        <Content data={data} />
+        <div className={cn("transition-opacity", isFetching && "opacity-70")}>
+          <Content data={data} period={period} />
+        </div>
       )}
     </div>
   );

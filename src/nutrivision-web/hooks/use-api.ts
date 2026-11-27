@@ -22,6 +22,7 @@ export const qk = {
   meal: (id: string) => ["meal", id] as const,
   history: (p: HistoryParams) => ["meals", "history", p] as const,
   report: (from?: string, to?: string) => ["report", from, to] as const,
+  adminStats: (from?: string, to?: string) => ["admin", "stats", from, to] as const,
 };
 
 export const useDashboard = () => useQuery({ queryKey: qk.dashboard, queryFn: dashboardApi.get });
@@ -41,6 +42,6 @@ export const useMealHistory = (p: HistoryParams) =>
 export const useReport = (from?: string, to?: string, enabled = true) =>
   useQuery({ queryKey: qk.report(from, to), queryFn: () => reportsApi.get(from, to), enabled });
 
-export const useAdminStats = (from?: string, to?: string) =>
-  useQuery({ queryKey: ["admin", "stats", from, to], queryFn: () => adminApi.statistics(from, to) });
+export const useAdminStats = (from?: string, to?: string, enabled = true) =>
+  useQuery({ queryKey: qk.adminStats(from, to), queryFn: () => adminApi.statistics(from, to), enabled, placeholderData: keepPreviousData });
 export const useLogTypes = () => useQuery({ queryKey: ["admin", "logTypes"], queryFn: adminApi.logTypes, staleTime: 10 * 60_000 });
