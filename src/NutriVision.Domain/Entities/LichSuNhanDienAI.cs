@@ -15,6 +15,8 @@ public class LichSuNhanDienAI : BaseEntity
     public decimal? DoTinCay { get; set; }
     public bool NguoiDungCoSua { get; set; }
     public int? ThoiGianXuLyMs { get; set; }
+    /// <summary>Người dùng hủy bản nháp (hoặc nháp bị dọn sau thời hạn): bữa ăn nháp đã xóa, BuaAnId = null, bản ghi AI được giữ cho pipeline.</summary>
+    public bool DaHuy { get; set; }
     public DateTimeOffset NgayTao { get; set; }
     /// <summary>Lần cuối người dùng chốt/sửa/hoàn tác – dùng cho nạp dữ liệu tăng dần (incremental) của pipeline.</summary>
     public DateTimeOffset NgayCapNhat { get; set; }

@@ -8,7 +8,7 @@ namespace NutriVision.Infrastructure.Persistence;
 /// <summary>
 /// Chỉ dùng cho CSDL SQLite ở môi trường dev (tạo bằng EnsureCreated, không có migration):
 /// khi model có thêm bảng mới, tạo các bảng + index còn thiếu mà KHÔNG xóa dữ liệu đang có.
-/// Thêm được cột mới vào bảng cũ (giá trị mặc định 0/rỗng; cột NgayCapNhat mới lấy theo NgayTao).
+/// Thêm được cột mới vào bảng cũ (giá trị mặc định 0/rỗng; cột NgayCapNhat mới lấy theo NgayTao, MaPhien theo Id).
 /// Không xử lý đổi kiểu/xóa cột (khi đó xóa file App_Data/nutrivision-dev.db để tạo lại).
 /// Môi trường SQL Server dùng migration EF Core như bình thường.
 /// </summary>
@@ -76,6 +76,9 @@ public static partial class SqliteSchemaUpgrader
                 await db.Database.ExecuteSqlRawAsync($"ALTER TABLE \"{table}\" ADD COLUMN \"{col}\" {type}{dflt}", ct);
                 if (col == "NgayCapNhat" && existing.Contains("NgayTao"))
                     await db.Database.ExecuteSqlRawAsync($"UPDATE \"{table}\" SET \"NgayCapNhat\" = \"NgayTao\"", ct);
+                // Mã phiên của refresh token cũ: mỗi token là một phiên riêng (Guid rỗng '' không đọc được).
+                if (col == "MaPhien" && existing.Contains("Id"))
+                    await db.Database.ExecuteSqlRawAsync($"UPDATE \"{table}\" SET \"MaPhien\" = \"Id\"", ct);
                 logger.LogInformation("SQLite dev: đã thêm cột {Table}.{Column}", table, col);
             }
         }

@@ -163,6 +163,9 @@ namespace NutriVision.Infrastructure.Persistence.Migrations
                     b.Property<Guid?>("BuaAnId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<bool>("DaHuy")
+                        .HasColumnType("bit");
+
                     b.Property<decimal?>("DoTinCay")
                         .HasPrecision(4, 3)
                         .HasColumnType("decimal(4,3)");
@@ -518,6 +521,9 @@ namespace NutriVision.Infrastructure.Persistence.Migrations
                     b.Property<bool>("DaThuHoi")
                         .HasColumnType("bit");
 
+                    b.Property<Guid>("MaPhien")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("MaToken")
                         .IsRequired()
                         .HasMaxLength(500)
@@ -532,7 +538,12 @@ namespace NutriVision.Infrastructure.Persistence.Migrations
                     b.Property<DateTimeOffset>("ThoiGianHetHan")
                         .HasColumnType("datetimeoffset");
 
+                    b.Property<Guid?>("TokenThayTheId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("MaPhien");
 
                     b.HasIndex("MaToken")
                         .IsUnique();

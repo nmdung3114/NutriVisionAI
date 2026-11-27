@@ -53,6 +53,7 @@ public class TokenLamMoiConfiguration : IEntityTypeConfiguration<TokenLamMoi>
         b.Property(x => x.MaToken).HasMaxLength(500).IsRequired();
         b.HasIndex(x => x.MaToken).IsUnique();
         b.HasIndex(x => x.NguoiDungId);
+        b.HasIndex(x => x.MaPhien);
     }
 }
 

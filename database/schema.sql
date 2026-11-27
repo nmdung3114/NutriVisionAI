@@ -503,3 +503,64 @@ GO
 COMMIT;
 GO
 
+BEGIN TRANSACTION;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261127070801_ThemPhienDangNhapVaHuyNhanDienAI'
+)
+BEGIN
+    ALTER TABLE [TokenLamMoi] ADD [MaPhien] uniqueidentifier NOT NULL DEFAULT '00000000-0000-0000-0000-000000000000';
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261127070801_ThemPhienDangNhapVaHuyNhanDienAI'
+)
+BEGIN
+    ALTER TABLE [TokenLamMoi] ADD [TokenThayTheId] uniqueidentifier NULL;
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261127070801_ThemPhienDangNhapVaHuyNhanDienAI'
+)
+BEGIN
+    ALTER TABLE [LichSuNhanDienAI] ADD [DaHuy] bit NOT NULL DEFAULT CAST(0 AS bit);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261127070801_ThemPhienDangNhapVaHuyNhanDienAI'
+)
+BEGIN
+    UPDATE [TokenLamMoi] SET [MaPhien] = [Id]
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261127070801_ThemPhienDangNhapVaHuyNhanDienAI'
+)
+BEGIN
+    CREATE INDEX [IX_TokenLamMoi_MaPhien] ON [TokenLamMoi] ([MaPhien]);
+END;
+GO
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261127070801_ThemPhienDangNhapVaHuyNhanDienAI'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261127070801_ThemPhienDangNhapVaHuyNhanDienAI', N'8.0.34');
+END;
+GO
+
+COMMIT;
+GO
+

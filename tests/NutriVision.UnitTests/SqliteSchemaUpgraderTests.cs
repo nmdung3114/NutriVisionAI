@@ -41,11 +41,29 @@ public class SqliteSchemaUpgraderTests
         await db.Database.ExecuteSqlRawAsync("""DROP INDEX "IX_LichSuNhanDienAI_NgayCapNhat" """);
         await db.Database.ExecuteSqlRawAsync("""ALTER TABLE "LichSuNhanDienAI" DROP COLUMN "NgayCapNhat" """);
         await db.Database.ExecuteSqlRawAsync("""INSERT INTO "NguoiDung" ("Id","Email","EmailDaXacThuc","MatKhauHash","HoTen","TrangThai","VaiTro","SoLanDangNhapSai","NgayTao","NgayCapNhat") VALUES ('22222222-2222-2222-2222-222222222222','a@b.c',1,'x','A','ACTIVE','USER',0,1,1)""");
-        await db.Database.ExecuteSqlRawAsync("""INSERT INTO "LichSuNhanDienAI" ("Id","NguoiDungId","DuongDanHinhAnh","NguoiDungCoSua","NgayTao") VALUES ('33333333-3333-3333-3333-333333333333','22222222-2222-2222-2222-222222222222','a.jpg',0,638000000000000000)""");
+        await db.Database.ExecuteSqlRawAsync("""INSERT INTO "LichSuNhanDienAI" ("Id","NguoiDungId","DuongDanHinhAnh","NguoiDungCoSua","DaHuy","NgayTao") VALUES ('33333333-3333-3333-3333-333333333333','22222222-2222-2222-2222-222222222222','a.jpg',0,0,638000000000000000)""");
 
         await SqliteSchemaUpgrader.CreateMissingTablesAsync(db, NullLogger.Instance);
 
         var v = await db.Database.SqlQueryRaw<long>("""SELECT "NgayCapNhat" AS "Value" FROM "LichSuNhanDienAI" """).SingleAsync();
         Assert.Equal(638000000000000000, v);
+    }
+
+    [Fact]
+    public async Task Adds_MaPhien_to_old_refresh_tokens_using_token_Id()
+    {
+        await using var conn = new SqliteConnection("Data Source=:memory:");
+        await conn.OpenAsync();
+        await using var db = new ApplicationDbContext(new DbContextOptionsBuilder<ApplicationDbContext>().UseSqlite(conn).Options);
+        await db.Database.EnsureCreatedAsync();
+        await db.Database.ExecuteSqlRawAsync("""DROP INDEX "IX_TokenLamMoi_MaPhien" """);
+        await db.Database.ExecuteSqlRawAsync("""ALTER TABLE "TokenLamMoi" DROP COLUMN "MaPhien" """);
+        await db.Database.ExecuteSqlRawAsync("""INSERT INTO "NguoiDung" ("Id","Email","EmailDaXacThuc","MatKhauHash","HoTen","TrangThai","VaiTro","SoLanDangNhapSai","NgayTao","NgayCapNhat") VALUES ('22222222-2222-2222-2222-222222222222','a@b.c',1,'x','A','ACTIVE','USER',0,1,1)""");
+        await db.Database.ExecuteSqlRawAsync("""INSERT INTO "TokenLamMoi" ("Id","NguoiDungId","MaToken","ThoiGianHetHan","DaSuDung","DaThuHoi","NgayTao") VALUES ('44444444-4444-4444-4444-444444444444','22222222-2222-2222-2222-222222222222','h',1,0,0,1)""");
+
+        await SqliteSchemaUpgrader.CreateMissingTablesAsync(db, NullLogger.Instance);
+
+        var t = await db.TokenLamMois.AsNoTracking().SingleAsync();
+        Assert.Equal(t.Id, t.MaPhien);
     }
 }
