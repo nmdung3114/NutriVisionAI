@@ -34,9 +34,16 @@ public class DailySummaryService(IApplicationDbContext db, AppClock clock) : IDa
         var total = NutritionValues.Zero;
         foreach (var m in meals) total += new NutritionValues(m.TongCalo, m.TongChatDam, m.TongTinhBot, m.TongChatBeo, m.TongChatXo);
 
-        var target = await db.HoSoNguoiDungs.AsNoTracking().Where(h => h.NguoiDungId == userId)
-            .Select(h => (decimal?)h.MucTieuCalo).FirstOrDefaultAsync(ct);
-        var mucTieu = target is > 0 ? target.Value : HealthMetricsCalculator.DefaultCalorieTarget;
+        // Mục tiêu calo của ngày là dữ liệu lịch sử: chỉ lấy mục tiêu hiện tại khi tạo dòng mới
+        // (hồ sơ / cân nặng tự cập nhật mục tiêu của hôm nay). Sửa bữa ngày cũ không được ghi đè.
+        decimal mucTieu;
+        if (row is { MucTieuCaloNgay: > 0 }) mucTieu = row.MucTieuCaloNgay;
+        else
+        {
+            var target = await db.HoSoNguoiDungs.AsNoTracking().Where(h => h.NguoiDungId == userId)
+                .Select(h => (decimal?)h.MucTieuCalo).FirstOrDefaultAsync(ct);
+            mucTieu = target is > 0 ? target.Value : HealthMetricsCalculator.DefaultCalorieTarget;
+        }
 
         if (row is null)
         {
