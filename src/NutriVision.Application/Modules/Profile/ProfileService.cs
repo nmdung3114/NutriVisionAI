@@ -46,6 +46,8 @@ public class ProfileService(
         var m = HealthMetricsCalculator.Tinh(r.GioiTinh, r.ChieuCao, r.CanNang, tuoi, r.MucDoVanDong);
         var mucTieu = r.MucTieuCalo ?? Math.Round(m.Tdee, 0, MidpointRounding.AwayFromZero);
 
+        var canNangMoi = Math.Round(r.CanNang, 2);
+        var doiCanNang = hs is not null && hs.CanNang != canNangMoi; // tạo hồ sơ lần đầu: trang Cân nặng đã lấy số từ hồ sơ
         if (hs is null)
         {
             hs = new HoSoNguoiDung { NguoiDungId = userId };
@@ -65,8 +67,22 @@ public class ProfileService(
         user.HoTen = r.HoTen.Trim();
         user.NgayCapNhat = now;
 
-        // Cập nhật mục tiêu của hôm nay để dashboard phản ánh ngay.
+        // Cân nặng của hồ sơ đã có bị sửa → ghi vào nhật ký cân nặng của hôm nay (1 bản ghi/ngày, giữ ghi chú cũ),
+        // để trang Cân nặng và Hồ sơ khớp nhau. Ghi trực tiếp, không qua WeightService (tránh đồng bộ vòng).
         var today = clock.Today;
+        if (doiCanNang)
+        {
+            var log = await db.NhatKyCanNangs.FirstOrDefaultAsync(w => w.NguoiDungId == userId && w.Ngay == today, ct);
+            if (log is null)
+            {
+                log = new NhatKyCanNang { NguoiDungId = userId, Ngay = today, NgayTao = now };
+                db.NhatKyCanNangs.Add(log);
+            }
+            log.CanNang = canNangMoi;
+            log.NgayCapNhat = now;
+        }
+
+        // Cập nhật mục tiêu của hôm nay để dashboard phản ánh ngay.
         var homNay = await db.TongHopDinhDuongNgays.FirstOrDefaultAsync(t => t.NguoiDungId == userId && t.Ngay == today, ct);
         if (homNay is not null) { homNay.MucTieuCaloNgay = mucTieu; homNay.NgayCapNhat = now; }
 

@@ -30,7 +30,7 @@ Nguồn dữ liệu là **SQL Server** của web (database `NutriVisionDb`); sch
 | `ThanhPhanBuaAn` | Thành phần từng bữa | *không có* → theo `BuaAn.NgayCapNhat` | Khi bữa được sửa, **thành phần cũ bị xóa hẳn và thay mới** → với mỗi `BuaAnId` thay đổi, nạp lại toàn bộ thành phần của bữa đó (delete + insert) |
 | `LichSuNhanDienAI` | Kết quả AI gốc vs người dùng chốt | `NgayCapNhat` | Được cập nhật khi người dùng xác nhận/sửa/hoàn tác/hủy nháp. **Không bị xóa** khi bản nháp bị hủy hoặc bị dọn: `DaHuy = 1`, `BuaAnId = NULL` (ảnh đã xóa, `DuongDanHinhAnh` chỉ còn giá trị lịch sử) |
 | `TongHopDinhDuongNgay` | Tổng dinh dưỡng theo ngày (chỉ bữa hợp lệ) | `NgayCapNhat` | Khóa tự nhiên (`NguoiDungId`, `Ngay`). `MucTieuCaloNgay` là mục tiêu **lịch sử** của ngày: lấy từ hồ sơ khi dòng được tạo lần đầu; chỉ mục tiêu của **hôm nay** đi theo khi người dùng đổi hồ sơ/cân nặng; sửa bữa của ngày cũ không ghi đè. Ngày bị xóa hết bữa **không bị xóa dòng**: các tổng về 0, `SoBuaAnDaGhi = 0`, `NgayCapNhat` cập nhật → mart coi `SoBuaAnDaGhi = 0` là ngày chưa ghi |
-| `NhatKyCanNang`, `NhatKyNuocUong` | Cân nặng, nước uống theo ngày | `NgayCapNhat` | Khóa tự nhiên (`NguoiDungId`, `Ngay`); bản ghi cân nặng có thể bị người dùng xóa hẳn |
+| `NhatKyCanNang`, `NhatKyNuocUong` | Cân nặng, nước uống theo ngày | `NgayCapNhat` | Khóa tự nhiên (`NguoiDungId`, `Ngay`); bản ghi cân nặng có thể bị người dùng xóa hẳn. Sửa cân nặng ở Hồ sơ cũng ghi (upsert) bản ghi cân nặng của hôm nay |
 | `NguoiDung`, `HoSoNguoiDung` | Người dùng, thể trạng, mục tiêu calo | `NgayCapNhat` | Không đọc cột bí mật (đã bị DENY) |
 | `ThucPhamThamChieu` | Thực phẩm tham chiếu | – | Pipeline **ghi** bảng này (mục 5) |
 | `NhatKyHeThong` | Nhật ký hệ thống (audit) | `NgayTao` | Chỉ thêm, không sửa |

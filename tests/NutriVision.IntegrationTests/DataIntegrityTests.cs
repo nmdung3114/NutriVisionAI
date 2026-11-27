@@ -160,4 +160,28 @@ public class DataIntegrityTests(ApiFactory f) : IntegrationTestBase(f)
         Assert.Null(log3.BuaAnId);
         Assert.True(log3.DaHuy);
     }
+
+    [Fact] // mục 7: sửa cân nặng ở Hồ sơ ghi vào nhật ký cân nặng của hôm nay
+    public async Task Profile_Weight_Change_Upserts_Todays_Weight_Log()
+    {
+        var (c, _) = await NewVerifiedUser(); // hồ sơ 55 kg
+        var w0 = (await c.Get("/api/weight")).Data;
+        Assert.Equal(0, w0.GetProperty("danhSach").GetArrayLength()); // tạo hồ sơ lần đầu: chưa ghi nhật ký (hiện tại lấy từ hồ sơ)
+        Assert.Equal(55m, w0.GetProperty("hienTai").GetDecimal());
+
+        Assert.True((await c.Put("/api/profile", Profile(57.5m, 2000))).Success);
+        var w1 = (await c.Get("/api/weight")).Data;
+        Assert.Equal(57.5m, w1.GetProperty("hienTai").GetDecimal());
+        var list = w1.GetProperty("danhSach").EnumerateArray().ToList();
+        Assert.Single(list); // cùng ngày → cập nhật, không ghi trùng
+        Assert.Equal(Today.ToString("yyyy-MM-dd"), list[0].GetProperty("ngay").GetString());
+        Assert.Equal(57.5m, list[0].GetProperty("canNang").GetDecimal());
+        Assert.Equal(57.5m, (await c.Get("/api/profile")).Data.GetProperty("canNang").GetDecimal());
+
+        // Lưu hồ sơ không đổi cân nặng: không ghi đè ghi chú đã nhập ở trang Cân nặng
+        Assert.True((await c.Post("/api/weight", new { canNang = 57.5, ghiChu = "sáng nay" })).Success);
+        Assert.True((await c.Put("/api/profile", Profile(57.5m, 2100))).Success);
+        var w2 = (await c.Get("/api/weight")).Data.GetProperty("danhSach").EnumerateArray().Single();
+        Assert.Equal("sáng nay", w2.GetProperty("ghiChu").GetString());
+    }
 }
