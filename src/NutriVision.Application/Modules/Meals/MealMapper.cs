@@ -49,7 +49,9 @@ public class MealMapper(IFileUrlSigner signer)
         NutritionDto? per100 = null;
         if (t.ThucPhamThamChieu is not null)
             per100 = NutritionDto.From(t.ThucPhamThamChieu.DinhDuongTren100g);
-        else if (t.KhoiLuongQuyDoiGram > 0 && !t.DinhDuong.IsEmpty)
+        // Bữa đã xác nhận: dinh dưỡng đã lưu là dữ liệu thật (kể cả 0 kcal như nước lọc) → luôn trả per100.
+        // Bản nháp AI chưa khớp thực phẩm (toàn 0, chưa có tham chiếu) mới là "thiếu dữ liệu".
+        else if (t.KhoiLuongQuyDoiGram > 0 && (daXacNhan || !t.DinhDuong.IsEmpty))
             per100 = NutritionDto.From((t.DinhDuong * (100m / t.KhoiLuongQuyDoiGram)).Round());
 
         var thieu = !daXacNhan && t.ThucPhamThamChieuId is null && t.DinhDuong.IsEmpty;

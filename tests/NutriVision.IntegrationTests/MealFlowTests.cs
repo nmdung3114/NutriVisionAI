@@ -317,4 +317,44 @@ public class MealFlowTests(ApiFactory f) : IntegrationTestBase(f)
         Assert.True((await c.Get("/api/foods/units")).Data.GetArrayLength() >= 10);
         Assert.True((await c.Get("/api/foods")).Data.GetArrayLength() > 0);
     }
+
+    [Fact] // Thành phần nhập tay 0 kcal (vd nước lọc) vẫn sửa lại được: GET → PUT không đổi gì → 200
+    public async Task Manual_Zero_Calorie_Component_Can_Be_Resaved()
+    {
+        var (c, _) = await NewVerifiedUser();
+        var zero = new { caloTren100g = 0, chatDamTren100g = 0, tinhBotTren100g = 0, chatBeoTren100g = 0, chatXoTren100g = 0 };
+        var created = await c.Post("/api/meals", new
+        {
+            loaiBuaAn = "Trua", tenMonAn = "Bánh mì và nước lọc",
+            thanhPhan = new[]
+            {
+                Comp("Nước lọc", 300, "ml", null, zero),
+                Comp("Bánh mì", 100, "g", null, new { caloTren100g = 250, chatDamTren100g = 8, tinhBotTren100g = 50, chatBeoTren100g = 3, chatXoTren100g = 2 }),
+            },
+        });
+        Assert.True(created.Success, created.Code);
+        var id = created.Data.GetProperty("id").GetGuid();
+
+        var got = (await c.Get($"/api/meals/{id}")).Data;
+        var water = got.GetProperty("thanhPhan").EnumerateArray().Single(x => x.GetProperty("tenThanhPhan").GetString() == "Nước lọc");
+        Assert.False(water.GetProperty("thieuDuLieuDinhDuong").GetBoolean());
+        var per100 = water.GetProperty("dinhDuongTren100g");
+        Assert.Equal(JsonValueKind.Object, per100.ValueKind);
+        Assert.Equal(0m, per100.GetProperty("calo").GetDecimal());
+
+        // Gửi lại đúng như trình chỉnh sửa: thành phần không tham chiếu → nhapTay = dinhDuongTren100g đã lưu
+        var comps = got.GetProperty("thanhPhan").EnumerateArray().Select(x =>
+        {
+            var p = x.GetProperty("dinhDuongTren100g");
+            return Comp(x.GetProperty("tenThanhPhan").GetString()!, x.GetProperty("khauPhan").GetDecimal(), x.GetProperty("donViTinh").GetString()!, null, new
+            {
+                caloTren100g = p.GetProperty("calo").GetDecimal(), chatDamTren100g = p.GetProperty("chatDam").GetDecimal(),
+                tinhBotTren100g = p.GetProperty("tinhBot").GetDecimal(), chatBeoTren100g = p.GetProperty("chatBeo").GetDecimal(),
+                chatXoTren100g = p.GetProperty("chatXo").GetDecimal(),
+            });
+        }).ToArray();
+        var put = await c.Put($"/api/meals/{id}", new { loaiBuaAn = "Trua", ngayAn = got.GetProperty("ngayAn").GetString(), tenMonAn = got.GetProperty("tenMonAn").GetString(), thanhPhan = comps });
+        Assert.Equal(200, put.Status);
+        Assert.Equal(250m, put.Data.GetProperty("tongDinhDuong").GetProperty("calo").GetDecimal());
+    }
 }
