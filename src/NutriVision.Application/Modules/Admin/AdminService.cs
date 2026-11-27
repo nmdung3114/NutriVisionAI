@@ -64,7 +64,7 @@ public class AdminService(IApplicationDbContext db, ICurrentUser currentUser, IA
         if (request.TrangThai == TrangThaiTaiKhoan.Locked)
         {
             user.DoiTrangThai(TrangThaiTaiKhoan.Locked, now);
-            var tokens = await db.TokenLamMois.Where(t => t.NguoiDungId == id && !t.DaThuHoi && !t.DaSuDung).ToListAsync(ct);
+            var tokens = await db.TokenLamMois.Where(t => t.NguoiDungId == id && !t.DaThuHoi).ToListAsync(ct);
             foreach (var t in tokens) t.DaThuHoi = true; // ép đăng xuất mọi thiết bị
             audit.Ghi(HanhDong.AdminKhoaTaiKhoan, "NguoiDung", id.ToString(), $"Khóa tài khoản {user.Email}. Lý do: {request.LyDo ?? "(không nêu)"}");
         }

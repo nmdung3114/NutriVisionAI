@@ -170,18 +170,27 @@ public class AuthService(
             $"Tài khoản tạm thời bị khóa do đăng nhập sai nhiều lần. Vui lòng thử lại sau {Math.Max(1, (int)Math.Ceiling((until - clock.UtcNow).TotalMinutes))} phút.",
             403, new { moKhoaLuc = until });
 
-    private async Task<AuthResult> IssueTokensAsync(NguoiDung user, CancellationToken ct)
+    /// <summary>Cấp access + refresh token. <paramref name="thayCho"/> = token vừa dùng để làm mới (giữ phiên, ghi token thay thế);
+    /// null = phiên đăng nhập mới.</summary>
+    private async Task<AuthResult> IssueTokensAsync(NguoiDung user, CancellationToken ct, TokenLamMoi? thayCho = null)
     {
-        var (access, expires) = tokens.CreateAccessToken(user);
         var rawRefresh = tokens.GenerateOpaqueToken();
         var now = clock.UtcNow;
-        db.TokenLamMois.Add(new TokenLamMoi
+        var moi = new TokenLamMoi
         {
             NguoiDungId = user.Id,
             MaToken = tokens.HashToken(rawRefresh),
             ThoiGianHetHan = now.AddDays(_policy.RefreshTokenDays),
             NgayTao = now,
-        });
+            MaPhien = thayCho?.MaPhien ?? Guid.NewGuid(),
+        };
+        db.TokenLamMois.Add(moi);
+        if (thayCho is not null)
+        {
+            thayCho.DaSuDung = true;
+            thayCho.TokenThayTheId = moi.Id;
+        }
+        var (access, expires) = tokens.CreateAccessToken(user);
         await db.SaveChangesAsync(ct);
 
         var avatar = user.HoSo?.DuongDanAnhDaiDien ?? (await db.HoSoNguoiDungs.AsNoTracking().Where(h => h.NguoiDungId == user.Id).Select(h => h.DuongDanAnhDaiDien).FirstOrDefaultAsync(ct));
@@ -208,11 +217,13 @@ public class AuthService(
         if (stored.DaSuDung)
         {
             // Khoảng ân hạn: trình duyệt có thể gửi lại token vừa xoay vòng khi request trước bị hủy (tải lại trang, nhiều tab).
-            // Nếu token kế tiếp mới được cấp trong vòng 30 giây → coi là tranh chấp hợp lệ. Ngoài ra: nghi ngờ bị đánh cắp → thu hồi toàn bộ.
+            // Chỉ chấp nhận khi token thay thế CHÍNH token này được cấp trong vòng 30 giây và chưa bị thu hồi
+            // (đổi/đặt lại mật khẩu, đăng xuất đã thu hồi nó → từ chối). Ngoài ra: nghi ngờ bị đánh cắp → thu hồi toàn bộ.
             var graceStart = now.AddSeconds(-RefreshReuseGraceSeconds);
-            var recentRotation = await db.TokenLamMois.AnyAsync(t => t.NguoiDungId == stored.NguoiDungId && !t.DaThuHoi
-                && t.NgayTao >= graceStart && t.NgayTao >= stored.NgayTao && t.Id != stored.Id, ct);
-            if (!recentRotation)
+            var thayThe = stored.TokenThayTheId is { } nextId
+                ? await db.TokenLamMois.AsNoTracking().FirstOrDefaultAsync(t => t.Id == nextId, ct)
+                : null;
+            if (thayThe is null || thayThe.DaThuHoi || thayThe.NgayTao < graceStart)
             {
                 await RevokeAllAsync(stored.NguoiDungId, ct);
                 throw new UnauthorizedAppException("Phiên đăng nhập đã hết hiệu lực. Vui lòng đăng nhập lại.", ErrorCodes.TokenInvalid);
@@ -226,8 +237,7 @@ public class AuthService(
         if (user.TrangThai != TrangThaiTaiKhoan.Active)
             throw new UnauthorizedAppException("Tài khoản không còn hoạt động.", ErrorCodes.AccountDisabled);
 
-        stored.DaSuDung = true;
-        return await IssueTokensAsync(user, ct);
+        return await IssueTokensAsync(user, ct, thayCho: stored);
     }
 
     // ---------- FR-04 Đăng xuất ----------
@@ -246,8 +256,7 @@ public class AuthService(
 
     private async Task RevokeAllAsync(Guid userId, CancellationToken ct)
     {
-        var active = await db.TokenLamMois.Where(t => t.NguoiDungId == userId && !t.DaThuHoi && !t.DaSuDung).ToListAsync(ct);
-        foreach (var t in active) t.DaThuHoi = true;
+        await RevokeAllNoSaveAsync(userId, ct);
         await db.SaveChangesAsync(ct);
     }
 
@@ -300,9 +309,10 @@ public class AuthService(
         await db.SaveChangesAsync(ct);
     }
 
+    /// <summary>Thu hồi mọi refresh token của người dùng, kể cả token đã dùng (để không lọt qua khoảng ân hạn) (BR-08).</summary>
     private async Task RevokeAllNoSaveAsync(Guid userId, CancellationToken ct)
     {
-        var active = await db.TokenLamMois.Where(t => t.NguoiDungId == userId && !t.DaThuHoi && !t.DaSuDung).ToListAsync(ct);
+        var active = await db.TokenLamMois.Where(t => t.NguoiDungId == userId && !t.DaThuHoi).ToListAsync(ct);
         foreach (var t in active) t.DaThuHoi = true;
     }
 

@@ -21,10 +21,10 @@ Phân trang: `data = { items: T[], page, pageSize, totalCount, totalPages, … }
 | POST | `/verify-email` | – | `{token}` → `{daXacThucTruocDo:boolean}`; lỗi `TOKEN_INVALID/TOKEN_EXPIRED/TOKEN_USED` |
 | POST | `/resend-verification` | – | `{email}` → luôn 200 thông báo chung |
 | POST | `/login` | – | `{email,matKhau}` → `AuthResult` |
-| POST | `/refresh` | – | `{refreshToken}` → `AuthResult` (refresh token xoay vòng, token cũ bị vô hiệu) |
+| POST | `/refresh` | – | `{refreshToken}` → `AuthResult` (refresh token xoay vòng, token cũ bị vô hiệu). Gửi lại token vừa xoay vòng trong 30 giây chỉ được chấp nhận khi token thay thế của chính nó chưa bị thu hồi; ngoài ra → 401 và thu hồi mọi phiên |
 | POST | `/logout` | Bearer | `{refreshToken}` → null (thu hồi token đó) |
 | POST | `/forgot-password` | – | `{email}` → luôn 200 thông báo chung (không lộ email) |
-| POST | `/reset-password` | – | `{token,matKhauMoi,xacNhanMatKhau}` → null; thu hồi mọi refresh token |
+| POST | `/reset-password` | – | `{token,matKhauMoi,xacNhanMatKhau}` → null; thu hồi mọi refresh token (kể cả token đã xoay vòng) |
 | POST | `/change-password` | Bearer | `{matKhauHienTai,matKhauMoi,xacNhanMatKhau}` → `AuthResult` mới cho thiết bị hiện tại (mọi phiên khác bị thu hồi) |
 | GET | `/me` | Bearer | `UserInfo` + `ngayTao` |
 

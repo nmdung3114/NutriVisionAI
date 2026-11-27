@@ -194,6 +194,8 @@ Sai số khối lượng / thành phần thêm-bớt: tách `PhanHoiAIGoc.thanhP
 | DaSuDung | `bit NOT NULL` |
 | DaThuHoi | `bit NOT NULL` |
 | NgayTao | `datetimeoffset NOT NULL` |
+| MaPhien | `uniqueidentifier NOT NULL` |
+| TokenThayTheId | `uniqueidentifier NULL` |
 
 ### TongHopDinhDuongNgay
 

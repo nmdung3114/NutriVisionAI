@@ -29,6 +29,8 @@ Migration: `ThemNhatKyCanNang`, `ThemNhatKyNuocUong` (đã gộp trong `database
 
 | Bảng | Cột | Kiểu (SQL Server) | Ý nghĩa |
 |---|---|---|---|
+| TokenLamMoi | MaPhien | uniqueidentifier NOT NULL, index | Mã phiên đăng nhập, giữ nguyên qua các lần xoay vòng; đưa vào claim `ma_phien` của access token |
+| TokenLamMoi | TokenThayTheId | uniqueidentifier NULL | Token được cấp thay thế khi token này được dùng để làm mới (khoảng ân hạn 30 giây chỉ áp dụng cho đúng token này) |
 | LichSuNhanDienAI | DaHuy | bit NOT NULL, mặc định 0 | Bản nháp bị hủy/dọn: bữa nháp đã xóa, `BuaAnId` = NULL, lần nhận diện AI vẫn được giữ |
 
 Migration: `ThemPhienDangNhapVaHuyNhanDienAI`.
