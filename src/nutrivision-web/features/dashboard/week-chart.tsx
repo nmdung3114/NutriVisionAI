@@ -1,7 +1,8 @@
 "use client";
 
-import { Bar, BarChart, CartesianGrid, Cell, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { formatDayMonth, todayStr } from "@/lib/date";
+import { useId } from "react";
+import { Bar, BarChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { formatDayMonth, todayStr, weekdayShort } from "@/lib/date";
 import { fmt } from "@/lib/meal";
 
 export interface DayPoint {
@@ -10,27 +11,75 @@ export interface DayPoint {
   mucTieuCalo: number;
 }
 
-/** Biểu đồ cột calo theo ngày + đường mục tiêu đỏ nét đứt (dùng cho dashboard & báo cáo). */
+type Row = DayPoint & { label: string; full: string };
+
+/**
+ * Biểu đồ cột calo theo ngày kiểu "vẽ tay" (dùng cho dashboard & báo cáo):
+ * cột tô gạch bút chì xanh, vượt mục tiêu > 110% tô đỏ cam, hôm nay (chưa xong) là cột nét đứt;
+ * vạch đỏ PTIT nét đứt là mục tiêu.
+ */
 export function CalorieBarChart({ data, height = 260 }: { data: DayPoint[]; height?: number }) {
+  const uid = useId().replace(/:/g, "");
+  const ids = { ok: `hatch-ok-${uid}`, over: `hatch-over-${uid}`, rough: `rough-${uid}` };
   const target = data.length ? data[data.length - 1].mucTieuCalo : 0;
   const today = todayStr();
-  const rows = data.map((d) => ({ ...d, label: formatDayMonth(d.ngay) }));
-  const sparse = rows.length > 14;
+  const sparse = data.length > 14;
+  const rows: Row[] = data.map((d) => ({
+    ...d,
+    label: data.length <= 7 ? weekdayShort(d.ngay) : formatDayMonth(d.ngay),
+    full: `${d.ngay === today ? "Hôm nay" : weekdayShort(d.ngay)} · ${formatDayMonth(d.ngay)}`,
+  }));
+  const over = rows.filter((r) => r.mucTieuCalo > 0 && r.calo > r.mucTieuCalo * 1.1).length;
+  const withData = rows.filter((r) => r.calo > 0).length;
+
   return (
-    <div style={{ height }} className="w-full" role="img" aria-label="Biểu đồ calo theo ngày so với mục tiêu">
+    <div
+      style={{ height }}
+      className="w-full [&_.recharts-cartesian-axis-tick_text]:font-hand [&_.recharts-reference-line_text]:font-hand"
+      role="img"
+      aria-label={`Biểu đồ calo ${rows.length} ngày so với mục tiêu ${fmt(target)} kcal: ${withData} ngày có ghi nhận, ${over} ngày vượt mục tiêu`}
+    >
       <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={rows} margin={{ top: 12, right: 8, left: -12, bottom: 0 }}>
-          <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--track)" />
-          <XAxis dataKey="label" tickLine={false} axisLine={false} fontSize={12} interval={sparse ? "preserveStartEnd" : 0} minTickGap={sparse ? 16 : 0} />
-          <YAxis tickLine={false} axisLine={false} fontSize={12} width={48} />
+        <BarChart data={rows} margin={{ top: 22, right: 8, left: 0, bottom: 0 }}>
+          <defs>
+            <filter id={ids.rough}>
+              <feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="7" />
+              <feDisplacementMap in="SourceGraphic" scale="2.5" />
+            </filter>
+            <pattern id={ids.ok} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <rect width="6" height="6" fill="var(--leaf)" opacity=".55" />
+              <line x1="0" y1="0" x2="0" y2="6" stroke="var(--leaf)" strokeWidth="2.5" />
+            </pattern>
+            <pattern id={ids.over} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <rect width="6" height="6" fill="var(--ptit)" opacity=".35" />
+              <line x1="0" y1="0" x2="0" y2="6" stroke="#e8743b" strokeWidth="2.5" />
+            </pattern>
+          </defs>
+          <CartesianGrid strokeDasharray="2 6" vertical={false} stroke="var(--rule)" />
+          <XAxis
+            dataKey="label"
+            tickLine={false}
+            axisLine={{ stroke: "var(--ink)", strokeWidth: 2 }}
+            tick={{ fill: "var(--pencil)", fontSize: 15 }}
+            interval={sparse ? "preserveStartEnd" : 0}
+            minTickGap={sparse ? 16 : 0}
+          />
+          <YAxis
+            tickLine={false}
+            axisLine={false}
+            tick={{ fill: "var(--pencil)", fontSize: 13 }}
+            tickFormatter={(v: number) => fmt(v)}
+            width={52}
+            domain={[0, (max: number) => Math.ceil(Math.max(max, target * 1.15, 100) / 100) * 100]}
+          />
           <Tooltip
-            cursor={{ fill: "rgba(33,180,90,0.08)" }}
+            cursor={{ fill: "var(--paper-2)", opacity: 0.7 }}
             content={({ active, payload }) => {
               if (!active || !payload?.length) return null;
-              const p = payload[0].payload as DayPoint & { label: string };
+              const p = payload[0].payload as Row;
               return (
-                <div className="rounded-xl border bg-card px-3 py-2 text-xs shadow-soft">
-                  <p className="font-bold">{p.label}</p>
+                <div className="rounded-wobble border-[1.5px] border-rule bg-sheet px-3 py-2 text-xs shadow-paper">
+                  <p className="font-hand text-base">{p.full}</p>
                   <p>
                     Đã nạp: <b>{fmt(p.calo)} kcal</b>
                   </p>
@@ -39,12 +88,40 @@ export function CalorieBarChart({ data, height = 260 }: { data: DayPoint[]; heig
               );
             }}
           />
-          {target > 0 && <ReferenceLine y={target} stroke="#ef4d4d" strokeDasharray="6 4" strokeWidth={2} label={{ value: `Mục tiêu ${fmt(target)}`, position: "insideTopRight", fill: "#ef4d4d", fontSize: 11 }} />}
-          <Bar dataKey="calo" radius={[8, 8, 0, 0]} maxBarSize={44}>
-            {rows.map((r) => (
-              <Cell key={r.ngay} fill={r.calo > r.mucTieuCalo * 1.1 ? "#ff795e" : r.ngay === today ? "#21b45a" : "#8fdcae"} />
-            ))}
-          </Bar>
+          {target > 0 && (
+            <ReferenceLine
+              y={target}
+              stroke="var(--ptit)"
+              strokeDasharray="9 6"
+              strokeWidth={2.2}
+              label={{ value: `${fmt(target)} kcal`, position: "insideTopRight", fill: "var(--ptit)", fontSize: 15, dy: -18 }}
+            />
+          )}
+          <Bar
+            dataKey="calo"
+            maxBarSize={44}
+            isAnimationActive={false}
+            shape={(props: unknown) => {
+              const { x, y, width, height: h, payload } = props as { x: number; y: number; width: number; height: number; payload: Row };
+              if (!h || h <= 0) return <g />;
+              const isOver = payload.mucTieuCalo > 0 && payload.calo > payload.mucTieuCalo * 1.1;
+              const isToday = payload.ngay === today;
+              return (
+                <rect
+                  x={x}
+                  y={y}
+                  width={width}
+                  height={h}
+                  rx={Math.min(6, width / 4)}
+                  fill={isToday && !isOver ? "var(--sheet)" : `url(#${isOver ? ids.over : ids.ok})`}
+                  stroke="var(--ink)"
+                  strokeWidth={1.6}
+                  strokeDasharray={isToday && !isOver ? "5 4" : undefined}
+                  filter={`url(#${ids.rough})`}
+                />
+              );
+            }}
+          />
         </BarChart>
       </ResponsiveContainer>
     </div>

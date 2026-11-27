@@ -26,9 +26,10 @@ export function ShareDayDialog({ data }: { data: Dashboard }) {
     const canvas = canvasRef.current ?? document.createElement("canvas");
     canvasRef.current = canvas;
     const font = getComputedStyle(document.body).fontFamily || "sans-serif";
+    const hand = getComputedStyle(document.body).getPropertyValue("--font-pangolin").trim() || undefined;
     // Đợi font web tải xong để chữ trên ảnh đúng font.
     void document.fonts.ready.then(() => {
-      drawShareCard(canvas, data, { streak: streak?.chuoiHienTai, name: user?.hoTen, font });
+      drawShareCard(canvas, data, { streak: streak?.chuoiHienTai, name: user?.hoTen, font, hand });
       canvas.toBlob((b) => {
         if (!b) return;
         revoked = URL.createObjectURL(b);
@@ -59,7 +60,7 @@ export function ShareDayDialog({ data }: { data: Dashboard }) {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button variant="outline">
-          <Share2 /> Chia sẻ
+          <Share2 /> Chia sẻ thẻ hôm nay
         </Button>
       </DialogTrigger>
       <DialogContent className="max-w-md">
@@ -67,12 +68,12 @@ export function ShareDayDialog({ data }: { data: Dashboard }) {
           <DialogTitle>Thẻ tổng kết hôm nay</DialogTitle>
           <DialogDescription>Tải ảnh về hoặc chia sẻ thành tích ăn uống của bạn.</DialogDescription>
         </DialogHeader>
-        <div className="flex aspect-[4/5] items-center justify-center overflow-hidden rounded-2xl border bg-muted">
+        <div className="relative flex aspect-[4/5] items-center justify-center overflow-hidden rounded-wobble border-[1.5px] border-rule bg-paper-2 shadow-paper">
           {url ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={url} alt="Xem trước thẻ tổng kết dinh dưỡng hôm nay" className="size-full object-contain" />
           ) : (
-            <Loader2 className="size-8 animate-spin text-muted-foreground" />
+            <Loader2 className="size-8 animate-spin text-pencil" aria-label="Đang vẽ thẻ" />
           )}
         </div>
         <DialogFooter className="gap-2 sm:gap-2">

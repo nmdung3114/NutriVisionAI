@@ -1,7 +1,8 @@
 import type { DayState } from "@/types/api";
 
+/** Trạng thái ngày so với mục tiêu calo: nhãn, màu nét (hex cố định cho canvas/SVG) và lớp "chip" theo theme. */
 export const STATE_META: Record<DayState, { label: string; color: string; bg: string }> = {
-  Thieu: { label: "Thiếu", color: "#f5a524", bg: "bg-yellow/30 text-warn" },
-  DatChuan: { label: "Đạt chuẩn", color: "#21b45a", bg: "bg-brand-100 text-brand-700" },
-  Vuot: { label: "Vượt", color: "#ef4d4d", bg: "bg-destructive/15 text-destructive" },
+  Thieu: { label: "Còn thiếu", color: "#e2a92b", bg: "border-star/50 bg-star-soft text-warn" },
+  DatChuan: { label: "Đạt chuẩn", color: "#3f8a4a", bg: "border-leaf/35 bg-leaf-soft text-leaf-deep" },
+  Vuot: { label: "Vượt mục tiêu", color: "#c8102e", bg: "border-ptit/35 bg-ptit-soft text-ptit-deep" },
 };
