@@ -107,4 +107,57 @@ public class DataIntegrityTests(ApiFactory f) : IntegrationTestBase(f)
         Assert.Equal(400m, again[0].TongCalo);
         Assert.Equal(1, again[0].SoBuaAnDaGhi);
     }
+
+    [Fact] // mục 12: hủy nháp / dọn nháp giữ lại lịch sử nhận diện AI
+    public async Task Cancelling_Draft_Keeps_AI_History_Marked_Cancelled()
+    {
+        var (c, _) = await NewVerifiedUser();
+        var uid = await UserId(c);
+        Factory.Vision.Next = FakeVisionClient.Default;
+        var draft = await c.Scan(ApiClient.Png(), "huy.png");
+        Assert.True(draft.Success, draft.Code);
+        var did = draft.Data.GetProperty("id").GetGuid();
+        var url = draft.Data.GetProperty("hinhAnhUrl").GetString()!;
+
+        Assert.True((await c.Delete($"/api/meals/{did}/cancel")).Success);
+        Assert.Equal(404, (await c.Get($"/api/meals/{did}")).Status);
+        Assert.Equal(404, (await c.Send(HttpMethod.Get, url, auth: false)).Status); // ảnh vẫn bị xóa
+
+        var logs = await InDb(db => db.LichSuNhanDienAIs.AsNoTracking().Where(l => l.NguoiDungId == uid).ToListAsync());
+        var log = Assert.Single(logs);
+        Assert.Null(log.BuaAnId);
+        Assert.True(log.DaHuy);
+        Assert.Equal("Cơm tấm sườn", log.TenMonAIDoan);
+        Assert.NotNull(log.PhanHoiAIGoc);
+        Assert.True(log.NgayCapNhat >= log.NgayTao);
+        Assert.False(await InDb(db => db.BuaAns.AnyAsync(b => b.Id == did)));
+
+        // Bữa được xác nhận thì không bị đánh dấu hủy
+        var draft2 = await c.Scan(ApiClient.Png(), "giu.png");
+        var id2 = draft2.Data.GetProperty("id").GetGuid();
+        var riceId = (await c.Get($"/api/foods?q={Uri.EscapeDataString("cơm trắng")}&take=1")).Data[0].GetProperty("id").GetGuid();
+        Assert.True((await c.Post($"/api/meals/{id2}/confirm", new { loaiBuaAn = "Trua", tenMonAn = "Cơm", thanhPhan = new[] { Comp("Cơm", 1, "chén", riceId) } })).Success);
+        var kept = await InDb(db => db.LichSuNhanDienAIs.AsNoTracking().SingleAsync(l => l.BuaAnId == id2));
+        Assert.False(kept.DaHuy);
+
+        // Job dọn nháp quá hạn cũng giữ lịch sử AI
+        var draft3 = await c.Scan(ApiClient.Png(), "bo-quen.png");
+        var id3 = draft3.Data.GetProperty("id").GetGuid();
+        var logId3 = await InDb(async db =>
+        {
+            var b = await db.BuaAns.SingleAsync(x => x.Id == id3);
+            b.NgayTao = b.NgayTao.AddDays(-3);
+            await db.SaveChangesAsync();
+            return (await db.LichSuNhanDienAIs.SingleAsync(l => l.BuaAnId == id3)).Id;
+        });
+        await InDb(async db =>
+        {
+            using var scope = Factory.Services.CreateScope();
+            return await scope.ServiceProvider.GetRequiredService<NutriVision.Application.Modules.Meals.IMealService>().CleanupAbandonedDraftsAsync();
+        });
+        Assert.False(await InDb(db => db.BuaAns.AnyAsync(b => b.Id == id3)));
+        var log3 = await InDb(db => db.LichSuNhanDienAIs.AsNoTracking().SingleAsync(l => l.Id == logId3));
+        Assert.Null(log3.BuaAnId);
+        Assert.True(log3.DaHuy);
+    }
 }

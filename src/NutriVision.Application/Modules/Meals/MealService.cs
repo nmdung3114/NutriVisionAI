@@ -384,7 +384,15 @@ public class MealService(
     private async Task RemoveDraftAsync(BuaAn meal, CancellationToken ct)
     {
         var path = meal.DuongDanHinhAnh;
-        if (meal.LichSuNhanDien is { } ls) db.LichSuNhanDienAIs.Remove(ls);
+        // Giữ lần nhận diện AI cho pipeline (đánh giá AI cả khi người dùng bỏ kết quả): tách khỏi bữa nháp và đánh dấu hủy.
+        if (meal.LichSuNhanDien is { } ls)
+        {
+            ls.BuaAnId = null;
+            ls.BuaAn = null;
+            ls.DaHuy = true;
+            ls.NgayCapNhat = clock.UtcNow;
+            meal.LichSuNhanDien = null;
+        }
         db.BuaAns.Remove(meal); // thành phần xóa theo cascade
         await db.SaveChangesAsync(ct);
         if (!string.IsNullOrEmpty(path)) await storage.DeleteAsync(path, ct);

@@ -28,14 +28,14 @@ Nguồn dữ liệu là **SQL Server** của web (database `NutriVisionDb`); sch
 |---|---|---|---|
 | `BuaAn` | Bữa ăn, tổng dinh dưỡng đã chốt | `NgayCapNhat` | Lọc `DaXacNhan=1`; giữ cờ `DaXoa` để loại bữa đã xóa |
 | `ThanhPhanBuaAn` | Thành phần từng bữa | *không có* → theo `BuaAn.NgayCapNhat` | Khi bữa được sửa, **thành phần cũ bị xóa hẳn và thay mới** → với mỗi `BuaAnId` thay đổi, nạp lại toàn bộ thành phần của bữa đó (delete + insert) |
-| `LichSuNhanDienAI` | Kết quả AI gốc vs người dùng chốt | `NgayCapNhat` | Được cập nhật khi người dùng xác nhận/sửa/hoàn tác |
+| `LichSuNhanDienAI` | Kết quả AI gốc vs người dùng chốt | `NgayCapNhat` | Được cập nhật khi người dùng xác nhận/sửa/hoàn tác/hủy nháp. **Không bị xóa** khi bản nháp bị hủy hoặc bị dọn: `DaHuy = 1`, `BuaAnId = NULL` (ảnh đã xóa, `DuongDanHinhAnh` chỉ còn giá trị lịch sử) |
 | `TongHopDinhDuongNgay` | Tổng dinh dưỡng theo ngày (chỉ bữa hợp lệ) | `NgayCapNhat` | Khóa tự nhiên (`NguoiDungId`, `Ngay`). `MucTieuCaloNgay` là mục tiêu **lịch sử** của ngày: lấy từ hồ sơ khi dòng được tạo lần đầu; chỉ mục tiêu của **hôm nay** đi theo khi người dùng đổi hồ sơ/cân nặng; sửa bữa của ngày cũ không ghi đè. Ngày bị xóa hết bữa **không bị xóa dòng**: các tổng về 0, `SoBuaAnDaGhi = 0`, `NgayCapNhat` cập nhật → mart coi `SoBuaAnDaGhi = 0` là ngày chưa ghi |
 | `NhatKyCanNang`, `NhatKyNuocUong` | Cân nặng, nước uống theo ngày | `NgayCapNhat` | Khóa tự nhiên (`NguoiDungId`, `Ngay`); bản ghi cân nặng có thể bị người dùng xóa hẳn |
 | `NguoiDung`, `HoSoNguoiDung` | Người dùng, thể trạng, mục tiêu calo | `NgayCapNhat` | Không đọc cột bí mật (đã bị DENY) |
 | `ThucPhamThamChieu` | Thực phẩm tham chiếu | – | Pipeline **ghi** bảng này (mục 5) |
 | `NhatKyHeThong` | Nhật ký hệ thống (audit) | `NgayTao` | Chỉ thêm, không sửa |
 
-**Xóa cứng** chỉ xảy ra với: bản nháp bị bỏ dở quá 24 giờ (job dọn của web, xóa cả `LichSuNhanDienAI` liên quan), thành phần bữa ăn khi bữa được sửa, bản ghi cân nặng. Nếu cần đối soát tuyệt đối, chạy định kỳ một lần nạp toàn bộ (full refresh) cho các bảng này.
+**Xóa cứng** chỉ xảy ra với: bản nháp `BuaAn` bị hủy hoặc bỏ dở quá 24 giờ (job dọn của web; dòng `LichSuNhanDienAI` liên quan được **giữ lại** với `DaHuy = 1`), thành phần bữa ăn khi bữa được sửa, bản ghi cân nặng. Nếu cần đối soát tuyệt đối, chạy định kỳ một lần nạp toàn bộ (full refresh) cho các bảng này.
 
 ## 4. Đánh giá độ chính xác AI
 
@@ -49,7 +49,8 @@ Nguồn dữ liệu là **SQL Server** của web (database `NutriVisionDb`); sch
 | `DoTinCay` | Độ tin cậy AI tự báo (0–1) |
 | `ThoiGianXuLyMs` | Thời gian AI xử lý |
 | `PhanHoiAIGoc` | JSON kết quả AI **đã chuẩn hóa** (trước khi người dùng sửa), xem bên dưới |
-| `BuaAnId` | Bữa tương ứng → so với `ThanhPhanBuaAn` người dùng chốt |
+| `BuaAnId` | Bữa tương ứng → so với `ThanhPhanBuaAn` người dùng chốt. NULL khi bản nháp đã bị hủy/dọn |
+| `DaHuy` | 1 nếu người dùng hủy bản nháp (hoặc nháp bị dọn sau 24 giờ) – AI đã chạy nhưng kết quả bị bỏ |
 
 ```json
 { "tenMonAn": "Phở bò tái nạm", "doTinCay": 0.91,
@@ -63,6 +64,7 @@ SELECT CAST(l.NgayTao AS date)                                         AS ngay,
        COUNT(*)                                                         AS so_lan_quet,
        AVG(CASE WHEN l.TenMonAIDoan IS NULL THEN 1.0 ELSE 0 END)        AS ty_le_ai_that_bai,
        AVG(CASE WHEN b.DaXacNhan = 1 AND l.NguoiDungCoSua = 0 THEN 1.0 ELSE 0 END) AS ty_le_giu_nguyen_ket_qua_ai,
+       AVG(CASE WHEN l.DaHuy = 1 THEN 1.0 ELSE 0 END)                   AS ty_le_bo_ket_qua_ai,
        AVG(CAST(l.DoTinCay AS float))                                   AS do_tin_cay_tb,
        AVG(CAST(l.ThoiGianXuLyMs AS float))                             AS thoi_gian_xu_ly_tb_ms
 FROM dbo.LichSuNhanDienAI l
@@ -223,6 +225,7 @@ Sai số khối lượng / thành phần thêm-bớt: tách `PhanHoiAIGoc.thanhP
 | DoTinCay | `decimal(4,3) NULL` |
 | NguoiDungCoSua | `bit NOT NULL` |
 | ThoiGianXuLyMs | `int NULL` |
+| DaHuy | `bit NOT NULL` (mặc định 0) |
 | NgayTao | `datetimeoffset NOT NULL` |
 | NgayCapNhat | `datetimeoffset NOT NULL` |
 

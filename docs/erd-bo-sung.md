@@ -25,4 +25,12 @@ Ngoài 9 bảng theo ERD gốc, ứng dụng thêm 2 bảng phục vụ chức n
 
 Migration: `ThemNhatKyCanNang`, `ThemNhatKyNuocUong` (đã gộp trong `database/schema.sql`).
 
+## Cột bổ sung trên bảng của ERD gốc
+
+| Bảng | Cột | Kiểu (SQL Server) | Ý nghĩa |
+|---|---|---|---|
+| LichSuNhanDienAI | DaHuy | bit NOT NULL, mặc định 0 | Bản nháp bị hủy/dọn: bữa nháp đã xóa, `BuaAnId` = NULL, lần nhận diện AI vẫn được giữ |
+
+Migration: `ThemPhienDangNhapVaHuyNhanDienAI`.
+
 Các chức năng chuỗi ngày, huy hiệu, lịch tháng, nhận xét tuần **không thêm bảng**: chúng được tính từ `BuaAn` và `TongHopDinhDuongNgay`.
