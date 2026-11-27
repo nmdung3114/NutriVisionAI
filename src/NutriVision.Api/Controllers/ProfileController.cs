@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using NutriVision.Api.Filters;
 using NutriVision.Application.Modules.Profile;
 
 namespace NutriVision.Api.Controllers;
@@ -14,7 +15,7 @@ public class ProfileController(IProfileService profiles) : ApiControllerBase
     public async Task<IActionResult> Update(UpdateProfileRequest request, CancellationToken ct) =>
         Success(await profiles.UpdateAsync(request, ct), "Cập nhật hồ sơ thành công.");
 
-    [HttpPost("avatar"), RequestSizeLimit(6 * 1024 * 1024)]
+    [HttpPost("avatar"), UploadLimit(6 * 1024 * 1024, "Ảnh không được vượt quá 5MB.")]
     public async Task<IActionResult> Avatar(IFormFile? file, CancellationToken ct)
     {
         if (file is null || file.Length == 0)

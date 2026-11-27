@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using NutriVision.Api.Filters;
 using NutriVision.Application.Common;
 using NutriVision.Application.Modules.Meals;
 
@@ -9,7 +10,7 @@ namespace NutriVision.Api.Controllers;
 public class MealsController(IMealService meals) : ApiControllerBase
 {
     /// <summary>Upload ảnh + nhận diện AI → bản nháp bữa ăn.</summary>
-    [HttpPost("scan"), RequestSizeLimit(11 * 1024 * 1024)]
+    [HttpPost("scan"), UploadLimit(11 * 1024 * 1024, "Ảnh vượt quá 10MB.")]
     public async Task<IActionResult> Scan([FromForm] IFormFile? image, [FromForm] string? loaiBuaAn, [FromForm] DateOnly? ngayAn, CancellationToken ct)
     {
         if (image is null || image.Length == 0)
