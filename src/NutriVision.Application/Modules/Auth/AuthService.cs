@@ -147,7 +147,11 @@ public class AuthService(
         }
 
         if (user.TrangThai == TrangThaiTaiKhoan.Locked)
+        {
+            audit.Ghi(HanhDong.DangNhapThatBai, "NguoiDung", user.Id.ToString(), "Đăng nhập bị từ chối: tài khoản đang bị khóa", user.Id);
+            await db.SaveChangesAsync(ct);
             throw new AppException(ErrorCodes.AccountDisabled, "Tài khoản của bạn đã bị khóa. Vui lòng liên hệ quản trị viên.", 403);
+        }
 
         if (!user.EmailDaXacThuc || user.TrangThai == TrangThaiTaiKhoan.Pending)
             throw new AppException(ErrorCodes.EmailNotVerified, "Vui lòng xác thực email trước khi đăng nhập.", 403);

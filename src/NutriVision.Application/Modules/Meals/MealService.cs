@@ -154,7 +154,7 @@ public class MealService(
             db.BuaAns.Add(meal);
             db.LichSuNhanDienAIs.Add(lichSu);
             audit.Ghi(HanhDong.NhanDienAI, "LichSuNhanDienAI", lichSu.Id.ToString(),
-                aiUsable ? $"AI nhận diện '{meal.TenMonAn}' ({ingredients.Count} thành phần, {ai.ProcessingMs} ms)" : $"AI không dùng được: {ai.Error ?? "kết quả rỗng"}");
+                aiUsable ? $"AI nhận diện ảnh bữa ăn ({ai.ProcessingMs} ms)" : $"AI không dùng được: {ai.Error ?? "kết quả rỗng"}");
             await db.SaveChangesAsync(ct);
         }
         catch
@@ -192,7 +192,7 @@ public class MealService(
         await db.ExecuteInTransactionAsync(async () =>
         {
             db.BuaAns.Add(meal);
-            audit.Ghi(HanhDong.XacNhanBuaAn, "BuaAn", meal.Id.ToString(), $"Thêm bữa nhập tay '{meal.TenMonAn}' ({meal.TongCalo} kcal)");
+            audit.Ghi(HanhDong.XacNhanBuaAn, "BuaAn", meal.Id.ToString(), "Thêm bữa nhập tay");
             await db.SaveChangesAsync(ct);
             await dailySummary.RecomputeAsync(userId, meal.NgayAn, ct);
         }, ct);
@@ -235,7 +235,7 @@ public class MealService(
         await db.ExecuteInTransactionAsync(async () =>
         {
             db.BuaAns.Add(meal);
-            audit.Ghi(HanhDong.XacNhanBuaAn, "BuaAn", meal.Id.ToString(), $"Ăn lại '{meal.TenMonAn}' từ bữa {source.Id} ({meal.TongCalo} kcal)");
+            audit.Ghi(HanhDong.XacNhanBuaAn, "BuaAn", meal.Id.ToString(), $"Ăn lại từ bữa {source.Id}");
             await db.SaveChangesAsync(ct);
             await dailySummary.RecomputeAsync(userId, meal.NgayAn, ct);
         }, ct);
@@ -297,7 +297,7 @@ public class MealService(
                 ls.NgayCapNhat = clock.UtcNow;
             }
 
-            audit.Ghi(HanhDong.XacNhanBuaAn, "BuaAn", meal.Id.ToString(), $"Xác nhận bữa '{meal.TenMonAn}' ({meal.TongCalo} kcal)");
+            audit.Ghi(HanhDong.XacNhanBuaAn, "BuaAn", meal.Id.ToString(), "Xác nhận bữa ăn");
             await db.SaveChangesAsync(ct);
             await dailySummary.RecomputeAsync(userId, meal.NgayAn, ct);
             if (oldDate != meal.NgayAn) await dailySummary.RecomputeAsync(userId, oldDate, ct);
@@ -329,7 +329,7 @@ public class MealService(
                 ls.NgayCapNhat = clock.UtcNow;
             }
 
-            audit.Ghi(HanhDong.SuaBuaAn, "BuaAn", meal.Id.ToString(), $"Sửa bữa '{meal.TenMonAn}' ({meal.TongCalo} kcal)");
+            audit.Ghi(HanhDong.SuaBuaAn, "BuaAn", meal.Id.ToString(), "Sửa bữa ăn");
             await db.SaveChangesAsync(ct);
             await dailySummary.RecomputeAsync(userId, meal.NgayAn, ct);
             if (oldDate != meal.NgayAn) await dailySummary.RecomputeAsync(userId, oldDate, ct);
@@ -400,7 +400,7 @@ public class MealService(
         await db.ExecuteInTransactionAsync(async () =>
         {
             meal.XoaMem(clock.UtcNow); // BR-35: không xóa vĩnh viễn, ảnh giữ lại theo BR-36
-            audit.Ghi(HanhDong.XoaBuaAn, "BuaAn", meal.Id.ToString(), $"Xóa bữa '{meal.TenMonAn}'");
+            audit.Ghi(HanhDong.XoaBuaAn, "BuaAn", meal.Id.ToString(), "Xóa bữa ăn");
             await db.SaveChangesAsync(ct);
             await dailySummary.RecomputeAsync(userId, meal.NgayAn, ct);
         }, ct);

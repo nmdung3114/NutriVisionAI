@@ -179,6 +179,8 @@ Sai số khối lượng / thành phần thêm-bớt: tách `PhanHoiAIGoc.thanhP
 | DiaChiIP | `nvarchar(50) NULL` |
 | NgayTao | `datetimeoffset NOT NULL` |
 
+`ChiTiet` chỉ mô tả hành động trung tính (vd "Xác nhận bữa ăn", "Cập nhật hồ sơ", "Ghi cân nặng"), **không** chứa tên món, calo, BMI/BMR/TDEE, cân nặng hay nội dung AI (BR-46/47); đối tượng nhận dạng qua `BangTacDong` + `IdDoiTuong`. Cần số liệu thì join sang bảng nghiệp vụ. Mã `LoaiHanhDong` `XOA_CAN_NANG` ghi khi người dùng xóa bản ghi cân nặng; đăng nhập đúng mật khẩu vào tài khoản bị admin khóa ghi `DANG_NHAP_THAT_BAI`.
+
 ### TokenLamMoi
 
 | Cột | Kiểu SQL Server |

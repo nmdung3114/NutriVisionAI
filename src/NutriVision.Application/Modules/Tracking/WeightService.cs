@@ -111,7 +111,7 @@ public class WeightService(IApplicationDbContext db, ICurrentUser currentUser, A
             hs.NgayCapNhat = now;
         }
 
-        audit.Ghi(HanhDong.GhiCanNang, "NhatKyCanNang", entry.Id.ToString(), $"Ghi cân nặng {kg} kg ngày {ngay:dd/MM/yyyy}");
+        audit.Ghi(HanhDong.GhiCanNang, "NhatKyCanNang", entry.Id.ToString(), "Ghi cân nặng");
         await db.SaveChangesAsync(ct);
         return await GetAsync(90, ct);
     }
@@ -122,6 +122,7 @@ public class WeightService(IApplicationDbContext db, ICurrentUser currentUser, A
         var entry = await db.NhatKyCanNangs.FirstOrDefaultAsync(w => w.Id == id, ct) ?? throw new NotFoundException("Không tìm thấy bản ghi cân nặng.");
         if (entry.NguoiDungId != userId) throw new ForbiddenException("Bạn không có quyền xóa bản ghi này.");
         db.NhatKyCanNangs.Remove(entry);
+        audit.Ghi(HanhDong.XoaCanNang, "NhatKyCanNang", entry.Id.ToString(), "Xóa bản ghi cân nặng");
         await db.SaveChangesAsync(ct);
     }
 }

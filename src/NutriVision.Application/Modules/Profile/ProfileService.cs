@@ -70,7 +70,7 @@ public class ProfileService(
         var homNay = await db.TongHopDinhDuongNgays.FirstOrDefaultAsync(t => t.NguoiDungId == userId && t.Ngay == today, ct);
         if (homNay is not null) { homNay.MucTieuCaloNgay = mucTieu; homNay.NgayCapNhat = now; }
 
-        audit.Ghi(HanhDong.CapNhatHoSo, "HoSoNguoiDung", hs.Id.ToString(), $"Cập nhật hồ sơ: BMI {m.Bmi}, BMR {m.Bmr}, TDEE {m.Tdee}");
+        audit.Ghi(HanhDong.CapNhatHoSo, "HoSoNguoiDung", hs.Id.ToString(), "Cập nhật hồ sơ");
         await db.SaveChangesAsync(ct);
         return ToDto(user, hs);
     }
