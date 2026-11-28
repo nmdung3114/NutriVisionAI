@@ -322,41 +322,12 @@ export interface CalendarMonth {
   ngay: CalendarDay[];
 }
 
-export interface Badge {
-  ma: string;
-  ten: string;
-  moTa: string;
-  bieuTuong: string;
-  datDuoc: boolean;
-  tienDo: number;
-  mucTieu: number;
-}
-
 export interface Streak {
   chuoiHienTai: number;
   chuoiDaiNhat: number;
   homNayDaGhi: boolean;
   tongNgayGhiNhan: number;
   tongBuaAn: number;
-  huyHieu: Badge[];
-}
-
-export type InsightKind = "CanhBao" | "ThongTin" | "TichCuc";
-
-export interface Insight {
-  ma: string;
-  loai: InsightKind;
-  tieuDe: string;
-  noiDung: string;
-  bieuTuong: string;
-}
-
-export interface WeeklyInsights {
-  tuNgay: string;
-  denNgay: string;
-  soNgayCoDuLieu: number;
-  caloTrungBinh: number;
-  nhanXet: Insight[];
 }
 
 export interface FrequentMeal {

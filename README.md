@@ -128,8 +128,7 @@ Tài liệu có một số điểm mâu thuẫn hoặc chưa chốt. Các lựa 
 10. **Dữ liệu thực phẩm tham chiếu**: 110 món/nguyên liệu Việt Nam phổ biến, giá trị gần đúng tổng hợp từ Bảng thành phần thực phẩm Việt Nam/USDA, dùng để minh họa. Trong đề tài, bảng này dự kiến được cung cấp bởi pipeline dbt.
 11. Phạm vi tài liệu `detai.md` (Airflow, dbt, Vault, Superset) là phần **nền tảng dữ liệu**, nằm ngoài repo ứng dụng web này. Schema đã được thiết kế sẵn để pipeline đọc `BuaAn`, `LichSuNhanDienAI` (AI gốc so với người dùng chốt) và `TongHopDinhDuongNgay`.
 12. **Bảng bổ sung**: `NhatKyCanNang`, `NhatKyNuocUong` ngoài ERD gốc, xem `docs/erd-bo-sung.md`.
-13. **Nhắc giờ ăn** chạy trên trình duyệt (không có máy chủ push) nên chỉ nhắc khi ứng dụng đang mở; cài đặt lưu theo thiết bị.
-14. **CSDL SQLite dev** tự bổ sung bảng mới mà không mất dữ liệu; nếu đổi cột của bảng cũ thì xóa `App_Data/nutrivision-dev.db` để tạo lại.
+13. **CSDL SQLite dev** tự bổ sung bảng mới mà không mất dữ liệu; nếu đổi cột của bảng cũ thì xóa `App_Data/nutrivision-dev.db` để tạo lại.
 
 ## 6. Bảo mật đã áp dụng
 

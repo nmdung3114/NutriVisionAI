@@ -26,14 +26,11 @@ public class ReportTests(ApiFactory f) : IntegrationTestBase(f)
         Assert.DoesNotContain(texts, t => t.Contains("Tuyệt vời"));
         Assert.Contains(texts, t => t.Contains("7/7 ngày") && t.Contains("dưới 90%"));
 
-        // Dashboard, lịch tháng và nhận xét tuần cùng kết luận "thiếu"
+        // Dashboard và lịch tháng cùng kết luận "thiếu"
         Assert.Equal("Thieu", (await c.Get("/api/dashboard")).Data.GetProperty("homNay").GetProperty("trangThai").GetString());
         var cal = (await c.Get($"/api/dashboard/calendar?nam={today.Year}&thang={today.Month}")).Data;
         var todayCell = cal.GetProperty("ngay").EnumerateArray().Single(x => x.GetProperty("ngay").GetString() == today.ToString("yyyy-MM-dd"));
         Assert.Equal("Thieu", todayCell.GetProperty("trangThai").GetString());
-        var codes = (await c.Get("/api/dashboard/insights")).Data.GetProperty("nhanXet").EnumerateArray().Select(x => x.GetProperty("ma").GetString()).ToList();
-        Assert.Contains("CALO_LOW", codes);
-        Assert.DoesNotContain("CALO_OK", codes);
     }
 
     [Fact]

@@ -64,13 +64,6 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
         )}
       </nav>
       <div className="mt-auto grid gap-3 pt-4">
-        {!isAdmin && (
-          <div className="sticky-note sticky-green rotate-[1.5deg]">
-            <span className="pin" aria-hidden />
-            <h4>Mẹo hôm nay</h4>
-            <p className="text-[13px] leading-snug">Chụp món ăn ngay khi dọn ra, đủ sáng và thấy rõ cả đĩa – AI đoán chuẩn hơn hẳn.</p>
-          </div>
-        )}
         <SchoolCard />
       </div>
     </div>

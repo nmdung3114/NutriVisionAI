@@ -34,8 +34,8 @@ function cheer(data: Dashboard): string {
   return `Đã vượt ${fmt(-remain)} kcal so với mục tiêu – bữa sau nhẹ nhàng thôi nhé.`;
 }
 
-/** Lời chào đầu trang: tranh màu nước tòa nhà PTIT, lời chào theo giờ, tên người dùng, nút chụp bữa và con dấu chuỗi ngày. */
-export function HeroGreeting({ data, actions }: { data: Dashboard; actions?: React.ReactNode }) {
+/** Lời chào đầu trang: tranh màu nước tòa nhà PTIT, lời chào theo giờ, tên người dùng, chuỗi ngày ghi liên tiếp và nút chụp bữa. */
+export function HeroGreeting({ data }: { data: Dashboard }) {
   const hour = useClientHour();
   const { user } = useAuth();
   const { data: streak } = useStreak();
@@ -71,6 +71,12 @@ export function HeroGreeting({ data, actions }: { data: Dashboard; actions?: Rea
         {longDate(data.ngay)} · mục tiêu hôm nay {fmt(data.mucTieuCalo)} kcal.
         <br />
         {cheer(data)}
+        {streak && streak.chuoiHienTai > 0 && (
+          <>
+            <br />
+            Bạn đã ghi liên tiếp <b className="not-italic text-ptit">{streak.chuoiHienTai} ngày</b>.
+          </>
+        )}
       </p>
       <div className="mt-5 flex flex-wrap gap-3">
         <Button asChild variant="ptit" size="lg">
@@ -78,16 +84,8 @@ export function HeroGreeting({ data, actions }: { data: Dashboard; actions?: Rea
             <Camera /> {loai ? `Chụp ${mealTypeLabel(loai).toLowerCase()}` : "Thêm bữa ăn"}
           </Link>
         </Button>
-        {actions}
       </div>
 
-      {streak && streak.chuoiHienTai > 0 && (
-        <div className="stamp absolute bottom-5 right-7 hidden bg-sheet/85 md:inline-grid" aria-label={`Chuỗi ${streak.chuoiHienTai} ngày liên tiếp`}>
-          <span>
-            chuỗi<b>{streak.chuoiHienTai} ngày</b>liên tiếp
-          </span>
-        </div>
-      )}
     </section>
   );
 }

@@ -1,8 +1,8 @@
 namespace NutriVision.Domain.Services;
 
 /// <summary>
-/// Ngưỡng đánh giá năng lượng nạp vào so với mục tiêu calo – dùng chung cho dashboard, lịch tháng, huy hiệu,
-/// báo cáo và nhận xét tuần để mọi màn hình cùng kết luận: Thiếu (&lt; 90%), Đạt chuẩn (90–110%), Vượt (&gt; 110%).
+/// Ngưỡng đánh giá năng lượng nạp vào so với mục tiêu calo – dùng chung cho dashboard, lịch tháng,
+/// báo cáo, để mọi màn hình cùng kết luận: Thiếu (&lt; 90%), Đạt chuẩn (90–110%), Vượt (&gt; 110%).
 /// </summary>
 public static class CalorieStatus
 {

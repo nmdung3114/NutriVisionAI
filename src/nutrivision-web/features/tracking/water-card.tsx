@@ -70,7 +70,7 @@ function Glass({ pct, className }: { pct: number; className?: string }) {
 const BAR_MAX = 116; // px, chiều cao tối đa của cột nước
 
 /** Theo dõi nước uống trong ngày: cộng nhanh theo ly/cốc/chai, hoàn tác, 7 ngày gần nhất. */
-export function WaterCard({ compact = false }: { compact?: boolean }) {
+export function WaterCard() {
   const { data, isLoading } = useWater();
   const qc = useQueryClient();
   const add = useMutation({
@@ -84,15 +84,15 @@ export function WaterCard({ compact = false }: { compact?: boolean }) {
     onError: (e) => toast.error(errorMessage(e)),
   });
 
-  if (isLoading) return <Skeleton className={cn("rounded-2xl", compact ? "h-56" : "h-72")} />;
+  if (isLoading) return <Skeleton className={"h-72 rounded-2xl"} />;
   if (!data) return null;
   const maxDay = Math.max(data.mucTieuMl, ...data.bayNgay.map((d) => d.luongMl));
   const today = todayStr();
   const left = data.mucTieuMl - data.luongMl;
 
   const amount = (
-    <div className={cn("min-w-0", !compact && "max-sm:text-center")}>
-      <p className={cn("font-hand leading-none tabular-nums", compact ? "text-[38px]" : "text-[50px]")}>
+    <div className="min-w-0 max-sm:text-center">
+      <p className="font-hand text-[50px] leading-none tabular-nums">
         {data.luongMl.toLocaleString("vi-VN")}
         <small className="font-sans text-base text-pencil"> / {data.mucTieuMl.toLocaleString("vi-VN")} ml</small>
       </p>
@@ -105,7 +105,7 @@ export function WaterCard({ compact = false }: { compact?: boolean }) {
           </>
         )}
       </p>
-      <div className={cn("mt-3.5 flex flex-wrap gap-2.5", !compact && "max-sm:justify-center")}>
+      <div className="mt-3.5 flex flex-wrap gap-2.5 max-sm:justify-center">
         {PORTIONS.map((p) => (
           <Button key={p.ml} variant="outline" size="sm" disabled={add.isPending} onClick={() => add.mutate(p.ml)} aria-label={`Thêm ${p.label} ${p.ml} ml`}>
             <span aria-hidden>{p.emoji}</span> +{p.ml}
@@ -115,7 +115,7 @@ export function WaterCard({ compact = false }: { compact?: boolean }) {
           <Minus /> 250
         </Button>
       </div>
-      {!compact && <p className="mt-1.5 text-xs text-pencil">Ly nhỏ 150 ml · cốc 250 ml · chai 500 ml.</p>}
+      <p className="mt-1.5 text-xs text-pencil">Ly nhỏ 150 ml · cốc 250 ml · chai 500 ml.</p>
     </div>
   );
 
@@ -127,61 +127,54 @@ export function WaterCard({ compact = false }: { compact?: boolean }) {
         <span className="text-sm text-pencil">Mục tiêu {data.mucTieuMl.toLocaleString("vi-VN")} ml (≈ 35 ml/kg cân nặng)</span>
       </div>
 
-      {compact ? (
-        <div className="flex items-center gap-5">
-          <Glass pct={data.phanTram} className="h-32 w-24" />
-          {amount}
-        </div>
-      ) : (
-        <div className="grid items-center gap-7 max-sm:justify-items-center sm:grid-cols-[130px_minmax(0,1fr)] xl:grid-cols-[150px_minmax(0,1fr)_minmax(0,1.1fr)]">
-          <Glass pct={data.phanTram} className="h-[174px] w-[130px] xl:h-[200px] xl:w-[150px]" />
-          {amount}
-          <div className="w-full border-t-2 border-dashed border-rule pt-4 sm:col-span-2 xl:col-span-1 xl:border-l-2 xl:border-t-0 xl:pl-7 xl:pt-0">
-            <h3 className="font-hand text-[19px]">
-              7 ngày gần nhất · <span className="marker">{data.soNgayDatMucTieu7Ngay}/7 ngày đạt</span>
-            </h3>
-            <div className="relative mt-3">
-              <ul className="grid grid-cols-7 items-end gap-1.5 sm:gap-2.5" style={{ height: BAR_MAX + 22 }} aria-label="Lượng nước 7 ngày">
-                {data.bayNgay.map((d) => {
-                  const h = maxDay > 0 ? (d.luongMl / maxDay) * BAR_MAX : 0;
-                  const ok = d.luongMl >= data.mucTieuMl;
-                  const isToday = d.ngay === today;
-                  return (
-                    <li key={d.ngay} className="flex flex-col items-stretch justify-end text-center" title={`${d.luongMl.toLocaleString("vi-VN")} ml`}>
-                      <span className="sr-only">{`${weekdayShort(d.ngay)}: ${d.luongMl.toLocaleString("vi-VN")} ml${ok ? ", đạt" : ""}`}</span>
-                      <i aria-hidden className="font-hand text-[13px] not-italic text-ink-2">
-                        {d.luongMl > 0 ? (d.luongMl / 1000).toLocaleString("vi-VN", { maximumFractionDigits: 2 }) + "L" : ""}
-                      </i>
-                      <span
-                        aria-hidden
-                        className={cn("block rounded-[8px_8px_3px_3px] border-[1.6px] border-ink", isToday && "outline-[2.5px] outline-offset-2 outline-star [outline-style:solid]")}
-                        style={{
-                          height: Math.max(h, 3),
-                          background: ok
-                            ? "repeating-linear-gradient(-45deg, var(--water) 0 4px, color-mix(in srgb, var(--water) 72%, var(--ink)) 4px 8px)"
-                            : "repeating-linear-gradient(-45deg, var(--water-soft) 0 4px, color-mix(in srgb, var(--water) 35%, var(--water-soft)) 4px 8px)",
-                        }}
-                      />
-                    </li>
-                  );
-                })}
-              </ul>
-              {data.mucTieuMl > 0 && (
-                <div aria-hidden className="pointer-events-none absolute -inset-x-1.5 border-t-2 border-dashed border-water" style={{ bottom: (data.mucTieuMl / maxDay) * BAR_MAX }}>
-                  <b className="absolute -top-5 right-0 font-hand text-[13px] font-normal text-water">mục tiêu</b>
-                </div>
-              )}
-            </div>
-            <ul className="mt-1 grid grid-cols-7 gap-1.5 text-center sm:gap-2.5" aria-hidden>
-              {data.bayNgay.map((d) => (
-                <li key={d.ngay} className={cn("font-hand text-sm", d.ngay === today ? "font-bold text-ink" : "text-pencil")}>
-                  {weekdayShort(d.ngay)}
-                </li>
-              ))}
+      <div className="grid items-center gap-7 max-sm:justify-items-center sm:grid-cols-[130px_minmax(0,1fr)] xl:grid-cols-[150px_minmax(0,1fr)_minmax(0,1.1fr)]">
+        <Glass pct={data.phanTram} className="h-[174px] w-[130px] xl:h-[200px] xl:w-[150px]" />
+        {amount}
+        <div className="w-full border-t-2 border-dashed border-rule pt-4 sm:col-span-2 xl:col-span-1 xl:border-l-2 xl:border-t-0 xl:pl-7 xl:pt-0">
+          <h3 className="font-hand text-[19px]">
+            7 ngày gần nhất · <span className="marker">{data.soNgayDatMucTieu7Ngay}/7 ngày đạt</span>
+          </h3>
+          <div className="relative mt-3">
+            <ul className="grid grid-cols-7 items-end gap-1.5 sm:gap-2.5" style={{ height: BAR_MAX + 22 }} aria-label="Lượng nước 7 ngày">
+              {data.bayNgay.map((d) => {
+                const h = maxDay > 0 ? (d.luongMl / maxDay) * BAR_MAX : 0;
+                const ok = d.luongMl >= data.mucTieuMl;
+                const isToday = d.ngay === today;
+                return (
+                  <li key={d.ngay} className="flex flex-col items-stretch justify-end text-center" title={`${d.luongMl.toLocaleString("vi-VN")} ml`}>
+                    <span className="sr-only">{`${weekdayShort(d.ngay)}: ${d.luongMl.toLocaleString("vi-VN")} ml${ok ? ", đạt" : ""}`}</span>
+                    <i aria-hidden className="font-hand text-[13px] not-italic text-ink-2">
+                      {d.luongMl > 0 ? (d.luongMl / 1000).toLocaleString("vi-VN", { maximumFractionDigits: 2 }) + "L" : ""}
+                    </i>
+                    <span
+                      aria-hidden
+                      className={cn("block rounded-[8px_8px_3px_3px] border-[1.6px] border-ink", isToday && "outline-[2.5px] outline-offset-2 outline-star [outline-style:solid]")}
+                      style={{
+                        height: Math.max(h, 3),
+                        background: ok
+                          ? "repeating-linear-gradient(-45deg, var(--water) 0 4px, color-mix(in srgb, var(--water) 72%, var(--ink)) 4px 8px)"
+                          : "repeating-linear-gradient(-45deg, var(--water-soft) 0 4px, color-mix(in srgb, var(--water) 35%, var(--water-soft)) 4px 8px)",
+                      }}
+                    />
+                  </li>
+                );
+              })}
             </ul>
+            {data.mucTieuMl > 0 && (
+              <div aria-hidden className="pointer-events-none absolute -inset-x-1.5 border-t-2 border-dashed border-water" style={{ bottom: (data.mucTieuMl / maxDay) * BAR_MAX }}>
+                <b className="absolute -top-5 right-0 font-hand text-[13px] font-normal text-water">mục tiêu</b>
+              </div>
+            )}
           </div>
+          <ul className="mt-1 grid grid-cols-7 gap-1.5 text-center sm:gap-2.5" aria-hidden>
+            {data.bayNgay.map((d) => (
+              <li key={d.ngay} className={cn("font-hand text-sm", d.ngay === today ? "font-bold text-ink" : "text-pencil")}>
+                {weekdayShort(d.ngay)}
+              </li>
+            ))}
+          </ul>
         </div>
-      )}
+      </div>
     </section>
   );
 }

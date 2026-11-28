@@ -1,4 +1,3 @@
-using NutriVision.Application.Modules.Habits;
 using NutriVision.Domain.Services;
 using NutriVision.Domain.ValueObjects;
 using Xunit;
@@ -30,19 +29,5 @@ public class CalorieStatusTests
         Assert.True(CalorieStatus.IsUnder(1700m, 2000m));
         Assert.True(CalorieStatus.IsOver(2300m, 2000m));
         Assert.False(CalorieStatus.IsOver(2200m, 2000m));
-    }
-
-    [Theory]
-    [InlineData(1700, "CALO_LOW")]  // 85% → cùng kết luận "Thiếu" với dashboard
-    [InlineData(1800, "CALO_OK")]
-    [InlineData(2200, "CALO_OK")]
-    [InlineData(2300, "CALO_HIGH")] // 115% → "Vượt"
-    public void Weekly_Insight_Calorie_Verdict_Agrees_With_CalorieStatus(decimal calo, string code)
-    {
-        var week = Enumerable.Range(0, 7).Select(i => new InsightDay(new DateOnly(2026, 11, 1).AddDays(i),
-            new NutritionValues(calo, 100, 250, 60, 30), 2000m, new Dictionary<string, decimal> { ["Sang"] = 500 })).ToList();
-        var codes = WeeklyInsightRules.Build(week, []).Select(x => x.Ma).ToList();
-        Assert.Contains(code, codes);
-        Assert.Single(codes, c => c.StartsWith("CALO_"));
     }
 }

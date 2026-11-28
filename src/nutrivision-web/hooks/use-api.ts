@@ -12,7 +12,6 @@ export const qk = {
   dashboard: ["dashboard"] as const,
   calendar: (nam: number, thang: number) => ["dashboard", "calendar", nam, thang] as const,
   streak: ["dashboard", "streak"] as const,
-  insights: ["dashboard", "insights"] as const,
   profile: ["profile"] as const,
   units: ["foods", "units"] as const,
   suggestions: ["suggestions"] as const,
@@ -29,7 +28,6 @@ export const useDashboard = () => useQuery({ queryKey: qk.dashboard, queryFn: da
 export const useCalendar = (nam: number, thang: number) =>
   useQuery({ queryKey: qk.calendar(nam, thang), queryFn: () => dashboardApi.calendar(nam, thang), placeholderData: keepPreviousData });
 export const useStreak = () => useQuery({ queryKey: qk.streak, queryFn: dashboardApi.streak });
-export const useInsights = () => useQuery({ queryKey: qk.insights, queryFn: dashboardApi.insights });
 export const useFrequentMeals = () => useQuery({ queryKey: qk.frequent, queryFn: () => mealsApi.frequent(6) });
 export const useWeight = (days: number) => useQuery({ queryKey: qk.weight(days), queryFn: () => weightApi.get(days), placeholderData: keepPreviousData });
 export const useWater = () => useQuery({ queryKey: qk.water, queryFn: waterApi.get });

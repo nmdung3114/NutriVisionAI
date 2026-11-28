@@ -8,7 +8,6 @@ import { useProfile } from "@/hooks/use-api";
 import { AvatarCard } from "./avatar-card";
 import { ChangePasswordForm } from "./change-password-form";
 import { ProfileForm } from "./profile-form";
-import { ReminderSettings } from "./reminder-settings";
 
 /** Tab kiểu nhãn dán mép vở: tab đang chọn nền giấy trắng, gờ trên đỏ PTIT. */
 const TAB =
@@ -34,9 +33,6 @@ export function ProfilePage() {
             <TabsTrigger value="info" className={TAB}>
               <span aria-hidden>👤</span> Thông tin
             </TabsTrigger>
-            <TabsTrigger value="reminders" className={TAB}>
-              <span aria-hidden>🔔</span> Nhắc nhở
-            </TabsTrigger>
             <TabsTrigger value="security" className={TAB}>
               <span aria-hidden>🔒</span> Bảo mật
             </TabsTrigger>
@@ -46,9 +42,6 @@ export function ProfilePage() {
               <AvatarCard profile={data} />
               <ProfileForm profile={data} />
             </div>
-          </TabsContent>
-          <TabsContent value="reminders">
-            <ReminderSettings />
           </TabsContent>
           <TabsContent value="security">
             <div className="grid items-start gap-8 xl:grid-cols-[minmax(0,520px)_minmax(0,1fr)]">

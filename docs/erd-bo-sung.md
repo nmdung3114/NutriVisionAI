@@ -35,4 +35,4 @@ Migration: `ThemNhatKyCanNang`, `ThemNhatKyNuocUong` (đã gộp trong `database
 
 Migration: `ThemPhienDangNhapVaHuyNhanDienAI`.
 
-Các chức năng chuỗi ngày, huy hiệu, lịch tháng, nhận xét tuần **không thêm bảng**: chúng được tính từ `BuaAn` và `TongHopDinhDuongNgay`.
+Các chức năng chuỗi ngày và lịch tháng **không thêm bảng**: chúng được tính từ `BuaAn` và `TongHopDinhDuongNgay`.

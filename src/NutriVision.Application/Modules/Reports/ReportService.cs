@@ -64,7 +64,7 @@ public class ReportService(IApplicationDbContext db, ICurrentUser currentUser, A
             MacroTargets.DanhGia(avg.ChatBeo, goals.ChatBeo),
             MacroTargets.DanhGia(avg.ChatXo, MacroTargets.FiberTargetGrams));
 
-        // Cùng ngưỡng với dashboard/lịch tháng/nhận xét tuần (CalorieStatus: < 90% thiếu, > 110% vượt).
+        // Cùng ngưỡng với dashboard/lịch tháng (CalorieStatus: < 90% thiếu, > 110% vượt).
         var over = dataDays.Count(d => CalorieStatus.IsOver(d.Calo, d.MucTieuCalo));
         var under = dataDays.Count(d => CalorieStatus.IsUnder(d.Calo, d.MucTieuCalo));
 

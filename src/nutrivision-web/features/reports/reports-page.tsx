@@ -21,6 +21,7 @@ import { CALO_LOWER_PCT, CALO_UPPER_PCT } from "@/lib/nutrition";
 import { cn } from "@/lib/utils";
 import type { Rating, Report, Trend } from "@/types/api";
 import { EnergyChart } from "./energy-chart";
+import { MonthHeatmap } from "./month-heatmap";
 
 type Preset = "7" | "30" | "custom";
 
@@ -259,6 +260,11 @@ export function ReportsPage() {
             <Recommendations items={data.khuyenNghi} />
           </div>
         )}
+      </div>
+
+      {/* lịch tháng độc lập với khoảng thời gian đang chọn ở trên */}
+      <div className="mt-8 max-w-xl">
+        <MonthHeatmap today={todayStr()} />
       </div>
     </div>
   );

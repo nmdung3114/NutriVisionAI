@@ -90,9 +90,6 @@ public class DataIntegrityTests(ApiFactory f) : IntegrationTestBase(f)
         Assert.Equal(0, streak.GetProperty("tongNgayGhiNhan").GetInt32());
         Assert.Equal(0, streak.GetProperty("chuoiHienTai").GetInt32());
 
-        var insights = (await c.Get("/api/dashboard/insights")).Data;
-        Assert.Equal(0, insights.GetProperty("soNgayCoDuLieu").GetInt32());
-
         var rep = (await c.Get($"/api/reports?from={day.AddDays(-6):yyyy-MM-dd}&to={day:yyyy-MM-dd}")).Data;
         Assert.Equal(0, rep.GetProperty("soNgayCoDuLieu").GetInt32());
         Assert.Equal(0, rep.GetProperty("tongSoBuaAn").GetInt32());

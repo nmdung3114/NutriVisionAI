@@ -7,7 +7,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Sidebar } from "./sidebar";
 import { Topbar } from "./topbar";
 import { BottomNav } from "./bottom-nav";
-import { MealReminderRunner } from "./meal-reminder-runner";
 import { Signature } from "./signature";
 import { LogoMark } from "@/components/shared/logo";
 
@@ -67,7 +66,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </main>
         </div>
         <BottomNav />
-        <MealReminderRunner />
       </div>
     </AuthGuard>
   );

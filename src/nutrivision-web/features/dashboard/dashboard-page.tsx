@@ -11,21 +11,13 @@ import { CalorieBarChart } from "./week-chart";
 import { EnergyCard, HeroGreeting } from "./hero-card";
 import { TodayMeals } from "./today-meals";
 import { Suggestions } from "./suggestions";
-import { MonthHeatmap } from "./month-heatmap";
-import { StreakCard } from "./streak-card";
-import { WeeklyInsights } from "./weekly-insights";
 import { QuickLog } from "@/features/meals/quick/quick-log";
-import { WaterCard } from "@/features/tracking/water-card";
-import { ShareDayDialog } from "./share-day-dialog";
 
 function DashboardSkeleton() {
   return (
     <div className="space-y-6" aria-busy="true" aria-label="Đang tải tổng quan">
       <Skeleton className="h-56 rounded-2xl" />
-      <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr]">
-        <Skeleton className="h-64 rounded-2xl" />
-        <Skeleton className="h-64 rounded-2xl" />
-      </div>
+      <Skeleton className="h-64 rounded-2xl" />
       <Skeleton className="h-80 rounded-2xl" />
     </div>
   );
@@ -38,7 +30,7 @@ export function DashboardPage() {
 
   return (
     <div className="space-y-7">
-      <HeroGreeting data={data} actions={data.coDuLieu ? <ShareDayDialog data={data} /> : undefined} />
+      <HeroGreeting data={data} />
 
       {!data.hoSoDayDu && (
         <div className="sticky-note sticky-blue flex flex-col gap-3 sm:flex-row sm:items-center" role="note" style={{ transform: "rotate(-0.4deg)" }}>
@@ -53,51 +45,41 @@ export function DashboardPage() {
         </div>
       )}
 
-      <div className="grid items-start gap-6 lg:grid-cols-[1.6fr_1fr]">
-        {data.coDuLieu ? (
-          <EnergyCard data={data} />
-        ) : (
-          <EmptyState
-            illustration="welcome"
-            title="Chào mừng đến với NutriVision AI!"
-            description="Bạn chưa ghi nhận bữa ăn nào. Chụp ảnh món ăn đầu tiên để AI giúp bạn tính calo và dinh dưỡng."
-            action={
-              <Button asChild size="lg">
-                <Link href="/meals/new">
-                  <Camera /> Thêm bữa ăn đầu tiên
-                </Link>
-              </Button>
-            }
-          />
-        )}
-        <WaterCard compact />
-      </div>
+      {data.coDuLieu ? (
+        <EnergyCard data={data} />
+      ) : (
+        <EmptyState
+          illustration="welcome"
+          title="Chào mừng đến với NutriVision AI!"
+          description="Bạn chưa ghi nhận bữa ăn nào. Chụp ảnh món ăn đầu tiên để AI giúp bạn tính calo và dinh dưỡng."
+          action={
+            <Button asChild size="lg">
+              <Link href="/meals/new">
+                <Camera /> Thêm bữa ăn đầu tiên
+              </Link>
+            </Button>
+          }
+        />
+      )}
 
       {data.coDuLieu && (
         <>
           <TodayMeals data={data} />
-          <WeeklyInsights />
           <QuickLog />
         </>
       )}
 
       <div className="grid items-start gap-6 lg:grid-cols-2">
-        <div className="space-y-6">
-          <section className="paper-card p-5 sm:p-6" aria-label="Calo 7 ngày gần nhất">
-            <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-3">
-              <h2 className="h-card">
-                <span aria-hidden>📈</span> 7 ngày qua
-              </h2>
-              <span className="text-xs text-pencil">vạch đỏ = mục tiêu · cột nét đứt = hôm nay</span>
-            </div>
-            <CalorieBarChart data={data.bayNgay} height={240} />
-          </section>
-          <StreakCard />
-        </div>
-        <div className="space-y-6">
-          <MonthHeatmap today={data.ngay} />
-          <Suggestions />
-        </div>
+        <section className="paper-card p-5 sm:p-6" aria-label="Calo 7 ngày gần nhất">
+          <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-3">
+            <h2 className="h-card">
+              <span aria-hidden>📈</span> 7 ngày qua
+            </h2>
+            <span className="text-xs text-pencil">vạch đỏ = mục tiêu · cột nét đứt = hôm nay</span>
+          </div>
+          <CalorieBarChart data={data.bayNgay} height={240} />
+        </section>
+        <Suggestions />
       </div>
     </div>
   );

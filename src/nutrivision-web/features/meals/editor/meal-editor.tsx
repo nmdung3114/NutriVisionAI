@@ -171,15 +171,13 @@ export function MealEditor({ mode, meal, initialLoai = "Trua", failedNotice, onE
       if (mode === "edit" && meal) return mealsApi.update(meal.id, body);
       return mealsApi.createManual(body);
     },
-    onSuccess: async (saved) => {
+    onSuccess: (saved) => {
       invalidate();
       toast.success(mode === "edit" ? "Đã cập nhật bữa ăn" : "Đã lưu bữa ăn vào nhật ký dinh dưỡng!");
       if (mode === "edit") {
         qc.setQueryData(["meal", saved.id], saved);
         onExit?.();
       } else {
-        const confetti = (await import("canvas-confetti")).default;
-        void confetti({ particleCount: 120, spread: 75, origin: { y: 0.7 }, colors: ["#3f8a4a", "#f2b705", "#c8102e", "#3f93d1"] });
         router.push("/meals");
       }
     },

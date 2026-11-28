@@ -115,7 +115,7 @@ Bản nháp `ngayAn` mặc định hôm nay; thành phần của bản nháp do 
   theoNgay: [{ ngay, calo, chatDam, tinhBot, chatBeo, chatXo, soBuaAn, mucTieuCalo }],   // đủ mọi ngày trong khoảng
   khuyenNghi: [{ muc: "info"|"warning"|"success", noiDung }] }
 ```
-**Ngưỡng calo dùng chung** (`Domain/Services/CalorieStatus`, frontend `lib/nutrition.ts`): theo % mục tiêu làm tròn 1 chữ số, **Thiếu < 90% · Đạt chuẩn 90–110% · Vượt > 110%**. Áp dụng cho `dashboard.homNay.trangThai`, lịch tháng, huy hiệu `ON_TARGET_7`, `danhGia.calo` (Thap/DatChuan/Cao), `soNgayVuotMucTieu`/`soNgayThieuNangLuong` và nhận xét tuần (`CALO_LOW`/`CALO_OK`/`CALO_HIGH`). Khuyến nghị "Tuyệt vời…" chỉ xuất hiện khi không có ngày thiếu/vượt và `danhGia.calo = DatChuan`.
+**Ngưỡng calo dùng chung** (`Domain/Services/CalorieStatus`, frontend `lib/nutrition.ts`): theo % mục tiêu làm tròn 1 chữ số, **Thiếu < 90% · Đạt chuẩn 90–110% · Vượt > 110%**. Áp dụng cho `dashboard.homNay.trangThai`, lịch tháng, `danhGia.calo` (Thap/DatChuan/Cao) và `soNgayVuotMucTieu`/`soNgayThieuNangLuong`. Khuyến nghị "Tuyệt vời…" chỉ xuất hiện khi không có ngày thiếu/vượt và `danhGia.calo = DatChuan`.
 
 `GET /api/reports/export?from=&to=&format=pdf|csv` → file (Content-Disposition attachment). Frontend tải bằng `fetch` + Bearer rồi tạo blob. Chỉ chứa dữ liệu của chính người dùng.
 
@@ -143,8 +143,7 @@ Tài khoản user demo có sẵn ~30 ngày bữa ăn, cân nặng, nước uốn
 | Method | Đường dẫn | Mô tả |
 |---|---|---|
 | GET | `/api/dashboard/calendar?nam=&thang=` | Lịch tháng: mỗi ngày đã qua `{ngay, calo, mucTieuCalo, soBuaAn, phanTramMucTieu, trangThai: Thieu/DatChuan/Vuot/null}` |
-| GET | `/api/dashboard/streak` | `{chuoiHienTai, chuoiDaiNhat, homNayDaGhi, tongNgayGhiNhan, tongBuaAn, huyHieu[{ma, ten, moTa, bieuTuong, datDuoc, tienDo, mucTieu}]}` |
-| GET | `/api/dashboard/insights` | Nhận xét 7 ngày: `{tuNgay, denNgay, soNgayCoDuLieu, caloTrungBinh, nhanXet[{ma, loai: CanhBao/ThongTin/TichCuc, tieuDe, noiDung, bieuTuong}]}` |
+| GET | `/api/dashboard/streak` | `{chuoiHienTai, chuoiDaiNhat, homNayDaGhi, tongNgayGhiNhan, tongBuaAn}` – chuỗi ngày ghi bữa liên tiếp. |
 | POST | `/api/meals/{id}/repeat` | Body `{loaiBuaAn?, ngayAn?}` → tạo bữa đã xác nhận mới từ bữa cũ (409 nếu là bản nháp) |
 | GET | `/api/meals/frequent?limit=6` | Món hay ăn 90 ngày `[{mauBuaAnId, tenMonAn, soLan, calo, loaiBuaAn, lanCuoi, hinhAnhUrl}]` |
 | GET | `/api/weight?days=90` | `{hienTai, banDau, thayDoi7Ngay, thayDoi30Ngay, chieuCao, bmi, phanLoaiBmi, danhSach[{id, ngay, canNang, ghiChu}]}` |

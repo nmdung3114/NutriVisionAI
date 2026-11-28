@@ -18,13 +18,9 @@ public class DashboardController(IDashboardService dashboard, IHabitService habi
     public async Task<IActionResult> Calendar([FromQuery] int? nam, [FromQuery] int? thang, CancellationToken ct) =>
         Success(await habits.GetCalendarAsync(nam, thang, ct));
 
-    /// <summary>Chuỗi ngày ghi nhận liên tiếp và huy hiệu.</summary>
+    /// <summary>Chuỗi ngày ghi nhận liên tiếp.</summary>
     [HttpGet("streak")]
     public async Task<IActionResult> Streak(CancellationToken ct) => Success(await habits.GetStreakAsync(ct));
-
-    /// <summary>Nhận xét tự động 7 ngày gần nhất.</summary>
-    [HttpGet("insights")]
-    public async Task<IActionResult> Insights(CancellationToken ct) => Success(await habits.GetWeeklyInsightsAsync(ct));
 }
 
 [Route("api/suggestions"), Authorize]
