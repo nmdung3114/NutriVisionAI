@@ -27,6 +27,7 @@ database/schema.sql              Script PostgreSQL sinh từ migration (idempote
 docs/api-contract.md             Hợp đồng API giữa frontend và backend
 docs/ai-integration.md           Hợp đồng kết nối dịch vụ AI riêng (Provider=Http) + mock AI server
 docs/pipeline-integration.md     Tích hợp pipeline: quyền, quy ước dữ liệu, nạp tăng dần, đánh giá AI, ghi bảng thực phẩm
+docs/huong-dan-cho-nhom-pipeline-va-ai.md  Tóm tắt việc cần biết / cần làm / điểm nối cho nhóm Pipeline và nhóm AI
 database/pipeline-access.sql     Tài khoản PostgreSQL quyền tối thiểu cho pipeline
 tools/mock-ai-server/            Mock AI đúng hợp đồng để phát triển/demo
 ```
