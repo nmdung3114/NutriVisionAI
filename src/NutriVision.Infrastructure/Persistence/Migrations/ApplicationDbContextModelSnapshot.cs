@@ -2,8 +2,8 @@
 using System;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
-using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
+using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 using NutriVision.Infrastructure.Persistence;
 
 #nullable disable
@@ -18,374 +18,470 @@ namespace NutriVision.Infrastructure.Persistence.Migrations
 #pragma warning disable 612, 618
             modelBuilder
                 .HasAnnotation("ProductVersion", "8.0.34")
-                .HasAnnotation("Relational:MaxIdentifierLength", 128);
+                .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
-            SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
+            NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
             modelBuilder.Entity("NutriVision.Domain.Entities.BuaAn", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
 
                     b.Property<bool>("DaXacNhan")
-                        .HasColumnType("bit");
+                        .HasColumnType("boolean")
+                        .HasColumnName("da_xac_nhan");
 
                     b.Property<bool>("DaXoa")
-                        .HasColumnType("bit");
+                        .HasColumnType("boolean")
+                        .HasColumnName("da_xoa");
 
                     b.Property<string>("DuongDanHinhAnh")
                         .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)");
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("duong_dan_hinh_anh");
 
                     b.Property<string>("LoaiBuaAn")
                         .IsRequired()
                         .HasMaxLength(20)
-                        .HasColumnType("nvarchar(20)");
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("loai_bua_an");
 
                     b.Property<DateOnly>("NgayAn")
-                        .HasColumnType("date");
+                        .HasColumnType("date")
+                        .HasColumnName("ngay_an");
 
                     b.Property<DateTimeOffset>("NgayCapNhat")
-                        .HasColumnType("datetimeoffset");
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ngay_cap_nhat");
 
                     b.Property<DateTimeOffset>("NgayTao")
-                        .HasColumnType("datetimeoffset");
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ngay_tao");
 
                     b.Property<Guid>("NguoiDungId")
-                        .HasColumnType("uniqueidentifier");
+                        .HasColumnType("uuid")
+                        .HasColumnName("nguoi_dung_id");
 
                     b.Property<bool>("TaoTuAI")
-                        .HasColumnType("bit");
+                        .HasColumnType("boolean")
+                        .HasColumnName("tao_tu_ai");
 
                     b.Property<string>("TenMonAn")
                         .IsRequired()
                         .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("ten_mon_an");
 
                     b.Property<DateTimeOffset>("ThoiGianGhiNhan")
-                        .HasColumnType("datetimeoffset");
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("thoi_gian_ghi_nhan");
 
                     b.Property<decimal>("TongCalo")
                         .HasPrecision(7, 2)
-                        .HasColumnType("decimal(7,2)");
+                        .HasColumnType("numeric(7,2)")
+                        .HasColumnName("tong_calo");
 
                     b.Property<decimal>("TongChatBeo")
                         .HasPrecision(6, 2)
-                        .HasColumnType("decimal(6,2)");
+                        .HasColumnType("numeric(6,2)")
+                        .HasColumnName("tong_chat_beo");
 
                     b.Property<decimal>("TongChatDam")
                         .HasPrecision(6, 2)
-                        .HasColumnType("decimal(6,2)");
+                        .HasColumnType("numeric(6,2)")
+                        .HasColumnName("tong_chat_dam");
 
                     b.Property<decimal>("TongChatXo")
                         .HasPrecision(6, 2)
-                        .HasColumnType("decimal(6,2)");
+                        .HasColumnType("numeric(6,2)")
+                        .HasColumnName("tong_chat_xo");
 
                     b.Property<decimal>("TongTinhBot")
                         .HasPrecision(6, 2)
-                        .HasColumnType("decimal(6,2)");
+                        .HasColumnType("numeric(6,2)")
+                        .HasColumnName("tong_tinh_bot");
 
-                    b.HasKey("Id");
+                    b.HasKey("Id")
+                        .HasName("pk_bua_an");
 
-                    b.HasIndex("NguoiDungId", "NgayAn");
+                    b.HasIndex("NguoiDungId", "NgayAn")
+                        .HasDatabaseName("ix_bua_an_nguoi_dung_id_ngay_an");
 
-                    b.ToTable("BuaAn", (string)null);
+                    b.ToTable("bua_an", (string)null);
                 });
 
             modelBuilder.Entity("NutriVision.Domain.Entities.HoSoNguoiDung", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
 
                     b.Property<decimal>("CanNang")
                         .HasPrecision(5, 2)
-                        .HasColumnType("decimal(5,2)");
+                        .HasColumnType("numeric(5,2)")
+                        .HasColumnName("can_nang");
 
                     b.Property<decimal>("ChiSoBMI")
                         .HasPrecision(4, 2)
-                        .HasColumnType("decimal(4,2)");
+                        .HasColumnType("numeric(4,2)")
+                        .HasColumnName("chi_so_bmi");
 
                     b.Property<decimal>("ChiSoBMR")
                         .HasPrecision(6, 2)
-                        .HasColumnType("decimal(6,2)");
+                        .HasColumnType("numeric(6,2)")
+                        .HasColumnName("chi_so_bmr");
 
                     b.Property<decimal>("ChiSoTDEE")
                         .HasPrecision(6, 2)
-                        .HasColumnType("decimal(6,2)");
+                        .HasColumnType("numeric(6,2)")
+                        .HasColumnName("chi_so_tdee");
 
                     b.Property<decimal>("ChieuCao")
                         .HasPrecision(5, 2)
-                        .HasColumnType("decimal(5,2)");
+                        .HasColumnType("numeric(5,2)")
+                        .HasColumnName("chieu_cao");
 
                     b.Property<string>("DuongDanAnhDaiDien")
                         .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)");
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("duong_dan_anh_dai_dien");
 
                     b.Property<string>("GioiTinh")
                         .IsRequired()
                         .HasMaxLength(10)
-                        .HasColumnType("nvarchar(10)");
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("gioi_tinh");
 
                     b.Property<string>("MucDoVanDong")
                         .IsRequired()
                         .HasMaxLength(30)
-                        .HasColumnType("nvarchar(30)");
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("muc_do_van_dong");
 
                     b.Property<decimal>("MucTieuCalo")
                         .HasPrecision(6, 2)
-                        .HasColumnType("decimal(6,2)");
+                        .HasColumnType("numeric(6,2)")
+                        .HasColumnName("muc_tieu_calo");
 
                     b.Property<DateTimeOffset>("NgayCapNhat")
-                        .HasColumnType("datetimeoffset");
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ngay_cap_nhat");
 
                     b.Property<DateOnly>("NgaySinh")
-                        .HasColumnType("date");
+                        .HasColumnType("date")
+                        .HasColumnName("ngay_sinh");
 
                     b.Property<Guid>("NguoiDungId")
-                        .HasColumnType("uniqueidentifier");
+                        .HasColumnType("uuid")
+                        .HasColumnName("nguoi_dung_id");
 
-                    b.HasKey("Id");
+                    b.HasKey("Id")
+                        .HasName("pk_ho_so_nguoi_dung");
 
                     b.HasIndex("NguoiDungId")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasDatabaseName("ix_ho_so_nguoi_dung_nguoi_dung_id");
 
-                    b.ToTable("HoSoNguoiDung", (string)null);
+                    b.ToTable("ho_so_nguoi_dung", (string)null);
                 });
 
             modelBuilder.Entity("NutriVision.Domain.Entities.LichSuNhanDienAI", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
 
                     b.Property<Guid?>("BuaAnId")
-                        .HasColumnType("uniqueidentifier");
+                        .HasColumnType("uuid")
+                        .HasColumnName("bua_an_id");
 
                     b.Property<bool>("DaHuy")
-                        .HasColumnType("bit");
+                        .HasColumnType("boolean")
+                        .HasColumnName("da_huy");
 
                     b.Property<decimal?>("DoTinCay")
                         .HasPrecision(4, 3)
-                        .HasColumnType("decimal(4,3)");
+                        .HasColumnType("numeric(4,3)")
+                        .HasColumnName("do_tin_cay");
 
                     b.Property<string>("DuongDanHinhAnh")
                         .IsRequired()
                         .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)");
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("duong_dan_hinh_anh");
 
                     b.Property<DateTimeOffset>("NgayCapNhat")
-                        .HasColumnType("datetimeoffset");
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ngay_cap_nhat");
 
                     b.Property<DateTimeOffset>("NgayTao")
-                        .HasColumnType("datetimeoffset");
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ngay_tao");
 
                     b.Property<bool>("NguoiDungCoSua")
-                        .HasColumnType("bit");
+                        .HasColumnType("boolean")
+                        .HasColumnName("nguoi_dung_co_sua");
 
                     b.Property<Guid>("NguoiDungId")
-                        .HasColumnType("uniqueidentifier");
+                        .HasColumnType("uuid")
+                        .HasColumnName("nguoi_dung_id");
 
                     b.Property<string>("PhanHoiAIGoc")
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("text")
+                        .HasColumnName("phan_hoi_ai_goc");
 
                     b.Property<string>("TenMonAIDoan")
                         .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("ten_mon_ai_doan");
 
                     b.Property<string>("TenMonNguoiDungChot")
                         .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("ten_mon_nguoi_dung_chot");
 
                     b.Property<int?>("ThoiGianXuLyMs")
-                        .HasColumnType("int");
+                        .HasColumnType("integer")
+                        .HasColumnName("thoi_gian_xu_ly_ms");
 
-                    b.HasKey("Id");
+                    b.HasKey("Id")
+                        .HasName("pk_lich_su_nhan_dien_ai");
 
                     b.HasIndex("BuaAnId")
                         .IsUnique()
-                        .HasFilter("[BuaAnId] IS NOT NULL");
+                        .HasDatabaseName("ix_lich_su_nhan_dien_ai_bua_an_id");
 
-                    b.HasIndex("NgayCapNhat");
+                    b.HasIndex("NgayCapNhat")
+                        .HasDatabaseName("ix_lich_su_nhan_dien_ai_ngay_cap_nhat");
 
-                    b.HasIndex("NguoiDungId");
+                    b.HasIndex("NguoiDungId")
+                        .HasDatabaseName("ix_lich_su_nhan_dien_ai_nguoi_dung_id");
 
-                    b.ToTable("LichSuNhanDienAI", (string)null);
+                    b.ToTable("lich_su_nhan_dien_ai", (string)null);
                 });
 
             modelBuilder.Entity("NutriVision.Domain.Entities.NguoiDung", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
 
                     b.Property<string>("Email")
                         .IsRequired()
                         .HasMaxLength(256)
-                        .HasColumnType("nvarchar(256)");
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("email");
 
                     b.Property<bool>("EmailDaXacThuc")
-                        .HasColumnType("bit");
+                        .HasColumnType("boolean")
+                        .HasColumnName("email_da_xac_thuc");
 
                     b.Property<string>("HoTen")
                         .IsRequired()
                         .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("ho_ten");
 
                     b.Property<string>("MatKhauHash")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("text")
+                        .HasColumnName("mat_khau_hash");
 
                     b.Property<DateTimeOffset>("NgayCapNhat")
-                        .HasColumnType("datetimeoffset");
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ngay_cap_nhat");
 
                     b.Property<DateTimeOffset>("NgayTao")
-                        .HasColumnType("datetimeoffset");
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ngay_tao");
 
                     b.Property<int>("SoLanDangNhapSai")
-                        .HasColumnType("int");
+                        .HasColumnType("integer")
+                        .HasColumnName("so_lan_dang_nhap_sai");
 
                     b.Property<DateTimeOffset?>("ThoiGianHetHanDatLai")
-                        .HasColumnType("datetimeoffset");
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("thoi_gian_het_han_dat_lai");
 
                     b.Property<DateTimeOffset?>("ThoiGianHetHanKhoa")
-                        .HasColumnType("datetimeoffset");
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("thoi_gian_het_han_khoa");
 
                     b.Property<DateTimeOffset?>("ThoiGianHetHanXacThuc")
-                        .HasColumnType("datetimeoffset");
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("thoi_gian_het_han_xac_thuc");
 
                     b.Property<string>("TokenDatLaiMatKhau")
                         .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)");
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("token_dat_lai_mat_khau");
 
                     b.Property<string>("TokenXacThucEmail")
                         .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)");
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("token_xac_thuc_email");
 
                     b.Property<string>("TrangThai")
                         .IsRequired()
                         .HasMaxLength(30)
-                        .HasColumnType("nvarchar(30)");
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("trang_thai");
 
                     b.Property<string>("VaiTro")
                         .IsRequired()
                         .HasMaxLength(30)
-                        .HasColumnType("nvarchar(30)");
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("vai_tro");
 
-                    b.HasKey("Id");
+                    b.HasKey("Id")
+                        .HasName("pk_nguoi_dung");
 
                     b.HasIndex("Email")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasDatabaseName("ix_nguoi_dung_email");
 
-                    b.HasIndex("TokenDatLaiMatKhau");
+                    b.HasIndex("TokenDatLaiMatKhau")
+                        .HasDatabaseName("ix_nguoi_dung_token_dat_lai_mat_khau");
 
-                    b.HasIndex("TokenXacThucEmail");
+                    b.HasIndex("TokenXacThucEmail")
+                        .HasDatabaseName("ix_nguoi_dung_token_xac_thuc_email");
 
-                    b.ToTable("NguoiDung", (string)null);
+                    b.ToTable("nguoi_dung", (string)null);
                 });
 
             modelBuilder.Entity("NutriVision.Domain.Entities.NhatKyCanNang", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
 
                     b.Property<decimal>("CanNang")
                         .HasPrecision(5, 2)
-                        .HasColumnType("decimal(5,2)");
+                        .HasColumnType("numeric(5,2)")
+                        .HasColumnName("can_nang");
 
                     b.Property<string>("GhiChu")
                         .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("ghi_chu");
 
                     b.Property<DateOnly>("Ngay")
-                        .HasColumnType("date");
+                        .HasColumnType("date")
+                        .HasColumnName("ngay");
 
                     b.Property<DateTimeOffset>("NgayCapNhat")
-                        .HasColumnType("datetimeoffset");
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ngay_cap_nhat");
 
                     b.Property<DateTimeOffset>("NgayTao")
-                        .HasColumnType("datetimeoffset");
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ngay_tao");
 
                     b.Property<Guid>("NguoiDungId")
-                        .HasColumnType("uniqueidentifier");
+                        .HasColumnType("uuid")
+                        .HasColumnName("nguoi_dung_id");
 
-                    b.HasKey("Id");
+                    b.HasKey("Id")
+                        .HasName("pk_nhat_ky_can_nang");
 
                     b.HasIndex("NguoiDungId", "Ngay")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasDatabaseName("ix_nhat_ky_can_nang_nguoi_dung_id_ngay");
 
-                    b.ToTable("NhatKyCanNang", (string)null);
+                    b.ToTable("nhat_ky_can_nang", (string)null);
                 });
 
             modelBuilder.Entity("NutriVision.Domain.Entities.NhatKyHeThong", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
 
                     b.Property<string>("BangTacDong")
                         .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("bang_tac_dong");
 
                     b.Property<string>("ChiTiet")
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("text")
+                        .HasColumnName("chi_tiet");
 
                     b.Property<string>("DiaChiIP")
                         .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("dia_chi_ip");
 
                     b.Property<string>("IdDoiTuong")
                         .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("id_doi_tuong");
 
                     b.Property<string>("LoaiHanhDong")
                         .IsRequired()
                         .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("loai_hanh_dong");
 
                     b.Property<DateTimeOffset>("NgayTao")
-                        .HasColumnType("datetimeoffset");
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ngay_tao");
 
                     b.Property<Guid?>("NguoiDungThucHienId")
-                        .HasColumnType("uniqueidentifier");
+                        .HasColumnType("uuid")
+                        .HasColumnName("nguoi_dung_thuc_hien_id");
 
-                    b.HasKey("Id");
+                    b.HasKey("Id")
+                        .HasName("pk_nhat_ky_he_thong");
 
-                    b.HasIndex("NgayTao");
+                    b.HasIndex("NgayTao")
+                        .HasDatabaseName("ix_nhat_ky_he_thong_ngay_tao");
 
-                    b.HasIndex("NguoiDungThucHienId");
+                    b.HasIndex("NguoiDungThucHienId")
+                        .HasDatabaseName("ix_nhat_ky_he_thong_nguoi_dung_thuc_hien_id");
 
-                    b.ToTable("NhatKyHeThong", (string)null);
+                    b.ToTable("nhat_ky_he_thong", (string)null);
                 });
 
             modelBuilder.Entity("NutriVision.Domain.Entities.NhatKyNuocUong", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
 
                     b.Property<int>("LuongMl")
-                        .HasColumnType("int");
+                        .HasColumnType("integer")
+                        .HasColumnName("luong_ml");
 
                     b.Property<DateOnly>("Ngay")
-                        .HasColumnType("date");
+                        .HasColumnType("date")
+                        .HasColumnName("ngay");
 
                     b.Property<DateTimeOffset>("NgayCapNhat")
-                        .HasColumnType("datetimeoffset");
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ngay_cap_nhat");
 
                     b.Property<Guid>("NguoiDungId")
-                        .HasColumnType("uniqueidentifier");
+                        .HasColumnType("uuid")
+                        .HasColumnName("nguoi_dung_id");
 
-                    b.HasKey("Id");
+                    b.HasKey("Id")
+                        .HasName("pk_nhat_ky_nuoc_uong");
 
                     b.HasIndex("NguoiDungId", "Ngay")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasDatabaseName("ix_nhat_ky_nuoc_uong_nguoi_dung_id_ngay");
 
-                    b.ToTable("NhatKyNuocUong", null, t =>
+                    b.ToTable("nhat_ky_nuoc_uong", null, t =>
                         {
-                            t.HasCheckConstraint("CK_NhatKyNuocUong_LuongMl", "[LuongMl] >= 0 AND [LuongMl] <= 10000");
+                            t.HasCheckConstraint("ck_nhat_ky_nuoc_uong_luong_ml", "\"luong_ml\" >= 0 AND \"luong_ml\" <= 10000");
                         });
                 });
 
@@ -393,214 +489,269 @@ namespace NutriVision.Infrastructure.Persistence.Migrations
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
 
                     b.Property<Guid>("BuaAnId")
-                        .HasColumnType("uniqueidentifier");
+                        .HasColumnType("uuid")
+                        .HasColumnName("bua_an_id");
 
                     b.Property<string>("DonViTinh")
                         .IsRequired()
                         .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("don_vi_tinh");
 
                     b.Property<decimal>("KhauPhan")
                         .HasPrecision(6, 2)
-                        .HasColumnType("decimal(6,2)");
+                        .HasColumnType("numeric(6,2)")
+                        .HasColumnName("khau_phan");
 
                     b.Property<decimal>("KhoiLuongQuyDoiGram")
                         .HasPrecision(6, 2)
-                        .HasColumnType("decimal(6,2)");
+                        .HasColumnType("numeric(6,2)")
+                        .HasColumnName("khoi_luong_quy_doi_gram");
 
                     b.Property<decimal>("LuongCalo")
                         .HasPrecision(7, 2)
-                        .HasColumnType("decimal(7,2)");
+                        .HasColumnType("numeric(7,2)")
+                        .HasColumnName("luong_calo");
 
                     b.Property<decimal>("LuongChatBeo")
                         .HasPrecision(6, 2)
-                        .HasColumnType("decimal(6,2)");
+                        .HasColumnType("numeric(6,2)")
+                        .HasColumnName("luong_chat_beo");
 
                     b.Property<decimal>("LuongChatDam")
                         .HasPrecision(6, 2)
-                        .HasColumnType("decimal(6,2)");
+                        .HasColumnType("numeric(6,2)")
+                        .HasColumnName("luong_chat_dam");
 
                     b.Property<decimal>("LuongChatXo")
                         .HasPrecision(6, 2)
-                        .HasColumnType("decimal(6,2)");
+                        .HasColumnType("numeric(6,2)")
+                        .HasColumnName("luong_chat_xo");
 
                     b.Property<decimal>("LuongTinhBot")
                         .HasPrecision(6, 2)
-                        .HasColumnType("decimal(6,2)");
+                        .HasColumnType("numeric(6,2)")
+                        .HasColumnName("luong_tinh_bot");
 
                     b.Property<string>("TenThanhPhan")
                         .IsRequired()
                         .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("ten_thanh_phan");
 
                     b.Property<Guid?>("ThucPhamThamChieuId")
-                        .HasColumnType("uniqueidentifier");
+                        .HasColumnType("uuid")
+                        .HasColumnName("thuc_pham_tham_chieu_id");
 
-                    b.HasKey("Id");
+                    b.HasKey("Id")
+                        .HasName("pk_thanh_phan_bua_an");
 
-                    b.HasIndex("BuaAnId");
+                    b.HasIndex("BuaAnId")
+                        .HasDatabaseName("ix_thanh_phan_bua_an_bua_an_id");
 
-                    b.HasIndex("ThucPhamThamChieuId");
+                    b.HasIndex("ThucPhamThamChieuId")
+                        .HasDatabaseName("ix_thanh_phan_bua_an_thuc_pham_tham_chieu_id");
 
-                    b.ToTable("ThanhPhanBuaAn", (string)null);
+                    b.ToTable("thanh_phan_bua_an", (string)null);
                 });
 
             modelBuilder.Entity("NutriVision.Domain.Entities.ThucPhamThamChieu", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
 
                     b.Property<decimal>("CaloTren100g")
                         .HasPrecision(6, 2)
-                        .HasColumnType("decimal(6,2)");
+                        .HasColumnType("numeric(6,2)")
+                        .HasColumnName("calo_tren_100g");
 
                     b.Property<decimal>("ChatBeoTren100g")
                         .HasPrecision(6, 2)
-                        .HasColumnType("decimal(6,2)");
+                        .HasColumnType("numeric(6,2)")
+                        .HasColumnName("chat_beo_tren_100g");
 
                     b.Property<decimal>("ChatDamTren100g")
                         .HasPrecision(6, 2)
-                        .HasColumnType("decimal(6,2)");
+                        .HasColumnType("numeric(6,2)")
+                        .HasColumnName("chat_dam_tren_100g");
 
                     b.Property<decimal>("ChatXoTren100g")
                         .HasPrecision(6, 2)
-                        .HasColumnType("decimal(6,2)");
+                        .HasColumnType("numeric(6,2)")
+                        .HasColumnName("chat_xo_tren_100g");
 
                     b.Property<bool>("DangHoatDong")
-                        .HasColumnType("bit");
+                        .HasColumnType("boolean")
+                        .HasColumnName("dang_hoat_dong");
 
                     b.Property<string>("DonViChuan")
                         .IsRequired()
                         .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("don_vi_chuan");
 
                     b.Property<decimal>("KhoiLuongChuan")
                         .HasPrecision(6, 2)
-                        .HasColumnType("decimal(6,2)");
+                        .HasColumnType("numeric(6,2)")
+                        .HasColumnName("khoi_luong_chuan");
 
                     b.Property<string>("MaThucPham")
                         .IsRequired()
                         .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("ma_thuc_pham");
 
                     b.Property<string>("NhomThucPham")
                         .IsRequired()
                         .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("nhom_thuc_pham");
 
                     b.Property<string>("TenThucPham")
                         .IsRequired()
                         .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("ten_thuc_pham");
 
                     b.Property<decimal>("TinhBotTren100g")
                         .HasPrecision(6, 2)
-                        .HasColumnType("decimal(6,2)");
+                        .HasColumnType("numeric(6,2)")
+                        .HasColumnName("tinh_bot_tren_100g");
 
-                    b.HasKey("Id");
+                    b.HasKey("Id")
+                        .HasName("pk_thuc_pham_tham_chieu");
 
                     b.HasIndex("MaThucPham")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasDatabaseName("ix_thuc_pham_tham_chieu_ma_thuc_pham");
 
-                    b.ToTable("ThucPhamThamChieu", (string)null);
+                    b.ToTable("thuc_pham_tham_chieu", (string)null);
                 });
 
             modelBuilder.Entity("NutriVision.Domain.Entities.TokenLamMoi", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
 
                     b.Property<bool>("DaSuDung")
-                        .HasColumnType("bit");
+                        .HasColumnType("boolean")
+                        .HasColumnName("da_su_dung");
 
                     b.Property<bool>("DaThuHoi")
-                        .HasColumnType("bit");
+                        .HasColumnType("boolean")
+                        .HasColumnName("da_thu_hoi");
 
                     b.Property<Guid>("MaPhien")
-                        .HasColumnType("uniqueidentifier");
+                        .HasColumnType("uuid")
+                        .HasColumnName("ma_phien");
 
                     b.Property<string>("MaToken")
                         .IsRequired()
                         .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)");
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("ma_token");
 
                     b.Property<DateTimeOffset>("NgayTao")
-                        .HasColumnType("datetimeoffset");
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ngay_tao");
 
                     b.Property<Guid>("NguoiDungId")
-                        .HasColumnType("uniqueidentifier");
+                        .HasColumnType("uuid")
+                        .HasColumnName("nguoi_dung_id");
 
                     b.Property<DateTimeOffset>("ThoiGianHetHan")
-                        .HasColumnType("datetimeoffset");
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("thoi_gian_het_han");
 
                     b.Property<Guid?>("TokenThayTheId")
-                        .HasColumnType("uniqueidentifier");
+                        .HasColumnType("uuid")
+                        .HasColumnName("token_thay_the_id");
 
-                    b.HasKey("Id");
+                    b.HasKey("Id")
+                        .HasName("pk_token_lam_moi");
 
-                    b.HasIndex("MaPhien");
+                    b.HasIndex("MaPhien")
+                        .HasDatabaseName("ix_token_lam_moi_ma_phien");
 
                     b.HasIndex("MaToken")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasDatabaseName("ix_token_lam_moi_ma_token");
 
-                    b.HasIndex("NguoiDungId");
+                    b.HasIndex("NguoiDungId")
+                        .HasDatabaseName("ix_token_lam_moi_nguoi_dung_id");
 
-                    b.ToTable("TokenLamMoi", (string)null);
+                    b.ToTable("token_lam_moi", (string)null);
                 });
 
             modelBuilder.Entity("NutriVision.Domain.Entities.TongHopDinhDuongNgay", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("uniqueidentifier");
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
 
                     b.Property<decimal>("MucTieuCaloNgay")
                         .HasPrecision(6, 2)
-                        .HasColumnType("decimal(6,2)");
+                        .HasColumnType("numeric(6,2)")
+                        .HasColumnName("muc_tieu_calo_ngay");
 
                     b.Property<DateOnly>("Ngay")
-                        .HasColumnType("date");
+                        .HasColumnType("date")
+                        .HasColumnName("ngay");
 
                     b.Property<DateTimeOffset>("NgayCapNhat")
-                        .HasColumnType("datetimeoffset");
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ngay_cap_nhat");
 
                     b.Property<Guid>("NguoiDungId")
-                        .HasColumnType("uniqueidentifier");
+                        .HasColumnType("uuid")
+                        .HasColumnName("nguoi_dung_id");
 
                     b.Property<int>("SoBuaAnDaGhi")
-                        .HasColumnType("int");
+                        .HasColumnType("integer")
+                        .HasColumnName("so_bua_an_da_ghi");
 
                     b.Property<decimal>("TongCalo")
                         .HasPrecision(7, 2)
-                        .HasColumnType("decimal(7,2)");
+                        .HasColumnType("numeric(7,2)")
+                        .HasColumnName("tong_calo");
 
                     b.Property<decimal>("TongChatBeo")
                         .HasPrecision(6, 2)
-                        .HasColumnType("decimal(6,2)");
+                        .HasColumnType("numeric(6,2)")
+                        .HasColumnName("tong_chat_beo");
 
                     b.Property<decimal>("TongChatDam")
                         .HasPrecision(6, 2)
-                        .HasColumnType("decimal(6,2)");
+                        .HasColumnType("numeric(6,2)")
+                        .HasColumnName("tong_chat_dam");
 
                     b.Property<decimal>("TongChatXo")
                         .HasPrecision(6, 2)
-                        .HasColumnType("decimal(6,2)");
+                        .HasColumnType("numeric(6,2)")
+                        .HasColumnName("tong_chat_xo");
 
                     b.Property<decimal>("TongTinhBot")
                         .HasPrecision(6, 2)
-                        .HasColumnType("decimal(6,2)");
+                        .HasColumnType("numeric(6,2)")
+                        .HasColumnName("tong_tinh_bot");
 
-                    b.HasKey("Id");
+                    b.HasKey("Id")
+                        .HasName("pk_tong_hop_dinh_duong_ngay");
 
                     b.HasIndex("NguoiDungId", "Ngay")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasDatabaseName("ix_tong_hop_dinh_duong_ngay_nguoi_dung_id_ngay");
 
-                    b.ToTable("TongHopDinhDuongNgay", (string)null);
+                    b.ToTable("tong_hop_dinh_duong_ngay", (string)null);
                 });
 
             modelBuilder.Entity("NutriVision.Domain.Entities.BuaAn", b =>
@@ -609,7 +760,8 @@ namespace NutriVision.Infrastructure.Persistence.Migrations
                         .WithMany()
                         .HasForeignKey("NguoiDungId")
                         .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .IsRequired()
+                        .HasConstraintName("fk_bua_an_nguoi_dung_nguoi_dung_id");
 
                     b.Navigation("NguoiDung");
                 });
@@ -620,7 +772,8 @@ namespace NutriVision.Infrastructure.Persistence.Migrations
                         .WithOne("HoSo")
                         .HasForeignKey("NutriVision.Domain.Entities.HoSoNguoiDung", "NguoiDungId")
                         .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .IsRequired()
+                        .HasConstraintName("fk_ho_so_nguoi_dung_nguoi_dung_nguoi_dung_id");
 
                     b.Navigation("NguoiDung");
                 });
@@ -630,13 +783,15 @@ namespace NutriVision.Infrastructure.Persistence.Migrations
                     b.HasOne("NutriVision.Domain.Entities.BuaAn", "BuaAn")
                         .WithOne("LichSuNhanDien")
                         .HasForeignKey("NutriVision.Domain.Entities.LichSuNhanDienAI", "BuaAnId")
-                        .OnDelete(DeleteBehavior.SetNull);
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_lich_su_nhan_dien_ai_bua_an_bua_an_id");
 
                     b.HasOne("NutriVision.Domain.Entities.NguoiDung", "NguoiDung")
                         .WithMany()
                         .HasForeignKey("NguoiDungId")
                         .OnDelete(DeleteBehavior.NoAction)
-                        .IsRequired();
+                        .IsRequired()
+                        .HasConstraintName("fk_lich_su_nhan_dien_ai_nguoi_dung_nguoi_dung_id");
 
                     b.Navigation("BuaAn");
 
@@ -649,7 +804,8 @@ namespace NutriVision.Infrastructure.Persistence.Migrations
                         .WithMany()
                         .HasForeignKey("NguoiDungId")
                         .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .IsRequired()
+                        .HasConstraintName("fk_nhat_ky_can_nang_nguoi_dung_nguoi_dung_id");
 
                     b.Navigation("NguoiDung");
                 });
@@ -659,7 +815,8 @@ namespace NutriVision.Infrastructure.Persistence.Migrations
                     b.HasOne("NutriVision.Domain.Entities.NguoiDung", "NguoiDungThucHien")
                         .WithMany()
                         .HasForeignKey("NguoiDungThucHienId")
-                        .OnDelete(DeleteBehavior.SetNull);
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_nhat_ky_he_thong_nguoi_dung_nguoi_dung_thuc_hien_id");
 
                     b.Navigation("NguoiDungThucHien");
                 });
@@ -670,7 +827,8 @@ namespace NutriVision.Infrastructure.Persistence.Migrations
                         .WithMany()
                         .HasForeignKey("NguoiDungId")
                         .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .IsRequired()
+                        .HasConstraintName("fk_nhat_ky_nuoc_uong_nguoi_dung_nguoi_dung_id");
 
                     b.Navigation("NguoiDung");
                 });
@@ -681,12 +839,14 @@ namespace NutriVision.Infrastructure.Persistence.Migrations
                         .WithMany("ThanhPhans")
                         .HasForeignKey("BuaAnId")
                         .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .IsRequired()
+                        .HasConstraintName("fk_thanh_phan_bua_an_bua_an_bua_an_id");
 
                     b.HasOne("NutriVision.Domain.Entities.ThucPhamThamChieu", "ThucPhamThamChieu")
                         .WithMany()
                         .HasForeignKey("ThucPhamThamChieuId")
-                        .OnDelete(DeleteBehavior.SetNull);
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_thanh_phan_bua_an_thuc_pham_tham_chieu_thuc_pham_tham_chieu_id");
 
                     b.Navigation("BuaAn");
 
@@ -699,7 +859,8 @@ namespace NutriVision.Infrastructure.Persistence.Migrations
                         .WithMany("TokenLamMois")
                         .HasForeignKey("NguoiDungId")
                         .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .IsRequired()
+                        .HasConstraintName("fk_token_lam_moi_nguoi_dung_nguoi_dung_id");
 
                     b.Navigation("NguoiDung");
                 });
@@ -710,7 +871,8 @@ namespace NutriVision.Infrastructure.Persistence.Migrations
                         .WithMany()
                         .HasForeignKey("NguoiDungId")
                         .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .IsRequired()
+                        .HasConstraintName("fk_tong_hop_dinh_duong_ngay_nguoi_dung_nguoi_dung_id");
                 });
 
             modelBuilder.Entity("NutriVision.Domain.Entities.BuaAn", b =>

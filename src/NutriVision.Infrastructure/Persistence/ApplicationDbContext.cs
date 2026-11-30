@@ -26,6 +26,9 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
         modelBuilder.Entity<BuaAn>().HasQueryFilter(b => !b.DaXoa);
         modelBuilder.Entity<ThanhPhanBuaAn>().HasQueryFilter(t => !t.BuaAn!.DaXoa);
         modelBuilder.Entity<LichSuNhanDienAI>().HasQueryFilter(l => l.BuaAn == null || !l.BuaAn.DaXoa);
+
+        // Tên trong CSDL: chữ thường + gạch dưới (bua_an.tong_calo) – gọi cuối cùng để áp cho mọi cấu hình ở trên.
+        modelBuilder.UseSnakeCaseNames();
     }
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)

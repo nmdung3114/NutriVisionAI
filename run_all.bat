@@ -8,7 +8,7 @@ if not exist "%~dp0src\nutrivision-web\node_modules" (
 )
 set "PROFILE=http"
 docker info >nul 2>nul && (
-  echo Khoi dong SQL Server ^(Docker^)...
+  echo Khoi dong PostgreSQL ^(Docker^)...
   pushd "%~dp0" && docker compose up -d --wait & popd
 ) || (
   echo Khong dung duoc Docker -^> chay bang SQLite

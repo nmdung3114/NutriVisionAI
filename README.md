@@ -4,7 +4,7 @@
 
 | Thành phần | Công nghệ |
 |---|---|
-| Backend | ASP.NET Core 8 Web API, Clean Architecture 4 tầng, EF Core 8, **SQL Server** (SQLite cho môi trường dev), FluentValidation, JWT + refresh token xoay vòng, BCrypt, Serilog, QuestPDF, MailKit |
+| Backend | ASP.NET Core 8 Web API, Clean Architecture 4 tầng, EF Core 8, **PostgreSQL 17** (SQLite cho môi trường dev không có Docker), FluentValidation, JWT + refresh token xoay vòng, BCrypt, Serilog, QuestPDF, MailKit |
 | Frontend | Next.js 15 (App Router), TypeScript, Tailwind CSS v4, shadcn/ui, TanStack Query, react-hook-form + zod, Recharts |
 | AI | Google Gemini (structured JSON output) qua interface `IVisionAiClient`; timeout 30s, retry 2 lần, fallback nhập tay |
 
@@ -16,18 +16,18 @@ src/
 │                               Mifflin–St Jeor (BMI/BMR/TDEE), quy đổi khẩu phần → gram, chuẩn hóa tiếng Việt
 ├── NutriVision.Application     Use case theo module: Auth, Profile, Foods, Meals, Dashboard, Reports,
 │                               Suggestions, Admin, Audit — DTO, validator, interface cổng (DbContext, AI, Storage, Email…)
-├── NutriVision.Infrastructure  EF Core (cấu hình + migration SQL Server), JWT/BCrypt, Gemini client,
+├── NutriVision.Infrastructure  EF Core (cấu hình + migration PostgreSQL), JWT/BCrypt, Gemini client,
 │                               lưu file cục bộ + URL ký HMAC, email SMTP/outbox, xuất PDF/CSV, seed, job dọn bản nháp
 ├── NutriVision.Api             Controllers mỏng, middleware lỗi → envelope chuẩn, security headers, rate limit, CORS, Swagger
 └── nutrivision-web             Frontend Next.js
 tests/
 ├── NutriVision.UnitTests        Quy tắc domain, so khớp thực phẩm, chính sách mật khẩu, Gemini client (retry/timeout/parse)
 └── NutriVision.IntegrationTests Toàn bộ API qua WebApplicationFactory: kiểm tra các AC trong tài liệu phân tích
-database/schema.sql              Script SQL Server sinh từ migration (idempotent)
+database/schema.sql              Script PostgreSQL sinh từ migration (idempotent)
 docs/api-contract.md             Hợp đồng API giữa frontend và backend
 docs/ai-integration.md           Hợp đồng kết nối dịch vụ AI riêng (Provider=Http) + mock AI server
 docs/pipeline-integration.md     Tích hợp pipeline: quyền, quy ước dữ liệu, nạp tăng dần, đánh giá AI, ghi bảng thực phẩm
-database/pipeline-access.sql     Tài khoản SQL Server quyền tối thiểu cho pipeline
+database/pipeline-access.sql     Tài khoản PostgreSQL quyền tối thiểu cho pipeline
 tools/mock-ai-server/            Mock AI đúng hợp đồng để phát triển/demo
 ```
 
@@ -35,7 +35,7 @@ Phụ thuộc một chiều: `Api → Infrastructure → Application → Domain`
 
 ## 2. Chạy nhanh
 
-Yêu cầu: .NET SDK 8 (hoặc mới hơn), Node.js ≥ 20.9, **Docker** (để chạy SQL Server). Không có Docker vẫn chạy được bằng SQLite.
+Yêu cầu: .NET SDK 8 (hoặc mới hơn), Node.js ≥ 20.9, **Docker** (để chạy PostgreSQL). Không có Docker vẫn chạy được bằng SQLite.
 
 ### Cài toàn bộ package (một lệnh)
 
@@ -52,28 +52,29 @@ Script kiểm tra phiên bản .NET/Node rồi cài: công cụ `dotnet-ef` (man
 ./run_all.sh          # Linux/macOS
 run_all.bat           # Windows
 ```
-Script tự bật **SQL Server 2022 trong Docker** (`docker compose up -d --wait`), rồi chạy backend `http://localhost:5000` (Swagger `/swagger`) và frontend `http://localhost:3000`. Lần đầu khởi động, migration tự tạo database `NutriVisionDb` và nạp dữ liệu. Máy không có Docker → script tự chuyển sang SQLite (`App_Data/nutrivision-dev.db`).
+Script tự bật **PostgreSQL 17 trong Docker** (`docker compose up -d --wait`, cổng **5433** để không đụng PostgreSQL cài sẵn trên máy), rồi chạy backend `http://localhost:5000` (Swagger `/swagger`) và frontend `http://localhost:3000`. Lần đầu khởi động, migration tự tạo schema trong database `nutrivision` và nạp dữ liệu. Máy không có Docker → script tự chuyển sang SQLite (`App_Data/nutrivision-dev.db`).
 
 Chạy từng phần:
 ```bash
-docker compose up -d --wait                                      # SQL Server
-cd src/NutriVision.Api && dotnet run --launch-profile http       # backend + SQL Server
+docker compose up -d --wait                                      # PostgreSQL
+cd src/NutriVision.Api && dotnet run --launch-profile http       # backend + PostgreSQL
 #                         dotnet run --launch-profile http-sqlite  ← backend + SQLite (không cần Docker)
 cd src/nutrivision-web && npm run dev                            # frontend
 ```
-Dừng SQL Server: `docker compose stop` · xóa sạch dữ liệu: `docker compose down -v`.
+Dừng PostgreSQL: `docker compose stop` · xóa sạch dữ liệu: `docker compose down -v`.
 
 Tài khoản demo (chỉ seed ở Development): `user@nutrivision.ai / User@123` (có hồ sơ + ~30 ngày dữ liệu minh họa), `admin@nutrivision.ai / Admin@123`.
 
-### Xem database bằng DBeaver / SSMS / Azure Data Studio
+### Xem database bằng DBeaver / pgAdmin
 
 | Mục | Giá trị |
 |---|---|
-| Loại kết nối | SQL Server |
-| Host / Port | `localhost` / `1433` |
-| Database | `NutriVisionDb` |
-| User / Password | `sa` / `NutriVision@2026` (chỉ dùng cho máy dev) |
-| Driver property | `trustServerCertificate = true` |
+| Loại kết nối | PostgreSQL |
+| Host / Port | `localhost` / `5433` |
+| Database | `nutrivision` (schema `public`) |
+| User / Password | `nutrivision` / `NutriVision@2026` (chỉ dùng cho máy dev) |
+
+Hoặc dòng lệnh: `docker exec -it nutrivision-postgres psql -U nutrivision -d nutrivision`. Tên bảng/cột là chữ thường có gạch dưới (`bua_an.tong_calo`).
 
 Email ở môi trường dev **không gửi thật**: nội dung (kèm link xác thực / đặt lại mật khẩu) được ghi vào `src/NutriVision.Api/App_Data/outbox/*.html` và log.
 
@@ -85,7 +86,7 @@ Mọi khóa bí mật đặt qua biến môi trường (hoặc `dotnet user-secr
 
 | Mục đích | Biến môi trường |
 |---|---|
-| SQL Server | `Database__Provider=SqlServer`, `Database__ConnectionString=Server=...;Database=NutriVisionDb;...` (migration tự áp dụng khi khởi động; hoặc chạy `database/schema.sql`) |
+| PostgreSQL | `Database__Provider=Postgres`, `Database__ConnectionString=Host=...;Port=5432;Database=nutrivision;Username=...;Password=...` (migration tự áp dụng khi khởi động; hoặc chạy `database/schema.sql`) |
 | JWT (bắt buộc, ≥ 32 ký tự) | `Jwt__Secret=...` |
 | AI Gemini | `Ai__Provider=Gemini`, `Ai__ApiKey=<khóa từ Google AI Studio>`, tùy chọn `Ai__Model=gemini-2.5-flash` |
 | AI riêng của nhóm | `Ai__Provider=Http`, `Ai__BaseUrl=http://<dịch-vụ-ai>`, tùy chọn `Ai__ApiKey`, `Ai__Path=/analyze` (xem `docs/ai-integration.md`) |
@@ -94,8 +95,8 @@ Mọi khóa bí mật đặt qua biến môi trường (hoặc `dotnet user-secr
 | CORS | `Cors__Origins__0=https://...` |
 | Frontend | `NEXT_PUBLIC_API_URL=https://api...` (file `src/nutrivision-web/.env.local`) |
 
-SQL Server cục bộ bằng Docker: `docker compose up -d` (xem `docker-compose.yml`), rồi
-`Database__ConnectionString="Server=localhost,1433;Database=NutriVisionDb;User Id=sa;Password=NutriVision@2026;TrustServerCertificate=True"`.
+PostgreSQL cục bộ bằng Docker: `docker compose up -d` (xem `docker-compose.yml`), rồi
+`Database__ConnectionString="Host=localhost;Port=5433;Database=nutrivision;Username=nutrivision;Password=NutriVision@2026"`.
 
 Khi chưa cấu hình AI, chức năng quét ảnh vẫn chạy trọn luồng: ảnh được kiểm tra và lưu, hệ thống báo "chưa cấu hình AI" và chuyển sang nhập tay trên chính bản nháp đó (đúng luồng ngoại lệ UC-10 / AC-26).
 
@@ -103,8 +104,8 @@ Khi chưa cấu hình AI, chức năng quét ảnh vẫn chạy trọn luồng: 
 
 ```bash
 dotnet test NutriVision.sln                      # unit + integration test (SQLite tạm)
-NV_TEST_SQLSERVER="Server=localhost,1433;User Id=sa;Password=NutriVision@2026;TrustServerCertificate=True" \
-  dotnet test tests/NutriVision.IntegrationTests  # integration test trên SQL Server thật (DB tạm, tự xóa)
+NV_TEST_POSTGRES="Host=localhost;Port=5433;Username=nutrivision;Password=NutriVision@2026" \
+  dotnet test tests/NutriVision.IntegrationTests  # integration test trên PostgreSQL thật (DB tạm, tự xóa)
 cd src/nutrivision-web && npm run lint && npx tsc --noEmit && npm test && npm run build
 ```
 

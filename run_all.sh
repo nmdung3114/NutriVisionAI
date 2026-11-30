@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# NutriVision AI - chay SQL Server (Docker) + backend (http://localhost:5000) + frontend (http://localhost:3000).
-# Ctrl+C de dung backend/frontend (SQL Server van chay nen; dung bang: docker compose stop).
+# NutriVision AI - chay PostgreSQL (Docker) + backend (http://localhost:5000) + frontend (http://localhost:3000).
+# Ctrl+C de dung backend/frontend (PostgreSQL van chay nen; dung bang: docker compose stop).
 # Khong co Docker: tu dong chay bang SQLite (profile http-sqlite).
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -8,7 +8,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 PROFILE=http
 if command -v docker >/dev/null && docker info >/dev/null 2>&1; then
-  echo "==> Khoi dong SQL Server (Docker)..."
+  echo "==> Khoi dong PostgreSQL (Docker)..."
   (cd "$ROOT" && docker compose up -d --wait)
 else
   echo "==> Khong dung duoc Docker -> chay bang SQLite (App_Data/nutrivision-dev.db)"

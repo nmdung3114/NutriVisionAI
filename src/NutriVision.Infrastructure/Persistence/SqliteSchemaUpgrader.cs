@@ -10,7 +10,7 @@ namespace NutriVision.Infrastructure.Persistence;
 /// khi model có thêm bảng mới, tạo các bảng + index còn thiếu mà KHÔNG xóa dữ liệu đang có.
 /// Thêm được cột mới vào bảng cũ (giá trị mặc định 0/rỗng; cột NgayCapNhat mới lấy theo NgayTao, MaPhien theo Id).
 /// Không xử lý đổi kiểu/xóa cột (khi đó xóa file App_Data/nutrivision-dev.db để tạo lại).
-/// Môi trường SQL Server dùng migration EF Core như bình thường.
+/// Môi trường PostgreSQL dùng migration EF Core như bình thường.
 /// </summary>
 public static partial class SqliteSchemaUpgrader
 {
@@ -53,8 +53,6 @@ public static partial class SqliteSchemaUpgrader
 
         if (created.Count > 0) logger.LogInformation("SQLite dev: đã tạo bảng mới {Tables}", string.Join(", ", created));
         await AddMissingColumnsAsync(db, created, logger, ct);
-        // Nhật ký cũ còn tên món/kcal/chỉ số cơ thể → làm sạch (idempotent, giống migration LamSachNhatKyHeThong).
-        foreach (var sql in AuditPrivacyScrub.Statements("")) await db.Database.ExecuteSqlRawAsync(sql, ct);
         return created;
     }
 
@@ -76,11 +74,11 @@ public static partial class SqliteSchemaUpgrader
                 var type = p.GetColumnType();
                 var dflt = p.IsColumnNullable(store) ? "" : type.Contains("TEXT", StringComparison.OrdinalIgnoreCase) ? " NOT NULL DEFAULT ''" : " NOT NULL DEFAULT 0";
                 await db.Database.ExecuteSqlRawAsync($"ALTER TABLE \"{table}\" ADD COLUMN \"{col}\" {type}{dflt}", ct);
-                if (col == "NgayCapNhat" && existing.Contains("NgayTao"))
-                    await db.Database.ExecuteSqlRawAsync($"UPDATE \"{table}\" SET \"NgayCapNhat\" = \"NgayTao\"", ct);
+                if (col == "ngay_cap_nhat" && existing.Contains("ngay_tao"))
+                    await db.Database.ExecuteSqlRawAsync($"UPDATE \"{table}\" SET \"ngay_cap_nhat\" = \"ngay_tao\"", ct);
                 // Mã phiên của refresh token cũ: mỗi token là một phiên riêng (Guid rỗng '' không đọc được).
-                if (col == "MaPhien" && existing.Contains("Id"))
-                    await db.Database.ExecuteSqlRawAsync($"UPDATE \"{table}\" SET \"MaPhien\" = \"Id\"", ct);
+                if (col == "ma_phien" && existing.Contains("id"))
+                    await db.Database.ExecuteSqlRawAsync($"UPDATE \"{table}\" SET \"ma_phien\" = \"id\"", ct);
                 logger.LogInformation("SQLite dev: đã thêm cột {Table}.{Column}", table, col);
             }
         }

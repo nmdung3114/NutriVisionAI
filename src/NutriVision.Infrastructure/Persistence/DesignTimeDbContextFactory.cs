@@ -3,15 +3,15 @@ using Microsoft.EntityFrameworkCore.Design;
 
 namespace NutriVision.Infrastructure.Persistence;
 
-/// <summary>Dùng cho `dotnet ef migrations`: migration được sinh cho SQL Server (provider chính của hệ thống).</summary>
+/// <summary>Dùng cho `dotnet ef migrations`: migration được sinh cho PostgreSQL (provider chính của hệ thống).</summary>
 public class DesignTimeDbContextFactory : IDesignTimeDbContextFactory<ApplicationDbContext>
 {
     public ApplicationDbContext CreateDbContext(string[] args)
     {
-        var cs = Environment.GetEnvironmentVariable("NUTRIVISION_SQLSERVER")
-                 ?? "Server=localhost,1433;Database=NutriVisionDb;User Id=sa;Password=placeholder;TrustServerCertificate=True";
+        var cs = Environment.GetEnvironmentVariable("NUTRIVISION_POSTGRES")
+                 ?? "Host=localhost;Port=5433;Database=nutrivision;Username=nutrivision;Password=placeholder";
         var options = new DbContextOptionsBuilder<ApplicationDbContext>()
-            .UseSqlServer(cs, o => o.MigrationsAssembly(typeof(ApplicationDbContext).Assembly.FullName))
+            .UseNpgsql(cs, o => o.MigrationsAssembly(typeof(ApplicationDbContext).Assembly.FullName).MigrationsHistoryTable("ef_migrations_history"))
             .Options;
         return new ApplicationDbContext(options);
     }

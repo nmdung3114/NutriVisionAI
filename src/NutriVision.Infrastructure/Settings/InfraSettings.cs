@@ -12,8 +12,8 @@ public class JwtSettings
 public class DatabaseSettings
 {
     public const string Section = "Database";
-    /// <summary>SqlServer (mặc định, theo tài liệu) hoặc Sqlite (chạy cục bộ không cần SQL Server).</summary>
-    public string Provider { get; set; } = "SqlServer";
+    /// <summary>Postgres (mặc định, CSDL chính) hoặc Sqlite (chạy cục bộ không cần Docker, và integration test).</summary>
+    public string Provider { get; set; } = "Postgres";
     public string ConnectionString { get; set; } = string.Empty;
     public bool AutoMigrate { get; set; } = true;
     public bool SeedFoods { get; set; } = true;

@@ -8,16 +8,16 @@ Ngôn ngữ làm việc: **tiếng Việt** (giao diện, thông báo lỗi, com
 
 ```bash
 ./setup.sh                       # cài toàn bộ package (dotnet tool restore, dotnet restore, npm ci)
-./run_all.sh                     # bật SQL Server (Docker) + backend :5000 + frontend :3000
-docker compose up -d --wait      # chỉ SQL Server
-cd src/NutriVision.Api && dotnet run --launch-profile http          # backend + SQL Server
+./run_all.sh                     # bật PostgreSQL (Docker, cổng 5433) + backend :5000 + frontend :3000
+docker compose up -d --wait      # chỉ PostgreSQL
+cd src/NutriVision.Api && dotnet run --launch-profile http          # backend + PostgreSQL
 cd src/NutriVision.Api && dotnet run --launch-profile http-sqlite   # backend + SQLite (không cần Docker)
 cd src/nutrivision-web && npm run dev                               # frontend
 
 dotnet build NutriVision.sln
 dotnet test NutriVision.sln                                         # unit + integration (SQLite tạm)
-NV_TEST_SQLSERVER="Server=localhost,1433;User Id=sa;Password=NutriVision@2026;TrustServerCertificate=True" \
-  dotnet test tests/NutriVision.IntegrationTests                    # integration trên SQL Server thật
+NV_TEST_POSTGRES="Host=localhost;Port=5433;Username=nutrivision;Password=NutriVision@2026" \
+  dotnet test tests/NutriVision.IntegrationTests                    # integration trên PostgreSQL thật
 cd src/nutrivision-web && npm run lint && npm run typecheck && npm test && npm run build
 ```
 Tài khoản demo (chỉ Development): `user@nutrivision.ai / User@123`, `admin@nutrivision.ai / Admin@123`.

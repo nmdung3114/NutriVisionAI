@@ -30,7 +30,7 @@ public static class DependencyInjection
             if (db.Provider.Equals("Sqlite", StringComparison.OrdinalIgnoreCase))
                 o.UseSqlite(db.ConnectionString);
             else
-                o.UseSqlServer(db.ConnectionString, sql => sql.MigrationsAssembly(typeof(ApplicationDbContext).Assembly.FullName));
+                o.UseNpgsql(db.ConnectionString, pg => pg.MigrationsAssembly(typeof(ApplicationDbContext).Assembly.FullName).MigrationsHistoryTable("ef_migrations_history"));
         });
         services.AddScoped<IApplicationDbContext>(sp => sp.GetRequiredService<ApplicationDbContext>());
 

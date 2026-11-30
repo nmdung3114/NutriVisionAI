@@ -11,8 +11,8 @@ Chạy phần liên quan tới thay đổi; thay đổi lớn thì chạy hết.
 ```bash
 dotnet build NutriVision.sln                      # 0 lỗi, không thêm cảnh báo mới
 dotnet test NutriVision.sln                       # unit + integration
-# đổi schema hoặc truy vấn đặc thù SQL Server:
-NV_TEST_SQLSERVER="Server=localhost,1433;User Id=sa;Password=NutriVision@2026;TrustServerCertificate=True" \
+# đổi schema hoặc truy vấn có thể khác giữa PostgreSQL và SQLite:
+NV_TEST_POSTGRES="Host=localhost;Port=5433;Username=nutrivision;Password=NutriVision@2026" \
   dotnet test tests/NutriVision.IntegrationTests
 ```
 

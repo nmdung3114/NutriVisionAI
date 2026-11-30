@@ -190,7 +190,7 @@ public class NhatKyNuocUongConfiguration : IEntityTypeConfiguration<NhatKyNuocUo
 {
     public void Configure(EntityTypeBuilder<NhatKyNuocUong> b)
     {
-        b.ToTable("NhatKyNuocUong", t => t.HasCheckConstraint("CK_NhatKyNuocUong_LuongMl", "[LuongMl] >= 0 AND [LuongMl] <= 10000"));
+        b.ToTable("NhatKyNuocUong", t => t.HasCheckConstraint("ck_nhat_ky_nuoc_uong_luong_ml", "\"luong_ml\" >= 0 AND \"luong_ml\" <= 10000"));
         b.HasKey(x => x.Id);
         b.HasIndex(x => new { x.NguoiDungId, x.Ngay }).IsUnique();
         b.HasOne(x => x.NguoiDung).WithMany().HasForeignKey(x => x.NguoiDungId).OnDelete(DeleteBehavior.Cascade);
