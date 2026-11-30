@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hiệu chỉnh bữa ăn · NutriVision</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Lora:ital,wght@1,400;1,500&family=Pangolin&display=swap&subset=vietnamese" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  /* ---- riêng trang Hiệu chỉnh / Nhập tay ---- */
+  .ico { width: 18px; height: 18px; flex: none; }
+  .review { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 26px; align-items: start; }
+  .review .left { position: sticky; top: 16px; display: grid; gap: 22px; }
+  .review .polaroid img { aspect-ratio: 4 / 3; }
+
+  /* tóm tắt dinh dưỡng */
+  .sum .kcal { display: flex; align-items: baseline; gap: 8px; }
+  .sum .kcal .big-num { font-size: 50px; }
+  .macro4 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+  .macro4 > div { border: 1.5px dashed var(--rule); border-radius: 10px; padding: 8px 10px; background: #fff; }
+  .macro4 b { display: block; font-family: var(--hand); font-weight: 400; font-size: 22px; line-height: 1.1; }
+  .macro4 .l { font-size: 12.5px; color: var(--ink-2); display: flex; align-items: center; gap: 6px; }
+  .macro4 .l::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--c); }
+  .macro4 .p { font-size: 12px; color: var(--pencil); }
+
+  /* đầu trang vở */
+  .ai-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+  .dish { display: flex; align-items: center; gap: 8px; margin: 6px 0 4px; }
+  .dish h2 { font-family: var(--hand); font-weight: 400; font-size: 34px; line-height: 1.15; }
+  .pen { width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid var(--rule); background: #fff; display: grid; place-items: center; color: var(--ink-2); flex: none; }
+  .pen svg { width: 16px; height: 16px; }
+  .meta-row { display: grid; grid-template-columns: repeat(2, minmax(0, 220px)); gap: 14px 22px; margin: 10px 0 6px; }
+  .input.lined, .select.lined { background: transparent; }
+  .select.lined { border: 0; border-bottom: 2px dotted var(--grid-strong); border-radius: 0; padding-left: 2px; }
+
+  /* ô tìm thực phẩm */
+  .add-box { position: relative; margin: 18px 0 6px; }
+  .add-box .input { padding-left: 40px; border-style: dashed; border-color: var(--leaf); background: #fff; }
+  .add-box > svg { position: absolute; left: 13px; top: 12px; width: 18px; height: 18px; color: var(--leaf-deep); }
+  .suggest { position: relative; z-index: 3; margin: 6px 0 0; padding: 6px; list-style: none; background: #fff; border: 1.5px solid var(--rule); border-radius: 12px; box-shadow: var(--shadow-lift); }
+  .suggest li { display: flex; justify-content: space-between; gap: 10px; padding: 8px 10px; border-radius: 8px; font-size: 14px; }
+  .suggest li small { color: var(--pencil); }
+  .suggest li[aria-selected="true"] { background: var(--leaf-soft); }
+  .suggest li.free { border-top: 1.5px dashed var(--rule); margin-top: 4px; border-radius: 0 0 8px 8px; color: var(--leaf-deep); font-weight: 700; }
+
+  /* các dòng thành phần */
+  .comps { margin-top: 8px; }
+  .comp-h, .comp { display: grid; grid-template-columns: minmax(0, 1.7fr) 86px 104px minmax(0, 1.5fr) 38px; gap: 10px; align-items: center; }
+  .comp-h { font-family: var(--hand); color: var(--ink-2); font-size: 16px; border-bottom: 2px solid var(--ink); padding: 6px 4px; }
+  .comp { padding: 10px 4px; border-bottom: 1px dashed var(--grid-strong); }
+  .comp .input, .comp .select { padding: 7px 9px; font-size: 14px; }
+  .comp .nm .input { font-weight: 600; }
+  .comp .ref { font-size: 12px; color: var(--leaf-deep); margin-top: 3px; display: block; }
+  .comp .ref.man { color: #7b6440; }
+  .comp .ref.miss { color: var(--ptit); font-weight: 600; }
+  .comp .g { font-size: 12px; color: var(--pencil); display: block; margin-top: 2px; text-align: center; }
+  .comp .nut { font-size: 13px; line-height: 1.35; }
+  .comp .nut b { font-size: 15px; }
+  .comp .nut span { white-space: nowrap; }
+  .del { width: 36px; height: 36px; border-radius: 10px; border: 1.5px solid transparent; background: transparent; color: var(--pencil); display: grid; place-items: center; }
+  .del:hover { color: var(--ptit); border-color: #efbfc4; background: var(--ptit-soft); }
+  .del svg { width: 18px; height: 18px; }
+  .comp.missing { background: rgba(251, 233, 233, .55); }
+  .comp.is-error { background: var(--ptit-soft); outline: 2px solid var(--ptit); outline-offset: -2px; border-radius: 8px; }
+  .comp.added .nm::after { content: "mới thêm"; font-family: var(--hand); color: var(--leaf); font-size: 13px; }
+
+  /* khung xử lý thiếu dữ liệu */
+  .resolver { margin: 2px 0 12px; padding: 14px 16px; background: #fde2e6; border-radius: 2px 2px 16px 2px; transform: rotate(-.4deg); box-shadow: 0 10px 16px -12px rgba(155, 13, 36, .45); position: relative; }
+  .resolver h4 { margin: 0 0 8px; font-family: var(--hand); font-weight: 400; font-size: 18px; color: var(--ptit-deep); }
+  .resolver .acts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .matches { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 6px; }
+  .matches li { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: #fff; border: 1px solid #f2c9d3; padding: 8px 10px; border-radius: 9px; font-size: 14px; }
+  .matches small { color: var(--pencil); display: block; }
+  .per100 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+  .per100 .field label { font-size: 12.5px; }
+  .per100 .input { padding: 7px 9px; }
+
+  /* thanh hành động dính đáy */
+  .action-bar { position: sticky; bottom: 12px; z-index: 20; margin-top: 22px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+    background: var(--sheet); border: 1.5px solid var(--rule); border-radius: var(--wobble); padding: 12px 16px; box-shadow: var(--shadow-lift); }
+  .action-bar .right { display: flex; gap: 10px; flex-wrap: wrap; }
+
+  /* đã chốt */
+
+  .no-photo { aspect-ratio: 4 / 3; display: grid; place-items: center; text-align: center; color: var(--pencil); background: repeating-linear-gradient(0deg, transparent 0 15px, var(--grid) 15px 16px), #fbf7ef; font-family: var(--hand); font-size: 18px; }
+  .chip.low { background: #fde6d6; color: #a44a12; border-color: #f4c9a8; }
+
+  @media (max-width: 1180px) {
+    .review { grid-template-columns: 280px minmax(0, 1fr); }
+    .per100 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (max-width: 920px) {
+    .review { grid-template-columns: 1fr; }
+    .review .left { position: static; grid-template-columns: minmax(0, 1fr); }
+    .review .left .polaroid { max-width: 320px; justify-self: center; }
+    .action-bar { bottom: 80px; flex-wrap: nowrap; padding: 8px 10px; gap: 8px; }
+    .action-bar .right { flex: 1; }
+    .action-bar .btn { padding: 10px 12px; font-size: 13px; }
+    .action-bar .right .btn { width: 100%; }
+  }
+  @media (max-width: 700px) {
+    .comp-h { display: none; }
+    .comp { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 38px; grid-template-areas: "nm nm del" "qty unit unit" "nut nut nut"; gap: 8px; }
+    .comp .nm { grid-area: nm; } .comp .qty { grid-area: qty; } .comp .unit { grid-area: unit; } .comp .nut { grid-area: nut; } .comp .del { grid-area: del; }
+    .comp .g { text-align: left; }
+    .meta-row { grid-template-columns: 1fr; }
+    .per100 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .dish h2 { font-size: 28px; }
+  }
+</style>
+</head>
+<body data-page="hieu-chinh" data-role="user">
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <main class="main">
+    <header class="topbar" id="topbar"></header>
+
+    <div class="page-head">
+      <div>
+        <div class="crumb"><a href="them-bua-an.html">Ghi bữa ăn</a> › Bước 2/2</div>
+        <h1 class="h-page">Kiểm tra và <span class="squiggle">hiệu chỉnh</span></h1>
+        <p class="serif-note">Bước 2/2 · Xem lại kết quả nhận diện, chỉnh sửa trước khi lưu chính thức.</p>
+      </div>
+      <span class="chip info">Bản nháp · chưa tính vào hôm nay</span>
+    </div>
+
+    <div class="review">
+      <div class="left">
+        <figure class="polaroid">
+          <span class="tape"></span>
+          <img src="assets/img/mon-ca-hoi.jpg" alt="Ảnh bữa tối đã tải lên: cá hồi áp chảo, khoai tây, bông cải">
+          <figcaption>bữa tối · 18:40</figcaption>
+        </figure>
+        <section class="card sum" aria-label="Tổng dinh dưỡng tạm tính">
+          <h2 class="h-card" style="font-size:19px">Tổng dinh dưỡng tạm tính</h2>
+          <div class="kcal mt-1"><span class="big-num num">703</span><span class="muted">kcal</span><span class="chip ok" style="margin-left:auto">27,8% nhu cầu ngày</span></div>
+          <div class="bar pencil mt-1"><span style="width:27.8%"></span></div>
+          <div class="macro4">
+            <div style="--c:var(--protein)"><span class="l">Chất đạm</span><b class="num">39,9 g</b><span class="p">31,6% mục tiêu</span></div>
+            <div style="--c:var(--carb)"><span class="l">Tinh bột</span><b class="num">85,8 g</b><span class="p">27,2% mục tiêu</span></div>
+            <div style="--c:var(--fat)"><span class="l">Chất béo</span><b class="num">21,3 g</b><span class="p">25,3% mục tiêu</span></div>
+            <div style="--c:var(--fiber)"><span class="l">Chất xơ</span><b class="num">4,9 g</b><span class="p">19,6% của 25 g</span></div>
+          </div>
+          <p class="serif-note tiny mt-2 mb-0">% so với nhu cầu cả ngày (2.526 kcal). Số liệu chính thức được tính khi lưu. Chưa tính “Sốt chanh dây” vì thiếu dữ liệu.</p>
+        </section>
+      </div>
+
+      <section class="card notebook punched" aria-label="Thông tin bữa ăn">
+        <span class="tape right"></span>
+        <div class="ai-head">
+          <div class="row wrap" style="gap:8px">
+            <span class="chip warn" title="Độ tin cậy của AI">AI tin cậy 78%</span>
+            <span class="chip info">Đã chỉnh sửa</span>
+          </div>
+          <button type="button" class="btn btn-sm btn-ghost" data-open="revert">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h10a6 6 0 0 1 0 12H8"/><path d="M8 4 4 8l4 4"/></svg>
+            Hoàn tác AI gốc
+          </button>
+        </div>
+
+        <div class="dish">
+          <h2>Cá hồi áp chảo, khoai tây nghiền</h2>
+          <button type="button" class="pen" aria-label="Sửa tên món ăn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button>
+        </div>
+        <p class="serif-note small mt-0">AI đoán: “Cá hồi áp chảo” – bạn đã sửa tên cho đúng hơn.</p>
+
+        <div class="meta-row">
+          <div class="field">
+            <label for="loai">Loại bữa</label>
+            <select id="loai" class="select lined">
+              <option>🌅 Bữa sáng</option><option>☀️ Bữa trưa</option><option selected>🌙 Bữa tối</option><option>🍎 Bữa phụ</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="ngay">Ngày ăn</label>
+            <input id="ngay" class="input lined" type="date" value="2026-11-27" max="2026-11-27">
+          </div>
+        </div>
+
+        <div class="row between mt-3">
+          <h3 class="h-card" style="font-size:21px">Thành phần (5)</h3>
+          <span class="tiny muted">quy đổi: 1 bát = 200 g · 1 muỗng = 15 g</span>
+        </div>
+
+        <div class="add-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+          <label class="sr-only" for="add">Thêm thành phần</label>
+          <input id="add" class="input" role="combobox" aria-expanded="true" aria-controls="sg" value="cơm" placeholder="+ Thêm thành phần: gõ để tìm thực phẩm (vd: cơm, trứng, rau muống…)">
+          <ul class="suggest" id="sg" role="listbox" aria-label="Gợi ý thực phẩm">
+            <li role="option" aria-selected="true"><span><b>Cơm trắng</b> <small>· Ngũ cốc</small></span><small class="num">130 kcal/100g</small></li>
+            <li role="option" aria-selected="false"><span><b>Cơm gạo lứt</b> <small>· Ngũ cốc</small></span><small class="num">111 kcal/100g</small></li>
+            <li role="option" aria-selected="false"><span><b>Cơm tấm</b> <small>· Ngũ cốc</small></span><small class="num">140 kcal/100g</small></li>
+            <li role="option" aria-selected="false"><span><b>Cơm chiên trứng</b> <small>· Món ăn chế biến</small></span><small class="num">163 kcal/100g</small></li>
+            <li role="option" aria-selected="false" class="free">＋ Thêm "cơm" và tự nhập dinh dưỡng</li>
+          </ul>
+          <p class="tiny muted mt-1 mb-0">↑/↓ để chọn · Enter để thêm · Esc để đóng</p>
+        </div>
+
+        <div class="comps" role="table" aria-label="Danh sách thành phần">
+          <div class="comp-h" role="row"><span>Thành phần</span><span>Khẩu phần</span><span>Đơn vị</span><span>Dinh dưỡng (tạm tính)</span><span class="sr-only">Xóa</span></div>
+
+          <div class="comp" role="row">
+            <div class="nm"><input class="input" value="Cá hồi áp chảo" aria-label="Tên thành phần"><span class="ref">Tham chiếu: Cá hồi · 208 kcal/100g</span></div>
+            <div class="qty"><input class="input num" value="150" inputmode="decimal" aria-label="Khẩu phần"></div>
+            <div class="unit"><select class="select" aria-label="Đơn vị tính"><option selected>g</option><option>miếng</option><option>phần</option></select></div>
+            <div class="nut num"><b>312 kcal</b> · 150g<br><span>Đạm 30,0</span> · <span>TB 0</span> · <span>Béo 20,3</span></div>
+            <button type="button" class="del" aria-label="Xóa thành phần Cá hồi áp chảo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13"/></svg></button>
+          </div>
+
+          <div class="comp added" role="row">
+            <div class="nm"><input class="input" value="Cơm trắng" aria-label="Tên thành phần"><span class="ref">Tham chiếu: Cơm trắng · 130 kcal/100g</span></div>
+            <div class="qty"><input class="input num" value="1" inputmode="decimal" aria-label="Khẩu phần"><span class="g">= 200 g</span></div>
+            <div class="unit"><select class="select" aria-label="Đơn vị tính"><option>g</option><option selected>bát</option><option>chén</option><option>đĩa</option></select></div>
+            <div class="nut num"><b>260 kcal</b> · 200g<br><span>Đạm 5,4</span> · <span>TB 56,4</span> · <span>Béo 0,6</span></div>
+            <button type="button" class="del" aria-label="Xóa thành phần Cơm trắng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13"/></svg></button>
+          </div>
+
+          <div class="comp" role="row">
+            <div class="nm"><input class="input" value="Khoai tây nghiền" aria-label="Tên thành phần"><span class="ref">Tham chiếu: Khoai tây luộc · 87 kcal/100g</span></div>
+            <div class="qty"><input class="input num" value="120" inputmode="decimal" aria-label="Khẩu phần"></div>
+            <div class="unit"><select class="select" aria-label="Đơn vị tính"><option selected>g</option><option>muỗng</option><option>phần</option></select></div>
+            <div class="nut num"><b>104 kcal</b> · 120g<br><span>Đạm 2,3</span> · <span>TB 24,1</span> · <span>Béo 0,1</span></div>
+            <button type="button" class="del" aria-label="Xóa thành phần Khoai tây nghiền"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13"/></svg></button>
+          </div>
+
+          <div class="comp" role="row">
+            <div class="nm"><input class="input" value="Bông cải xanh luộc" aria-label="Tên thành phần"><span class="ref">Tham chiếu: Súp lơ xanh · 34 kcal/100g</span></div>
+            <div class="qty"><input class="input num" value="80" inputmode="decimal" aria-label="Khẩu phần"></div>
+            <div class="unit"><select class="select" aria-label="Đơn vị tính"><option selected>g</option><option>bát</option></select></div>
+            <div class="nut num"><b>27 kcal</b> · 80g<br><span>Đạm 2,2</span> · <span>TB 5,3</span> · <span>Béo 0,3</span></div>
+            <button type="button" class="del" aria-label="Xóa thành phần Bông cải xanh luộc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13"/></svg></button>
+          </div>
+
+          <div class="comp missing" role="row">
+            <div class="nm"><input class="input" value="Sốt chanh dây" aria-label="Tên thành phần"><span class="ref miss">⚠ chưa có dữ liệu dinh dưỡng</span></div>
+            <div class="qty"><input class="input num" value="2" inputmode="decimal" aria-label="Khẩu phần"><span class="g">= 30 g</span></div>
+            <div class="unit"><select class="select" aria-label="Đơn vị tính"><option>g</option><option selected>muỗng</option></select></div>
+            <div class="nut num muted"><b>–</b> · 30g</div>
+            <button type="button" class="del" aria-label="Xóa thành phần Sốt chanh dây"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13"/></svg></button>
+          </div>
+          <div class="resolver">
+            <h4>Chưa có dữ liệu dinh dưỡng cho "Sốt chanh dây"</h4>
+            <div class="acts">
+              <button type="button" class="btn btn-sm btn-outline" aria-pressed="true">Chọn thực phẩm gần đúng</button>
+              <button type="button" class="btn btn-sm btn-ghost">Nhập tay (trên 100g)</button>
+              <button type="button" class="btn btn-sm btn-ghost" style="color:var(--ptit)">Xóa</button>
+            </div>
+            <ul class="matches">
+              <li><span><b>Nước cốt chanh dây</b><small class="num">66 kcal/100g · Độ giống 54%</small></span><button type="button" class="btn btn-sm btn-primary" data-toast="Đã gắn “Nước cốt chanh dây” cho dòng Sốt chanh dây">Chọn</button></li>
+              <li><span><b>Sốt mayonnaise</b><small class="num">680 kcal/100g · Độ giống 33%</small></span><button type="button" class="btn btn-sm btn-outline">Chọn</button></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="action-bar">
+      <button type="button" class="btn btn-danger" data-open="cancel">HỦY BỎ</button>
+      <div class="right">
+        <button type="button" class="btn btn-primary btn-lg" data-toast="Đã lưu bữa ăn vào nhật ký dinh dưỡng!">✓ XÁC NHẬN VÀ LƯU BỮA ĂN</button>
+      </div>
+    </div>
+
+    <footer class="signature" id="signature"></footer>
+  </main>
+</div>
+<nav class="bottom-nav" id="bottomNav"></nav>
+
+<!-- hộp thoại hoàn tác AI gốc -->
+<div class="dialog-backdrop" id="revert" role="dialog" aria-modal="true" aria-labelledby="revertT">
+  <div class="card dialog">
+    <span class="tape"></span>
+    <h2 class="h-card" id="revertT">Hoàn tác về kết quả AI gốc?</h2>
+    <p class="small">Tên món và các thành phần sẽ được khôi phục như AI nhận diện ban đầu. Mọi chỉnh sửa của bạn sẽ mất.</p>
+    <div class="sticky blue small" style="transform:rotate(-.6deg)"><b>AI gốc:</b> “Cá hồi áp chảo” – cá hồi 150 g, khoai tây nghiền 120 g, bông cải xanh 80 g, sốt chanh dây 30 g.</div>
+    <div class="row wrap mt-2" style="justify-content:flex-end">
+      <button class="btn btn-ghost" data-close>Giữ chỉnh sửa</button>
+      <button class="btn btn-red" data-close data-toast="Đã khôi phục kết quả AI gốc">Hoàn tác</button>
+    </div>
+  </div>
+</div>
+
+<!-- hộp thoại hủy bản nháp -->
+<div class="dialog-backdrop" id="cancel" role="dialog" aria-modal="true" aria-labelledby="cancelT">
+  <div class="card dialog">
+    <span class="tape red"></span>
+    <h2 class="h-card" id="cancelT">Hủy bỏ bữa ăn này?</h2>
+    <p class="small">Bản nháp và ảnh đã tải lên sẽ bị xóa. Bạn không thể khôi phục.</p>
+    <div class="row wrap mt-2" style="justify-content:flex-end">
+      <button class="btn btn-ghost" data-close>Tiếp tục chỉnh sửa</button>
+      <button class="btn btn-red" data-close data-toast="Đã hủy bỏ bữa ăn">Đồng ý hủy</button>
+    </div>
+  </div>
+</div>
+<script src="assets/app.js"></script>
+</body>
+</html>

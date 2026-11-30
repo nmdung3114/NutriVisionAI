@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tổng quan hôm nay · NutriVision</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Lora:ital,wght@1,400;1,500&family=Pangolin&display=swap&subset=vietnamese" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  /* riêng trang tổng quan */
+  .hero {
+    position: relative; overflow: hidden; border-radius: var(--wobble); min-height: 230px; padding: 30px 34px;
+    background: linear-gradient(90deg, var(--paper) 0%, rgba(251,247,240,.92) 34%, rgba(251,247,240,0) 62%), url("assets/img/ptit-toa-nha-mau-nuoc.jpg") right 35% / auto 135% no-repeat;
+    border: 1.5px solid var(--rule); box-shadow: var(--shadow);
+  }
+  .hero .date { font-family: var(--serif); font-style: italic; color: #7b6440; font-size: 17px; margin-top: 10px; max-width: 470px; }
+  .hero .actions { margin-top: 20px; display: flex; gap: 12px; flex-wrap: wrap; }
+  .hero .stamp { position: absolute; right: 26px; bottom: 18px; background: rgba(255,253,248,.85); }
+  .ring-wrap { display: grid; grid-template-columns: 150px 1fr; gap: 20px; align-items: center; }
+  .ring { position: relative; width: 150px; height: 150px; }
+  .ring .center { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+  .ring .center b { font-family: var(--hand); font-size: 36px; font-weight: 400; line-height: 1; }
+  .glass { width: 64px; height: 92px; }
+  .meal-line { display: grid; grid-template-columns: 74px 1fr auto; gap: 14px; align-items: center; min-height: 96px; padding: 10px 0; border-bottom: 1.5px dashed transparent; position: relative; }
+  .meal-line .thumb { width: 74px; transform: rotate(-3deg); padding: 4px 4px 14px; }
+  .meal-line .thumb figcaption { font-size: 0; }
+  .meal-line h3 { font-family: var(--hand); font-weight: 400; font-size: 21px; margin: 2px 0; }
+  .meal-line .stamp { position: absolute; right: 120px; top: 6px; }
+  .meal-line .add { width: 74px; height: 74px; border: 2px dashed var(--grid-strong); border-radius: 12px; display: grid; place-items: center; color: var(--pencil); background: rgba(255,255,255,.6); }
+  .notes { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 22px; }
+  .quick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px; }
+  .quick .polaroid { cursor: pointer; }
+  .quick .plus { position: absolute; right: -8px; top: -8px; width: 32px; height: 32px; border-radius: 50%; background: var(--leaf); color: #fff; display: grid; place-items: center; border: 2px solid #fff; box-shadow: 0 2px 0 var(--leaf-deep); }
+  .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; font-size: 13px; }
+  .cal .wd { font-family: var(--hand); color: var(--pencil); }
+  .cal .d { aspect-ratio: 1; display: grid; place-items: center; border-radius: 9px; border: 1px solid var(--rule); background: #fff; position: relative; font-weight: 600; }
+  .cal .ok { background: var(--leaf-soft); border-color: #cfe3bb; color: var(--leaf-deep); }
+  .cal .lo { background: var(--star-soft); border-color: #f0dd9a; color: #8a6100; }
+  .cal .hi { background: var(--ptit-soft); border-color: #f0c4c7; color: var(--ptit-deep); }
+  .cal .today { outline: 2.5px solid var(--ink); outline-offset: 1px; }
+  .cal .future { color: #c9c1b3; border-style: dashed; background: transparent; }
+  .cal .ok::after { content: "✓"; position: absolute; right: 3px; top: 0; font-size: 10px; color: var(--leaf); }
+  .badges { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; justify-items: center; }
+  .badges .stamp { width: 82px; height: 82px; font-size: 11.5px; }
+  .badges .locked { filter: grayscale(1); opacity: .35; }
+  .sugg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  @media (max-width: 1180px) { .notes { grid-template-columns: 1fr; } .quick { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 920px) {
+    .hero { padding: 22px; background: linear-gradient(180deg, rgba(251,247,240,.96) 0%, rgba(251,247,240,.75) 100%), url("assets/img/ptit-toa-nha-mau-nuoc.jpg") center / cover; }
+    .hero .stamp { display: none; }
+    .ring-wrap { grid-template-columns: 1fr; justify-items: center; }
+    .meal-line .stamp { display: none; }
+  }
+</style>
+</head>
+<body data-page="tong-quan" data-role="user">
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <main class="main">
+    <header class="topbar" id="topbar"></header>
+
+    <!-- lời chào -->
+    <section class="hero" aria-label="Lời chào">
+      <h1 class="h-display">Chào buổi chiều, <span class="squiggle">Dũng</span>!</h1>
+      <p class="date">Thứ Năm, 27 tháng 11 · mục tiêu hôm nay 2.526 kcal.<br>Còn bữa tối nữa thôi, cố lên nhé!</p>
+      <div class="actions">
+        <a class="btn btn-red btn-lg" href="them-bua-an.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13.5" r="3.6"/></svg>
+          Chụp bữa tối
+        </a>
+        <button class="btn btn-outline" data-open="share">Chia sẻ thẻ hôm nay</button>
+      </div>
+      <div class="stamp"><span>chuỗi<b>15 ngày</b>liên tiếp</span></div>
+    </section>
+
+    <!-- năng lượng, nước, chuỗi -->
+    <div class="grid g-wide mt-3">
+      <section class="card" aria-label="Năng lượng hôm nay">
+        <div class="card-head"><h2 class="h-card">🍚 Năng lượng hôm nay</h2><span class="chip warn"><span class="d"></span>Còn thiếu</span></div>
+        <div class="ring-wrap">
+          <div class="ring" role="img" aria-label="Đã nạp 1.682 trên 2.526 kcal, 67%">
+            <svg viewBox="0 0 150 150" width="150" height="150">
+              <defs><filter id="rough"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter></defs>
+              <circle cx="75" cy="75" r="60" fill="none" stroke="#efe7d8" stroke-width="14"/>
+              <circle cx="75" cy="75" r="60" fill="none" stroke="#3f8a4a" stroke-width="14" stroke-linecap="round" stroke-dasharray="253 377" transform="rotate(-90 75 75)" filter="url(#rough)"/>
+              <circle cx="75" cy="75" r="44" fill="none" stroke="#e8743b" stroke-width="5" stroke-linecap="round" stroke-dasharray="176 277" transform="rotate(-90 75 75)" opacity=".85"/>
+            </svg>
+            <div class="center"><b class="num">1.682</b><span class="tiny muted">/ 2.526 kcal</span></div>
+          </div>
+          <div class="stack">
+            <div class="macro-row">
+              <div class="top"><span>🥚 Chất đạm</span><span class="num"><b>88</b> / 126 g</span></div>
+              <div class="bar pencil"><span style="width:70%;background-color:var(--protein)"></span></div>
+            </div>
+            <div class="macro-row">
+              <div class="top"><span>🍚 Tinh bột</span><span class="num"><b>214</b> / 316 g</span></div>
+              <div class="bar pencil"><span style="width:68%;background-color:var(--carb)"></span></div>
+            </div>
+            <div class="macro-row">
+              <div class="top"><span>🥑 Chất béo</span><span class="num"><b>52</b> / 84 g</span></div>
+              <div class="bar pencil"><span style="width:62%;background-color:var(--fat)"></span></div>
+            </div>
+            <p class="serif-note small mb-0">Tỷ lệ năng lượng: đạm 21% · tinh bột 51% · béo 28% – gần chuẩn 20 / 50 / 30 rồi đó.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" aria-label="Nước uống hôm nay">
+        <div class="card-head"><h2 class="h-card">💧 Nước uống</h2><span class="tiny muted">mục tiêu 2.350 ml</span></div>
+        <div class="row" style="gap:18px">
+          <svg class="glass" viewBox="0 0 64 92" role="img" aria-label="Đã uống 64% mục tiêu">
+            <defs><clipPath id="g"><path d="M6 6h52l-6 80H12z"/></clipPath></defs>
+            <g clip-path="url(#g)"><rect x="0" y="0" width="64" height="92" fill="#f6efe3"/><path d="M0 36 Q 12 30 24 36 T 48 36 T 72 36 V92 H0Z" fill="#7fb8e3"/><path d="M0 40 Q 12 34 24 40 T 48 40 T 72 40 V92 H0Z" fill="#3f93d1" opacity=".8"/></g>
+            <path d="M6 6h52l-6 80H12z" fill="none" stroke="#2a2823" stroke-width="2.2" stroke-linejoin="round"/>
+          </svg>
+          <div>
+            <div class="big-num num">1.500<span class="small muted" style="font-family:var(--sans)"> ml</span></div>
+            <p class="small muted mt-1 mb-0">Còn 850 ml · khoảng 4 cốc</p>
+            <div class="row wrap mt-2">
+              <button class="btn btn-sm btn-outline" data-toast="+150 ml nước · <button class='link-btn'>Hoàn tác</button>">🥛 +150</button>
+              <button class="btn btn-sm btn-outline" data-toast="+250 ml nước · <button class='link-btn'>Hoàn tác</button>">🥤 +250</button>
+              <button class="btn btn-sm btn-outline" data-toast="+500 ml nước · <button class='link-btn'>Hoàn tác</button>">🍶 +500</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- bữa ăn hôm nay: trang vở -->
+    <section class="card notebook punched mt-3" aria-label="Bữa ăn hôm nay">
+      <span class="tape left"></span>
+      <div class="card-head"><h2 class="h-card">Bữa ăn hôm nay</h2><a href="lich-su.html">Mở nhật ký →</a></div>
+
+      <div class="meal-line">
+        <figure class="polaroid thumb"><img src="assets/img/mon-sup-bi-do.jpg" alt="Ảnh bữa sáng"><figcaption>sáng</figcaption></figure>
+        <div><span class="chip sang">🌅 Bữa sáng · 07:20</span><h3>Bánh mì ốp la, sữa tươi</h3><span class="small muted num">512 kcal · đạm 24 g · tinh bột 58 g · béo 19 g</span></div>
+        <a class="btn btn-sm btn-ghost" href="chi-tiet-bua-an.html">Xem</a>
+      </div>
+      <div class="meal-line">
+        <figure class="polaroid thumb tilt-r"><img src="assets/img/mon-uc-ga-bowl.jpg" alt="Ảnh bữa trưa"><figcaption>trưa</figcaption></figure>
+        <div><span class="chip trua">☀️ Bữa trưa · 12:05</span> <span class="chip ai">AI nhận diện 86%</span><h3>Cơm gà nướng, rau trộn</h3><span class="small muted num">820 kcal · đạm 42,6 g · tinh bột 95 g · béo 29,2 g</span></div>
+        <a class="btn btn-sm btn-ghost" href="chi-tiet-bua-an.html">Xem</a>
+        <div class="stamp sm"><span>đã<b>CHỐT</b>12:09</span></div>
+      </div>
+      <div class="meal-line">
+        <figure class="polaroid thumb"><img src="assets/img/mon-salad-uc-ga.jpg" alt="Ảnh bữa phụ"><figcaption>phụ</figcaption></figure>
+        <div><span class="chip phu">🍎 Bữa phụ · 15:40</span><h3>Sữa chua, chuối</h3><span class="small muted num">350 kcal</span></div>
+        <a class="btn btn-sm btn-ghost" href="chi-tiet-bua-an.html">Xem</a>
+      </div>
+      <div class="meal-line">
+        <a class="add" href="them-bua-an.html?loai=Toi" aria-label="Ghi bữa tối">＋</a>
+        <div><span class="chip toi">🌙 Bữa tối</span><h3 class="muted">Chưa ghi gì…</h3><span class="serif-note small">Gợi ý: còn ~840 kcal, ưu tiên cá/đậu phụ và rau xanh.</span></div>
+        <a class="btn btn-sm btn-primary" href="them-bua-an.html?loai=Toi">Ghi ngay</a>
+      </div>
+    </section>
+
+    <!-- lời nhắn tuần -->
+    <section class="mt-4" aria-label="Lời nhắn tuần này">
+      <div class="row between"><h2 class="h-card">📌 Lời nhắn tuần này <span class="serif-note small">(21/11 – 27/11 · 7/7 ngày có ghi)</span></h2></div>
+      <div class="notes mt-2">
+        <article class="sticky"><span class="pin"></span><h4>Thiếu chất xơ 4/7 ngày</h4>Thêm một đĩa rau luộc hoặc một quả ổi mỗi ngày là đủ 25 g chất xơ.</article>
+        <article class="sticky pink" style="transform:rotate(1.4deg)"><span class="pin"></span><h4>Bữa tối hơi nặng</h4>Bữa tối chiếm 41% calo cả ngày – thử dời bớt sang bữa trưa nhé.</article>
+        <article class="sticky green" style="transform:rotate(-.6deg)"><span class="pin"></span><h4>Calo rất cân đối 🎯</h4>Trung bình 2.480 kcal/ngày, đạt 98% mục tiêu. Giữ phong độ!</article>
+      </div>
+    </section>
+
+    <!-- ghi nhanh -->
+    <section class="card mt-4" aria-label="Ghi nhanh món hay ăn">
+      <div class="card-head"><h2 class="h-card">⚡ Ghi nhanh món hay ăn</h2><span class="serif-note small">một chạm là ghi vào bữa tối</span></div>
+      <div class="quick">
+        <figure class="polaroid" data-toast='Đã ghi “Cơm gà nướng” vào bữa tối · <button class="link-btn">Hoàn tác</button>'><span class="plus">＋</span><img src="assets/img/mon-uc-ga-bowl.jpg" alt=""><figcaption>Cơm gà · 9 lần</figcaption></figure>
+        <figure class="polaroid tilt-r" data-toast='Đã ghi “Cá hồi áp chảo” vào bữa tối · <button class="link-btn">Hoàn tác</button>'><span class="plus">＋</span><img src="assets/img/mon-ca-hoi.jpg" alt=""><figcaption>Cá hồi · 6 lần</figcaption></figure>
+        <figure class="polaroid" data-toast='Đã ghi “Salad ức gà” vào bữa tối · <button class="link-btn">Hoàn tác</button>'><span class="plus">＋</span><img src="assets/img/mon-salad-uc-ga.jpg" alt=""><figcaption>Salad ức gà · 5 lần</figcaption></figure>
+        <figure class="polaroid tilt-r" data-toast='Đã ghi “Súp bí đỏ” vào bữa tối · <button class="link-btn">Hoàn tác</button>'><span class="plus">＋</span><img src="assets/img/mon-sup-bi-do.jpg" alt=""><figcaption>Súp bí đỏ · 4 lần</figcaption></figure>
+      </div>
+    </section>
+
+    <!-- biểu đồ tuần + lịch tháng + huy hiệu -->
+    <div class="grid g-half mt-4">
+      <div class="stack" style="gap:20px">
+        <section class="card" aria-label="Calo 7 ngày qua">
+          <div class="card-head"><h2 class="h-card">📈 7 ngày qua</h2><span class="tiny muted">vạch đỏ = mục tiêu</span></div>
+          <svg viewBox="0 0 560 210" width="100%" role="img" aria-label="Biểu đồ calo 7 ngày, phần lớn gần mục tiêu">
+            <defs><filter id="rough2"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="2.5"/></filter>
+              <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#8fc45a"/><line x1="0" y1="0" x2="0" y2="6" stroke="#6aa63f" stroke-width="2.5"/></pattern>
+              <pattern id="hatchR" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#f2a08e"/><line x1="0" y1="0" x2="0" y2="6" stroke="#e8743b" stroke-width="2.5"/></pattern>
+            </defs>
+            <g font-family="Pangolin, cursive" font-size="15" fill="#8a8478" text-anchor="middle">
+              <text x="50" y="203">T6</text><text x="125" y="203">T7</text><text x="200" y="203">CN</text><text x="275" y="203">T2</text><text x="350" y="203">T3</text><text x="425" y="203">T4</text><text x="500" y="203">T5</text>
+            </g>
+            <g filter="url(#rough2)" stroke="#2a2823" stroke-width="1.6">
+              <rect x="28" y="52" width="44" height="130" rx="6" fill="url(#hatch)"/>
+              <rect x="103" y="64" width="44" height="118" rx="6" fill="url(#hatch)"/>
+              <rect x="178" y="30" width="44" height="152" rx="6" fill="url(#hatchR)"/>
+              <rect x="253" y="58" width="44" height="124" rx="6" fill="url(#hatch)"/>
+              <rect x="328" y="72" width="44" height="110" rx="6" fill="url(#hatch)"/>
+              <rect x="403" y="49" width="44" height="133" rx="6" fill="url(#hatch)"/>
+              <rect x="478" y="94" width="44" height="88" rx="6" fill="#fff" stroke-dasharray="5 4"/>
+            </g>
+            <path d="M12 54 L548 54" stroke="#c8102e" stroke-width="2.2" stroke-dasharray="9 6" filter="url(#rough2)"/>
+            <text x="548" y="46" text-anchor="end" font-family="Pangolin, cursive" font-size="15" fill="#c8102e">2.526 kcal</text>
+            <line x1="10" y1="182" x2="550" y2="182" stroke="#2a2823" stroke-width="2" filter="url(#rough2)"/>
+            <text x="500" y="86" text-anchor="middle" font-family="Pangolin, cursive" font-size="14" fill="#8a8478">hôm nay</text>
+          </svg>
+        </section>
+        <section class="card" aria-label="Huy hiệu">
+          <div class="card-head"><h2 class="h-card">🏅 Huy hiệu sưu tầm</h2><span class="tiny muted">7 / 9 con dấu</span></div>
+          <div class="badges">
+            <div class="stamp"><span>🔥<b>7 ngày</b>bền bỉ</span></div>
+            <div class="stamp green"><span>🎯<b>Cân bằng</b>7 ngày đạt</span></div>
+            <div class="stamp" style="transform:rotate(8deg)"><span>💪<b>Giàu đạm</b>5 ngày</span></div>
+            <div class="stamp green" style="transform:rotate(-4deg)"><span>🥦<b>Chất xơ</b>5 ngày</span></div>
+            <div class="stamp" style="transform:rotate(14deg)"><span>🍱<b>Đủ bữa</b>3 ngày</span></div>
+            <div class="stamp locked"><span>🏆<b>30 ngày</b>15/30</span></div>
+          </div>
+        </section>
+      </div>
+
+      <section class="card" aria-label="Lịch tháng 11">
+        <div class="card-head"><h2 class="h-card">🗓️ Tháng 11 / 2026</h2><div class="row"><button class="icon-btn" aria-label="Tháng trước">‹</button><button class="icon-btn" aria-label="Tháng sau" disabled style="opacity:.4">›</button></div></div>
+        <p class="small mt-0"><b>21</b> ngày đạt mục tiêu · 25 ngày có ghi</p>
+        <div class="cal" role="grid" aria-label="Lịch dinh dưỡng tháng 11">
+          <span class="wd">T2</span><span class="wd">T3</span><span class="wd">T4</span><span class="wd">T5</span><span class="wd">T6</span><span class="wd">T7</span><span class="wd">CN</span>
+          <span></span><span></span><span></span><span></span><span></span><span></span><span class="d ok">1</span>
+          <span class="d ok">2</span><span class="d ok">3</span><span class="d lo">4</span><span class="d ok">5</span><span class="d ok">6</span><span class="d ok">7</span><span class="d hi">8</span>
+          <span class="d ok">9</span><span class="d">10</span><span class="d">11</span><span class="d ok">12</span><span class="d ok">13</span><span class="d ok">14</span><span class="d ok">15</span>
+          <span class="d ok">16</span><span class="d ok">17</span><span class="d lo">18</span><span class="d ok">19</span><span class="d ok">20</span><span class="d ok">21</span><span class="d hi">22</span>
+          <span class="d ok">23</span><span class="d ok">24</span><span class="d ok">25</span><span class="d ok">26</span><span class="d lo today">27</span><span class="d future">28</span><span class="d future">29</span>
+          <span class="d future">30</span>
+        </div>
+        <div class="row wrap mt-2 tiny muted">
+          <span class="chip ok">Đạt 90–110%</span><span class="chip warn">Thiếu &lt;90%</span><span class="chip bad">Vượt &gt;110%</span>
+        </div>
+        <hr style="border:0;border-top:2px dashed var(--rule);margin:18px 0">
+        <h3 class="h-card" style="font-size:19px">🍲 Gợi ý cho bữa tối</h3>
+        <div class="sugg mt-2">
+          <figure class="polaroid"><img src="assets/img/mon-ca-hoi.jpg" alt=""><figcaption>Cá hồi · 206 kcal</figcaption></figure>
+          <figure class="polaroid tilt-r"><img src="assets/img/mon-salad-uc-ga.jpg" alt=""><figcaption>Ức gà · 165 kcal</figcaption></figure>
+          <figure class="polaroid"><img src="assets/img/mon-sup-bi-do.jpg" alt=""><figcaption>Bí đỏ · 90 kcal</figcaption></figure>
+        </div>
+        <p class="serif-note small mt-2 mb-0">*tính trên 100 g, chọn theo mục tiêu duy trì cân nặng của bạn.</p>
+      </section>
+    </div>
+
+    <footer class="signature" id="signature"></footer>
+  </main>
+</div>
+<nav class="bottom-nav" id="bottomNav"></nav>
+
+<!-- hộp thoại chia sẻ -->
+<div class="dialog-backdrop" id="share" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
+  <div class="card dialog">
+    <span class="tape"></span>
+    <h2 class="h-card" id="shareTitle">Thẻ tổng kết hôm nay</h2>
+    <div class="notebook card flat mt-2" style="padding:18px 18px 18px 70px">
+      <p class="hand mt-0" style="font-size:22px">27/11 · 1.682 / 2.526 kcal</p>
+      <p class="small mb-0">🌅 Bánh mì ốp la · ☀️ Cơm gà nướng · 🍎 Sữa chua</p>
+      <div class="stamp sm" style="position:absolute;right:16px;bottom:10px"><span>PTIT<b>15</b>ngày</span></div>
+    </div>
+    <div class="row mt-2" style="justify-content:flex-end">
+      <button class="btn btn-ghost" data-close>Đóng</button>
+      <button class="btn btn-primary" data-toast="Đã tải nutrivision-2026-11-27.png" data-close>Tải ảnh PNG</button>
+    </div>
+  </div>
+</div>
+<script src="assets/app.js"></script>
+</body>
+</html>

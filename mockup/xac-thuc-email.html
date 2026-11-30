@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Xác thực email | NutriVision AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Lora:ital,wght@1,400;1,500&family=Pangolin&display=swap&subset=vietnamese" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  .pw { position: relative; }
+  .pw .input { padding-right: 48px; }
+  .pw .eye { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 36px; height: 36px; border: 0; background: transparent; border-radius: 9px; color: var(--pencil); display: grid; place-items: center; }
+  .pw .eye:hover { background: var(--paper-2); color: var(--ink); }
+  .pw .eye svg { width: 20px; height: 20px; }
+  .label .req, label .req { color: var(--ptit); }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .btn[disabled] { opacity: .72; cursor: progress; }
+
+  .auth-art { align-self: start; min-height: 100vh; }
+  .art-mid { display: none; }
+  @media (min-width: 921px) {
+    .auth-art { position: sticky; top: 0; height: 100vh; background: linear-gradient(180deg, rgba(251,247,240,0) 170px, var(--paper) 300px), url("assets/img/ptit-toa-nha-mau-nuoc.jpg") center top / 100% auto no-repeat, var(--paper); }
+    .art-mid { display: flex; justify-content: center; align-items: flex-end; gap: 26px; margin-top: auto; margin-bottom: 30px; }
+    .art-mid .polaroid { width: 168px; }
+    .art-mid .sticky { width: 210px; margin-bottom: 26px; }
+  }
+  @media (min-width: 921px) and (max-height: 820px) { .art-mid .polaroid:last-child { display: none; } }
+  .art-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+  .auth-brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; background: rgba(255,253,248,.93); padding: 8px 16px 8px 8px; border-radius: var(--wobble); box-shadow: var(--shadow); }
+  .ptit-badge { width: 66px; height: 66px; background: #fff; border-radius: 50%; padding: 4px; box-shadow: var(--shadow); transform: rotate(-6deg); }
+  .auth-art .quote { position: relative; }
+  .quote h2 { font-family: var(--hand); font-size: 27px; line-height: 1.25; font-weight: 400; margin: 4px 0 14px; }
+  .ticks { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 7px; font-size: 14.5px; }
+  .ticks li { display: flex; gap: 9px; }
+  .ticks li::before { content: "✓"; color: var(--leaf); font-family: var(--hand); font-size: 19px; line-height: 1.05; }
+  .quote .stamp { position: absolute; right: -26px; top: -40px; background: rgba(255,253,248,.9); }
+  .auth-form { align-items: start; padding: 34px 24px 30px; }
+  .auth-form .paper { display: grid; gap: 12px; }
+  .form-card { padding: 30px 28px 22px; }
+  .form-card h1 { font-family: var(--hand); font-weight: 400; font-size: 32px; line-height: 1.15; }
+  .form-card .sub { margin: 4px 0 18px; color: var(--ink-2); }
+  .form-card form { display: grid; gap: 14px; }
+  .form-card .alert { margin-bottom: 2px; }
+  .result { text-align: center; display: grid; gap: 8px; justify-items: center; }
+  .result h2 { font-family: var(--hand); font-weight: 400; font-size: 25px; line-height: 1.2; }
+  .result p { margin: 0; color: var(--ink-2); max-width: 340px; }
+  .result .stamp { margin-top: -18px; }
+  .auth-form .signature { margin-top: 18px; }
+  @media (max-width: 920px) {
+    .auth-art { min-height: 200px; }
+    .auth-form { padding: 20px 16px 36px; }
+    .form-card { padding: 24px 18px 18px; }
+    .form-card h1 { font-size: 28px; }
+    .ptit-badge { width: 54px; height: 54px; }
+  }
+</style>
+</head>
+<body data-page="xac-thuc-email">
+<div class="auth">
+<aside class="auth-art" aria-label="Giới thiệu NutriVision AI">
+  <div class="art-top">
+    <a class="auth-brand" href="trang-chu.html" aria-label="NutriVision AI – về trang chủ"><svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
+      <path d="M8 38C8 20 20 8 41 7c1 21-11 33-29 33" fill="#8fc45a" stroke="#23592f" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M12 36C20 27 27 20 37 12" fill="none" stroke="#23592f" stroke-width="2" stroke-linecap="round"/>
+      <path d="m35 27 2.1 4.3 4.7.7-3.4 3.3.8 4.7-4.2-2.2-4.2 2.2.8-4.7-3.4-3.3 4.7-.7z" fill="#f2b705" stroke="#9b6c00" stroke-width="1" stroke-linejoin="round"/>
+    </svg><span><span class="brand-name">Nutri<b>Vision</b></span><span class="brand-sub">sổ tay dinh dưỡng · PTIT</span></span></a>
+    <img class="ptit-badge" src="assets/img/ptit-logo.png" alt="Logo Học viện Công nghệ Bưu chính Viễn thông">
+  </div>
+  <div class="art-mid" aria-hidden="true">
+    <figure class="polaroid"><span class="tape"></span><img src="assets/img/mon-uc-ga-bowl.jpg" alt=""><figcaption>trưa nay · 520 kcal</figcaption></figure>
+    <div class="sticky"><span class="pin"></span><h4>Hôm nay mình ăn gì?</h4><span class="small">Chụp một tấm, sổ tay tự ghi calo cho bạn.</span></div>
+    <figure class="polaroid tilt-r"><span class="tape green"></span><img src="assets/img/mon-ca-hoi.jpg" alt=""><figcaption>cá hồi áp chảo</figcaption></figure>
+  </div>
+  <div class="quote">
+    <div class="stamp sm"><span>PTIT<b>2026</b>đồ án</span></div>
+    <h2>Ăn ngon, sống khỏe,<br><span class="squiggle">hiểu rõ</span> từng bữa ăn.</h2>
+    <ul class="ticks">
+      <li>Chụp ảnh món ăn, AI nhận diện trong vài giây</li>
+      <li>Tính calo và dinh dưỡng chính xác theo khẩu phần</li>
+      <li>Báo cáo tuần/tháng và gợi ý món ăn phù hợp</li>
+    </ul>
+    <p class="serif-note small mb-0">© NutriVision AI – Đồ án tốt nghiệp · Học viện Công nghệ Bưu chính Viễn thông</p>
+  </div>
+</aside>
+<main class="auth-form">
+  <div class="paper">
+<section class="card form-card "><span class="tape "></span>
+<h1>Xác thực email</h1>
+<div class="mt-3"><div class="result" role="status">
+  <div class="stamp green"><span>đã<b>XÁC THỰC</b>27/11/2026</span></div>
+  <h2 class="mt-1">Xác thực email thành công!</h2>
+  <p>Tài khoản đã được kích hoạt. Bạn sẽ được chuyển tới trang đăng nhập sau 3 giây…</p>
+  <a class="btn btn-primary btn-lg mt-2" href="dang-nhap.html">Đăng nhập ngay</a>
+</div></div>
+</section>
+    <footer class="signature" id="signature"></footer>
+  </div>
+</main>
+</div>
+<script src="assets/app.js"></script>
+<script>
+  // hiện/ẩn mật khẩu
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest(".pw .eye"); if (!b) return;
+    const i = b.parentElement.querySelector("input"); const show = i.type === "password";
+    i.type = show ? "text" : "password"; b.setAttribute("aria-label", show ? "Ẩn mật khẩu" : "Hiện mật khẩu");
+    const sl = b.querySelector("svg"); const line = sl.querySelector("path:last-of-type[d^='M4 4']");
+    if (show && !line) sl.insertAdjacentHTML("beforeend", '<path d="M4 4l16 16"/>'); else if (!show && line) line.remove();
+  });
+</script>
+</body>
+</html>

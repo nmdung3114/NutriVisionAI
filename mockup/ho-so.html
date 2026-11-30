@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hồ sơ của mình · NutriVision</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Lora:ital,wght@1,400;1,500&family=Pangolin&display=swap&subset=vietnamese" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  /* riêng trang hồ sơ */
+  .profile { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 26px; align-items: start; }
+  .id-card { text-align: center; padding-top: 28px; }
+  .id-photo { width: 170px; margin: 0 auto; padding: 10px 10px 34px; }
+  .id-photo .face { aspect-ratio: 1; display: grid; place-items: center; background: var(--leaf-soft); color: var(--leaf-deep); font-family: var(--hand); font-size: 64px; border-radius: 2px; }
+  .id-card .stamp { position: absolute; right: 18px; top: 128px; }
+  .id-card h2 { font-family: var(--hand); font-weight: 400; font-size: 26px; margin-top: 14px; }
+  .file-pick { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1.5px dashed var(--grid-strong); border-radius: 12px; background: #fff; text-align: left; }
+  .file-pick img { width: 44px; height: 44px; object-fit: cover; border-radius: 50%; }
+
+  .metric-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  .mc { position: relative; padding: 14px 16px; border-radius: var(--wobble); border: 1.5px solid var(--rule); background: var(--sheet); box-shadow: var(--shadow); }
+  .mc .k { font-family: var(--hand); font-size: 17px; color: var(--ink-2); }
+  .mc .v { font-family: var(--hand); font-size: 34px; line-height: 1.05; }
+  .mc .v small { font-family: var(--sans); font-size: 13px; color: var(--pencil); }
+  .mc .h { font-size: 12px; color: var(--pencil); }
+  .mc.target { background: var(--ptit-soft); border-color: #f0c4c7; }
+  .mc.target .v { color: var(--ptit-deep); }
+
+  .mode { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .mode label { display: grid; grid-template-columns: 20px 1fr; gap: 10px; padding: 12px 14px; border: 1.5px solid var(--rule); border-radius: 12px; background: #fff; cursor: pointer; }
+  .mode label:has(input:checked) { border-color: var(--leaf); background: var(--leaf-soft); }
+  .mode input { accent-color: var(--leaf); width: 18px; height: 18px; margin-top: 2px; }
+  .mode b { display: block; }
+
+  /* nhắc nhở */
+  .switch { position: relative; display: inline-flex; white-space: nowrap; flex: none; align-items: center; gap: 12px; cursor: pointer; font-weight: 700; }
+  .switch input { position: absolute; opacity: 0; }
+  .switch .track { width: 52px; height: 30px; border-radius: 999px; background: #ddd3c2; border: 1.5px solid var(--ink); position: relative; transition: background .2s; }
+  .switch .track::after { content: ""; position: absolute; top: 3px; left: 3px; width: 21px; height: 21px; border-radius: 50%; background: #fff; border: 1.5px solid var(--ink); transition: transform .2s; }
+  .switch input:checked + .track { background: var(--leaf); }
+  .switch input:checked + .track::after { transform: translateX(22px); }
+  .switch input:focus-visible + .track { outline: 3px solid var(--star); outline-offset: 2px; }
+  .remind { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 26px; align-items: start; }
+  .times { display: grid; gap: 4px; }
+  .time-row { display: grid; grid-template-columns: minmax(0, 1fr) 150px; gap: 14px; align-items: center; min-height: 64px; border-bottom: 1.5px dashed var(--rule); }
+  .time-row .lbl { display: flex; align-items: center; gap: 10px; }
+  .time-row .lbl b { font-family: var(--hand); font-weight: 400; font-size: 21px; }
+  .time-row .input { text-align: center; font-weight: 700; }
+  .os-notif { display: grid; grid-template-columns: 40px 1fr; gap: 12px; padding: 12px 14px; background: #fff; border: 1px solid #ddd3c2; border-radius: 12px; box-shadow: var(--shadow-lift); font-size: 13.5px; }
+  .os-notif .ic { width: 40px; height: 40px; border-radius: 10px; background: var(--leaf-soft); display: grid; place-items: center; }
+  .os-notif .ic svg { width: 30px; height: 30px; }
+  .os-notif .src { font-size: 11.5px; color: var(--pencil); }
+
+  /* bảo mật */
+  .secure { display: grid; grid-template-columns: minmax(0, 520px) minmax(0, 1fr); gap: 30px; align-items: start; }
+  .pw { position: relative; }
+  .pw .input { padding-right: 46px; letter-spacing: 2px; }
+  .pw .eye { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; border: 0; background: transparent; color: var(--pencil); display: grid; place-items: center; border-radius: 8px; }
+  .pw .eye svg { width: 19px; height: 19px; }
+  .meter { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .meter span { height: 8px; border-radius: 4px; background: var(--paper-2); border: 1px solid var(--rule); }
+  .meter.s3 span:nth-child(-n+3) { background: var(--leaf); border-color: var(--leaf); }
+  .meter.s1 span:nth-child(1) { background: var(--ptit); border-color: var(--ptit); }
+  .crit { list-style: none; padding: 0; margin: 6px 0 0; display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; }
+  .crit .y { color: var(--leaf-deep); } .crit .n { color: var(--ptit); }
+
+  @media (max-width: 1180px) {
+    .profile { grid-template-columns: 1fr; }
+    .id-card { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 20px; text-align: left; align-items: center; }
+    .id-photo { width: 150px; }
+    .id-card .stamp { display: none; }
+    .metric-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .remind, .secure { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 920px) {
+  }
+  @media (max-width: 640px) {
+    .id-card { grid-template-columns: 1fr; text-align: center; }
+    .mode { grid-template-columns: 1fr; }
+    .tabs button { padding: 8px 11px; font-size: 14px; }
+    .time-row { grid-template-columns: minmax(0, 1fr) 140px; }
+    .time-row .input { padding: 8px 8px; }
+    .remind .card-head { flex-wrap: wrap; }
+    .mc .v { font-size: 28px; }
+  }
+</style>
+</head>
+<body data-page="ho-so" data-role="user">
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <main class="main">
+    <header class="topbar" id="topbar"></header>
+
+    <div class="page-head">
+      <div>
+        <div class="crumb"><a href="tong-quan.html">Sổ tay</a> / Hồ sơ</div>
+        <h1 class="h-page">Hồ sơ <span class="squiggle">của mình</span></h1>
+        <p class="serif-note">Thông tin thể trạng giúp hệ thống tính mục tiêu calo phù hợp với bạn.</p>
+      </div>
+    </div>
+
+    <div>
+      <div class="tabs" data-tabs role="tablist" aria-label="Mục hồ sơ">
+        <button role="tab" data-tab="thong-tin" data-hash aria-selected="true">👤 Thông tin</button>
+        <button role="tab" data-tab="nhac-nho" data-hash aria-selected="false">🔔 Nhắc nhở</button>
+        <button role="tab" data-tab="bao-mat" data-hash aria-selected="false">🔒 Bảo mật</button>
+      </div>
+
+      <!-- ===================== TAB THÔNG TIN ===================== -->
+      <section data-panel="thong-tin" role="tabpanel" aria-label="Thông tin">
+        <div class="profile">
+          <!-- ảnh đại diện -->
+          <aside class="card id-card" aria-label="Ảnh đại diện">
+            <span class="tape"></span>
+            <figure class="polaroid id-photo"><div class="face" role="img" aria-label="Ảnh đại diện chữ MD">MD</div><figcaption>Dũng · sinh viên PTIT</figcaption></figure>
+            <div>
+              <h2>Nguyễn Mạnh Dũng</h2>
+              <p class="small muted mt-0">user@nutrivision.ai</p>
+              <p class="tiny muted">JPG, PNG hoặc WEBP, tối đa 5MB.</p>
+              <button class="btn btn-outline btn-sm" type="button">📷 Chọn ảnh</button>
+              <div class="file-pick mt-2">
+                <img src="assets/img/ptit-toa-nha-mau-nuoc.jpg" alt="Xem trước ảnh vừa chọn">
+                <div class="small" style="flex:1;min-width:0"><b>anh-the-dung.jpg</b><br><span class="muted">1,24 MB</span></div>
+              </div>
+              <div class="row mt-1" style="justify-content:center">
+                <button class="btn btn-primary btn-sm" data-toast="Đã cập nhật ảnh đại diện">Lưu ảnh</button>
+                <button class="btn btn-ghost btn-sm">Bỏ chọn</button>
+              </div>
+            </div>
+            <div class="stamp sm green"><span>hồ sơ<b>ĐỦ</b>✓</span></div>
+          </aside>
+
+          <div class="stack" style="gap:22px">
+            <!-- chỉ số -->
+            <div class="metric-cards">
+              <div class="mc"><div class="k">BMI</div><div class="v num">22,9</div><span class="chip ok">Bình thường</span><div class="h mt-1">Chỉ số khối cơ thể (WHO)</div></div>
+              <div class="mc"><div class="k">BMR</div><div class="v num">1.630 <small>kcal</small></div><div class="h">Năng lượng cơ bản khi nghỉ ngơi</div></div>
+              <div class="mc"><div class="k">TDEE</div><div class="v num">2.526 <small>kcal</small></div><div class="h">Năng lượng tiêu hao mỗi ngày</div></div>
+              <div class="mc target"><div class="k">🎯 Mục tiêu</div><div class="v num">2.526 <small>kcal/ngày</small></div><div class="h">Đang dùng TDEE</div></div>
+            </div>
+
+            <!-- form hồ sơ -->
+            <form class="card notebook punched" aria-label="Thông tin thể trạng" onsubmit="return false" novalidate>
+              <span class="tape right green"></span>
+              <h2 class="h-card">📝 Thông tin thể trạng</h2>
+              <div class="form-grid mt-2">
+                <div class="field full"><label for="ten">Họ và tên</label><input class="input lined" id="ten" value="Nguyễn Mạnh Dũng"></div>
+                <div class="field"><label for="gt">Giới tính</label><select class="select" id="gt" style="margin-top:2px"><option selected>Nam</option><option>Nữ</option></select></div>
+                <div class="field"><label for="ns">Ngày sinh</label><input class="input lined" type="date" id="ns" value="2000-12-12" max="2026-11-27"><span class="hint">25 tuổi</span></div>
+                <div class="field"><label for="cc">Chiều cao (cm)</label><input class="input lined" id="cc" type="number" step="0.1" min="50" max="200" value="172"><span class="hint">50 – 200 cm</span></div>
+                <div class="field"><label for="cn">Cân nặng (kg)</label><input class="input lined" id="cn" type="number" step="0.1" min="10" max="150" value="67.6"><span class="hint">10 – 150 kg · đồng bộ từ lần cân 27/11</span></div>
+                <div class="field full"><label for="vd">Mức độ vận động</label>
+                  <select class="select" id="vd">
+                    <option>Ít vận động (×1.2)</option>
+                    <option>Vận động nhẹ (×1.375)</option>
+                    <option selected>Vận động vừa phải (×1.55)</option>
+                    <option>Năng động (×1.725)</option>
+                    <option>Rất năng động (×1.9)</option>
+                  </select>
+                  <span class="hint">Tập vừa 3–5 buổi/tuần.</span>
+                </div>
+              </div>
+
+              <h3 class="hand mt-3" style="font-size:21px">🎯 Mục tiêu calo mỗi ngày</h3>
+              <p class="small mt-0">Mục tiêu hiện tại: <b class="num">2.526 kcal</b></p>
+              <div class="mode">
+                <label><input type="radio" name="mode" checked><span><b>Dùng TDEE (khuyến nghị)</b><span class="small muted">Tự động theo thể trạng và mức vận động của bạn</span></span></label>
+                <label><input type="radio" name="mode"><span><b>Tùy chỉnh</b><span class="small muted">Tự đặt mục tiêu calo (800 – 6000 kcal)</span></span></label>
+              </div>
+              <div class="row mt-3" style="justify-content:flex-end">
+                <button class="btn btn-primary" data-toast="Đã lưu hồ sơ">Lưu hồ sơ</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ===================== TAB NHẮC NHỞ ===================== -->
+      <section data-panel="nhac-nho" role="tabpanel" aria-label="Nhắc nhở" hidden>
+        <div class="remind">
+          <section class="card notebook punched" aria-label="Nhắc giờ ăn">
+            <span class="tape left"></span>
+            <div class="card-head">
+              <div>
+                <h2 class="h-card">⏰ Nhắc giờ ăn</h2>
+                <p class="serif-note small mt-0 mb-0">Nhận thông báo khi đến giờ ăn mà bạn chưa ghi bữa đó.</p>
+              </div>
+              <label class="switch"><input type="checkbox" checked data-toast="Đã tắt nhắc giờ ăn"><span class="track" aria-hidden="true"></span><span>Bật nhắc giờ ăn</span></label>
+            </div>
+            <div class="times">
+              <div class="time-row"><label class="lbl" for="t1"><span class="chip sang">🌅</span><b>Bữa sáng</b></label><input class="input" type="time" id="t1" value="07:30"></div>
+              <div class="time-row"><label class="lbl" for="t2"><span class="chip trua">☀️</span><b>Bữa trưa</b></label><input class="input" type="time" id="t2" value="12:00"></div>
+              <div class="time-row"><label class="lbl" for="t3"><span class="chip toi">🌙</span><b>Bữa tối</b></label><input class="input" type="time" id="t3" value="18:30"></div>
+            </div>
+            <div class="row wrap between mt-2">
+              <span class="chip ok"><span class="d"></span>Đã cho phép thông báo</span>
+              <button class="btn btn-outline btn-sm" data-toast="Thử thông báo NutriVision 🔔 – Bạn sẽ nhận nhắc nhở như thế này khi đến giờ ăn.">🔔 Gửi thông báo thử</button>
+            </div>
+            <p class="small muted mb-0 mt-2">Cài đặt lưu trên thiết bị này. Nhắc nhở hoạt động khi NutriVision đang mở (tab hoặc ứng dụng đã cài).</p>
+          </section>
+
+          <div class="stack" style="gap:24px">
+            <div>
+              <p class="hand mt-0 mb-0" style="font-size:18px;color:var(--pencil)">Thông báo sẽ trông thế này:</p>
+              <div class="os-notif mt-1">
+                <span class="ic"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 38C8 20 20 8 41 7c1 21-11 33-29 33" fill="#8fc45a" stroke="#23592f" stroke-width="2" stroke-linejoin="round"/><path d="M12 36C20 27 27 20 37 12" fill="none" stroke="#23592f" stroke-width="2" stroke-linecap="round"/></svg></span>
+                <div><span class="src">NutriVision · 18:30</span><br><b>Đến giờ bữa tối rồi! 🍽️</b><br>Chụp ảnh món ăn để NutriVision AI ghi lại dinh dưỡng giúp bạn.</div>
+              </div>
+              <p class="tiny muted mt-1 mb-0">Bấm vào thông báo để ghi ngay bữa đó.</p>
+            </div>
+            <article class="sticky"><span class="pin"></span><h4>Lưu ý nhỏ 🙏</h4>Nhắc nhở <b>chỉ chạy khi NutriVision đang mở</b> (tab trình duyệt hoặc ứng dụng đã cài). Mỗi bữa nhắc một lần mỗi ngày và sẽ bỏ qua nếu bạn đã ghi bữa đó.</article>
+            <article class="sticky blue" style="transform:rotate(1.2deg)"><span class="pin"></span><h4>Cài đặt nằm trên máy này</h4>Đổi giờ được lưu ngay vào trình duyệt, không đồng bộ sang điện thoại hay máy khác.</article>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ===================== TAB BẢO MẬT ===================== -->
+      <section data-panel="bao-mat" role="tabpanel" aria-label="Bảo mật" hidden>
+        <div class="secure">
+          <form class="card notebook punched" aria-label="Đổi mật khẩu" onsubmit="return false" novalidate>
+            <span class="tape red"></span>
+            <h2 class="h-card">🔑 Đổi mật khẩu</h2>
+            <div class="stack mt-2" style="gap:16px">
+              <div class="field"><label for="p1">Mật khẩu hiện tại</label>
+                <div class="pw"><input class="input" id="p1" type="password" value="matkhaucu2024" autocomplete="current-password"><button class="eye" type="button" aria-label="Hiện mật khẩu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+              </div>
+              <div class="field"><label for="p2">Mật khẩu mới</label>
+                <div class="pw"><input class="input" id="p2" type="password" value="dung2026PT" autocomplete="new-password"><button class="eye" type="button" aria-label="Hiện mật khẩu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+                <div class="meter s3 mt-1" role="meter" aria-label="Độ mạnh mật khẩu: Mạnh" aria-valuenow="3" aria-valuemin="0" aria-valuemax="4"><span></span><span></span><span></span><span></span></div>
+                <div class="row between tiny"><span class="muted">Độ mạnh</span><b style="color:var(--leaf-deep)">Mạnh</b></div>
+                <ul class="crit"><li class="y">✓ Ít nhất 8 ký tự</li><li class="y">✓ Có chữ cái</li><li class="y">✓ Có chữ số</li></ul>
+              </div>
+              <div class="field"><label for="p3">Xác nhận mật khẩu mới</label>
+                <div class="pw"><input class="input" id="p3" type="password" value="dung2026PT" autocomplete="new-password"><button class="eye" type="button" aria-label="Hiện mật khẩu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+              </div>
+              <button class="btn btn-red" data-toast="Đổi mật khẩu thành công. Các thiết bị khác đã bị đăng xuất.">Đổi mật khẩu</button>
+            </div>
+          </form>
+
+          <div class="stack" style="gap:24px">
+            <article class="sticky pink"><span class="pin"></span><h4>Sau khi đổi mật khẩu</h4>Mọi thiết bị khác đang đăng nhập sẽ bị đăng xuất. Máy bạn đang dùng nhận phiên mới nên vẫn tiếp tục dùng bình thường.</article>
+            <article class="sticky green" style="transform:rotate(1.4deg)"><span class="pin"></span><h4>Mật khẩu thế nào là ổn?</h4>8–128 ký tự, có cả chữ và số. Thêm chữ hoa, ký tự đặc biệt hoặc dài từ 12 ký tự để lên “Rất mạnh”.</article>
+          </div>
+        </div>
+
+      </section>
+    </div>
+
+    <footer class="signature" id="signature"></footer>
+  </main>
+</div>
+<nav class="bottom-nav" id="bottomNav"></nav>
+<script src="assets/app.js"></script>
+</body>
+</html>

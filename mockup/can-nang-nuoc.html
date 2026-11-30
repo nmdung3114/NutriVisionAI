@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cân nặng &amp; nước · NutriVision</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Lora:ital,wght@1,400;1,500&family=Pangolin&display=swap&subset=vietnamese" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  /* riêng trang cân nặng & nước */
+  .water { display: grid; grid-template-columns: 150px minmax(0, 1fr) minmax(0, 1.1fr); gap: 30px; align-items: center; }
+  .glass-big { width: 150px; height: 200px; }
+  .water .amount { font-family: var(--hand); font-size: 50px; line-height: 1; }
+  .water .amount small { font-family: var(--sans); font-size: 16px; color: var(--pencil); }
+  .quick { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+  .week-water { border-left: 2px dashed var(--rule); padding-left: 28px; }
+  .wbars { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; height: 170px; align-items: end; position: relative; }
+  .wbars li { display: grid; grid-template-rows: 1fr auto; height: 100%; text-align: center; font-size: 12px; }
+  .wbars .col { display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; }
+  .wbars .col i { font-style: normal; font-family: var(--hand); font-size: 13px; color: var(--ink-2); }
+  .wbars .col span { display: block; border: 1.6px solid var(--ink); border-radius: 8px 8px 3px 3px; background: repeating-linear-gradient(-45deg, #cfe5f6 0 4px, #a9d0ee 4px 8px); }
+  .wbars .ok span { background: repeating-linear-gradient(-45deg, #3f93d1 0 4px, #2a74ad 4px 8px); }
+  .wbars .today span { outline: 2.5px solid var(--star); outline-offset: 2px; }
+  .wbars .d { font-family: var(--hand); color: var(--pencil); font-size: 14px; padding-top: 4px; }
+  .wbars .goal { position: absolute; left: -6px; right: -6px; border-top: 2px dashed var(--water); pointer-events: none; }
+  .wbars .goal b { position: absolute; right: 0; top: -20px; font-family: var(--hand); font-weight: 400; font-size: 13px; color: var(--water); }
+
+  .metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .metric { border: 1.5px dashed var(--grid-strong); border-radius: 12px; padding: 12px 14px; background: rgba(255,255,255,.7); }
+  .metric .k { font-size: 12.5px; color: var(--pencil); font-weight: 600; }
+  .metric .v { font-family: var(--hand); font-size: 30px; line-height: 1.1; }
+  .metric .v small { font-family: var(--sans); font-size: 13px; color: var(--pencil); }
+  .down { color: var(--leaf); } .up { color: var(--ptit); }
+
+  .w-layout { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 26px; }
+  .entries { list-style: none; margin: 0; padding: 0; }
+  .entries li { display: grid; grid-template-columns: 96px 70px minmax(0, 1fr) 36px; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px dashed var(--rule); font-size: 14px; }
+  .entries .kg { font-family: var(--hand); font-size: 19px; }
+  .entries .note { color: var(--pencil); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .entries .icon-btn { width: 34px; height: 34px; }
+  .entries .icon-btn svg { width: 17px; height: 17px; }
+  .entries .icon-btn:hover { color: var(--ptit); background: var(--ptit-soft); }
+
+
+  @media (max-width: 1180px) {
+    .water { grid-template-columns: 130px minmax(0, 1fr); }
+    .glass-big { width: 130px; height: 174px; }
+    .week-water { grid-column: 1 / -1; border-left: 0; padding-left: 0; border-top: 2px dashed var(--rule); padding-top: 18px; }
+    .w-layout { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 640px) {
+    .water { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 16px; }
+    .water .quick { justify-content: center; }
+    .week-water { width: 100%; text-align: left; }
+    .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .wbars { gap: 6px; }
+    .entries li { grid-template-columns: 84px 58px minmax(0, 1fr) 34px; gap: 6px; }
+    .card-head { flex-wrap: wrap; }
+  }
+</style>
+</head>
+<body data-page="can-nang-nuoc" data-role="user">
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <main class="main">
+    <header class="topbar" id="topbar"></header>
+
+    <div class="page-head">
+      <div>
+        <div class="crumb"><a href="tong-quan.html">Sổ tay</a> / Cân nặng &amp; nước</div>
+        <h1 class="h-page">Cân nặng <span class="squiggle">&amp; nước</span></h1>
+        <p class="serif-note">Theo dõi cân nặng theo thời gian và lượng nước uống mỗi ngày.</p>
+      </div>
+    </div>
+
+    <!-- nước uống -->
+    <section class="card" aria-label="Nước uống">
+      <span class="tape left"></span>
+      <div class="card-head">
+        <h2 class="h-card">💧 Nước uống hôm nay</h2>
+        <span class="small muted">Mục tiêu 2.350 ml (≈ 35 ml/kg cân nặng)</span>
+      </div>
+      <div class="water">
+        <svg class="glass-big" viewBox="0 0 150 200" role="img" aria-label="Đã uống 64% mục tiêu">
+          <defs>
+            <clipPath id="gl"><path d="M14 12h122l-14 176H28z"/></clipPath>
+            <filter id="rough"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="5"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter>
+          </defs>
+          <g clip-path="url(#gl)">
+            <rect width="150" height="200" fill="#f6efe3"/>
+            <path d="M0 76 Q 19 68 38 76 T 76 76 T 114 76 T 152 76 V200 H0Z" fill="#7fb8e3"/>
+            <path d="M0 82 Q 19 74 38 82 T 76 82 T 114 82 T 152 82 V200 H0Z" fill="#3f93d1" opacity=".85"/>
+            <circle cx="52" cy="140" r="4" fill="#fff" opacity=".6"/><circle cx="92" cy="118" r="3" fill="#fff" opacity=".6"/><circle cx="74" cy="164" r="5" fill="#fff" opacity=".5"/>
+          </g>
+          <path d="M14 12h122l-14 176H28z" fill="none" stroke="#2a2823" stroke-width="2.6" stroke-linejoin="round" filter="url(#rough)"/>
+          <path d="M30 26l-4 60" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".8"/>
+          <g font-family="Pangolin, cursive" font-size="12" fill="#8a8478"><text x="124" y="60" text-anchor="end">— 2L</text><text x="120" y="112" text-anchor="end">— 1L</text></g>
+        </svg>
+        <div>
+          <div class="amount num">1.500 <small>/ 2.350 ml</small></div>
+          <p class="mt-1 mb-0">Còn <b>850 ml</b> · ≈ 4 cốc</p>
+          <p class="serif-note small mt-0">uống thêm một cốc sau bữa tối là gần đủ rồi.</p>
+          <div class="quick">
+            <button class="btn btn-sm btn-outline" aria-label="Thêm Ly nhỏ 150 ml" data-toast="+150 ml nước · <button class='link-btn'>Hoàn tác</button>">🥛 +150</button>
+            <button class="btn btn-sm btn-outline" aria-label="Thêm Cốc 250 ml" data-toast="+250 ml nước · <button class='link-btn'>Hoàn tác</button>">🥤 +250</button>
+            <button class="btn btn-sm btn-outline" aria-label="Thêm Chai 500 ml" data-toast="+500 ml nước · <button class='link-btn'>Hoàn tác</button>">🍶 +500</button>
+            <button class="btn btn-sm btn-ghost" aria-label="Bớt 250 ml" data-toast="Đã bớt 250 ml">− 250</button>
+          </div>
+          <p class="tiny muted mt-1 mb-0">Ly nhỏ 150 ml · cốc 250 ml · chai 500 ml.</p>
+        </div>
+        <div class="week-water">
+          <h3 class="hand" style="font-size:19px">7 ngày gần nhất · <span class="marker">4/7 ngày đạt</span></h3>
+          <ul class="wbars" aria-label="Nước uống 7 ngày gần nhất">
+            <li class="ok" title="2.400 ml"><div class="col"><i>2,4L</i><span style="height:92%"></span></div><div class="d">T6</div></li>
+            <li title="2.100 ml"><div class="col"><i>2,1L</i><span style="height:81%"></span></div><div class="d">T7</div></li>
+            <li class="ok" title="2.600 ml"><div class="col"><i>2,6L</i><span style="height:100%"></span></div><div class="d">CN</div></li>
+            <li class="ok" title="2.350 ml"><div class="col"><i>2,35L</i><span style="height:90%"></span></div><div class="d">T2</div></li>
+            <li title="1.800 ml"><div class="col"><i>1,8L</i><span style="height:69%"></span></div><div class="d">T3</div></li>
+            <li class="ok" title="2.500 ml"><div class="col"><i>2,5L</i><span style="height:96%"></span></div><div class="d">T4</div></li>
+            <li class="today" title="1.500 ml"><div class="col"><i>1,5L</i><span style="height:58%"></span></div><div class="d"><b>T5</b></div></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- cân nặng -->
+    <section class="card notebook punched mt-4" aria-label="Cân nặng">
+      <span class="tape right"></span>
+      <div class="card-head">
+        <div>
+          <h2 class="h-card">⚖️ Cân nặng</h2>
+          <p class="serif-note small mt-0 mb-0">Bản ghi mới nhất được cập nhật vào hồ sơ và tính lại BMI, TDEE.</p>
+        </div>
+        <div class="seg" data-seg role="group" aria-label="Khoảng thời gian">
+          <button aria-pressed="false">30 ngày</button>
+          <button aria-pressed="true">90 ngày</button>
+          <button aria-pressed="false">1 năm</button>
+        </div>
+      </div>
+
+      <div class="metrics">
+        <div class="metric"><div class="k">Hiện tại</div><div class="v num">67,6 <small>kg</small></div></div>
+        <div class="metric"><div class="k">7 ngày</div><div class="v num down">↓ -0,4 <small>kg</small></div></div>
+        <div class="metric"><div class="k">30 ngày</div><div class="v num down">↓ -0,8 <small>kg</small></div></div>
+        <div class="metric"><div class="k">BMI</div><div class="v num">22,9</div><span class="chip ok">Bình thường</span></div>
+      </div>
+
+      <div class="w-layout mt-3">
+        <div>
+          <svg viewBox="0 0 600 230" width="100%" role="img" aria-label="Biểu đồ cân nặng 90 ngày: giảm từ 69,8 kg (29/08) xuống 67,6 kg (27/11)">
+            <defs>
+              <filter id="rough2"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="11"/><feDisplacementMap in="SourceGraphic" scale="2.5"/></filter>
+              <pattern id="hatchW" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#e8f2dc"/><line x1="0" y1="0" x2="0" y2="7" stroke="#bfe09a" stroke-width="2.5"/></pattern>
+            </defs>
+            <g font-family="Pangolin, cursive" font-size="13" fill="#8a8478" text-anchor="end">
+              <text x="32" y="24">71</text><text x="32" y="58">70</text><text x="32" y="92">69</text><text x="32" y="126">68</text><text x="32" y="160">67</text><text x="32" y="194">66</text>
+            </g>
+            <g stroke="#e3dcf0" stroke-dasharray="3 5"><line x1="38" y1="20" x2="580" y2="20"/><line x1="38" y1="54" x2="580" y2="54"/><line x1="38" y1="88" x2="580" y2="88"/><line x1="38" y1="122" x2="580" y2="122"/><line x1="38" y1="156" x2="580" y2="156"/></g>
+            <path d="M40 60.8 L80.8 67.6 L121.5 71 L162.3 84.6 L203.1 81.2 L243.8 91.4 L284.6 98.2 L325.4 94.8 L366.2 108.4 L406.9 115.2 L447.7 122 L488.5 125.4 L529.2 122 L570 135.6 L570 190 L40 190 Z" fill="url(#hatchW)" opacity=".9"/>
+            <path d="M40 60.8 L80.8 67.6 L121.5 71 L162.3 84.6 L203.1 81.2 L243.8 91.4 L284.6 98.2 L325.4 94.8 L366.2 108.4 L406.9 115.2 L447.7 122 L488.5 125.4 L529.2 122 L570 135.6" fill="none" stroke="#3f8a4a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" filter="url(#rough2)"/>
+            <g fill="#fff" stroke="#23592f" stroke-width="2">
+              <circle cx="40" cy="60.8" r="4"/><circle cx="121.5" cy="71" r="4"/><circle cx="203.1" cy="81.2" r="4"/><circle cx="284.6" cy="98.2" r="4"/><circle cx="366.2" cy="108.4" r="4"/><circle cx="447.7" cy="122" r="4"/><circle cx="529.2" cy="122" r="4"/>
+            </g>
+            <circle cx="570" cy="135.6" r="6" fill="#c8102e" stroke="#fff" stroke-width="2"/>
+            <text x="562" y="160" text-anchor="end" font-family="Pangolin, cursive" font-size="15" fill="#c8102e">67,6 kg · hôm nay</text>
+            <text x="48" y="50" font-family="Pangolin, cursive" font-size="14" fill="#23592f">69,8 kg</text>
+            <line x1="38" y1="190" x2="582" y2="190" stroke="#2a2823" stroke-width="2" filter="url(#rough2)"/>
+            <g font-family="Pangolin, cursive" font-size="13" fill="#8a8478" text-anchor="middle">
+              <text x="40" y="212">29/08</text><text x="162" y="212">19/09</text><text x="285" y="212">10/10</text><text x="407" y="212">31/10</text><text x="529" y="212">20/11</text>
+            </g>
+          </svg>
+          <p class="serif-note small mt-1 mb-0">Rê chuột lên một điểm để xem ngày, số kg và ghi chú.</p>
+
+          <h3 class="hand mt-3" style="font-size:20px">Lần ghi gần đây</h3>
+          <ul class="entries mt-1">
+            <li><span class="num">27/11/2026</span><span class="kg">67,6</span><span class="note">sáng, trước khi ăn</span><button class="icon-btn" aria-label="Xóa bản ghi ngày 27/11/2026" data-toast="Đã xóa bản ghi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"/></svg></button></li>
+            <li><span class="num">20/11/2026</span><span class="kg">68,0</span><span class="note">—</span><button class="icon-btn" aria-label="Xóa bản ghi ngày 20/11/2026" data-toast="Đã xóa bản ghi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"/></svg></button></li>
+            <li><span class="num">14/11/2026</span><span class="kg">67,9</span><span class="note">sau trận bóng đá khoa CNTT</span><button class="icon-btn" aria-label="Xóa bản ghi ngày 14/11/2026" data-toast="Đã xóa bản ghi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"/></svg></button></li>
+            <li><span class="num">07/11/2026</span><span class="kg">68,0</span><span class="note">cân ở phòng gym KTX</span><button class="icon-btn" aria-label="Xóa bản ghi ngày 07/11/2026" data-toast="Đã xóa bản ghi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"/></svg></button></li>
+            <li><span class="num">31/10/2026</span><span class="kg">68,2</span><span class="note">—</span><button class="icon-btn" aria-label="Xóa bản ghi ngày 31/10/2026" data-toast="Đã xóa bản ghi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"/></svg></button></li>
+          </ul>
+          <p class="tiny muted mt-1 mb-0">15 lần ghi gần nhất.</p>
+        </div>
+
+        <form class="card flat" aria-label="Ghi cân nặng" onsubmit="return false">
+          <span class="tape green"></span>
+          <h3 class="h-card" style="font-size:20px">✏️ Ghi cân nặng</h3>
+          <div class="stack mt-2">
+            <div class="field"><label for="kg">Cân nặng (kg)</label><input class="input lined" id="kg" inputmode="decimal" placeholder="VD: 62,5"></div>
+            <div class="field"><label for="ngay">Ngày</label><input class="input lined" id="ngay" type="date" value="2026-11-27" max="2026-11-27"></div>
+            <div class="field"><label for="ghichu">Ghi chú (tùy chọn)</label><input class="input lined" id="ghichu" maxlength="200" placeholder="VD: sau khi tập"><span class="hint">Tối đa 200 ký tự.</span></div>
+            <button class="btn btn-primary btn-block" data-toast="Đã ghi 67,6 kg">Lưu cân nặng</button>
+            <p class="tiny muted mb-0">Mỗi ngày một lần ghi – ghi lại trong cùng ngày sẽ cập nhật số cũ.</p>
+          </div>
+          <article class="sticky green mt-3" style="transform:rotate(1.2deg)"><span class="pin"></span><h4>Mẹo cân chuẩn</h4>Cân vào buổi sáng, sau khi đi vệ sinh và trước khi ăn – các lần ghi mới so sánh được với nhau.</article>
+        </form>
+      </div>
+    </section>
+
+
+    <footer class="signature" id="signature"></footer>
+  </main>
+</div>
+<nav class="bottom-nav" id="bottomNav"></nav>
+<script src="assets/app.js"></script>
+</body>
+</html>

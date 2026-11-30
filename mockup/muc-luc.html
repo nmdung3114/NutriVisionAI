@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mục lục trang · NutriVision AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Lora:ital,wght@1,400;1,500&family=Pangolin&display=swap&subset=vietnamese" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  .pw { position: relative; }
+  .pw .input { padding-right: 48px; }
+  .pw .eye { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 36px; height: 36px; border: 0; background: transparent; border-radius: 9px; color: var(--pencil); display: grid; place-items: center; }
+  .pw .eye:hover { background: var(--paper-2); color: var(--ink); }
+  .pw .eye svg { width: 20px; height: 20px; }
+  .label .req, label .req { color: var(--ptit); }
+  .meter { display: grid; gap: 6px; margin-top: 2px; }
+  .meter .bars { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .meter .bars i { height: 7px; border-radius: 6px 3px 7px 3px; background: var(--paper-2); border: 1px solid var(--rule); }
+  .meter.s1 .bars i:nth-child(-n+1) { background: var(--ptit); border-color: var(--ptit); }
+  .meter.s2 .bars i:nth-child(-n+2) { background: var(--sang); border-color: var(--sang); }
+  .meter.s3 .bars i:nth-child(-n+3) { background: #7fb05a; border-color: #7fb05a; }
+  .meter.s4 .bars i:nth-child(-n+4) { background: var(--leaf); border-color: var(--leaf); }
+  .meter .lbl { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; color: var(--pencil); }
+  .meter .lbl b { font-family: var(--hand); font-weight: 400; font-size: 15px; color: var(--ink-2); }
+  .meter ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; }
+  .meter li.y { color: var(--leaf-deep); } .meter li.n { color: var(--ptit-deep); }
+  .meter li.y::before { content: "✓ "; font-weight: 700; } .meter li.n::before { content: "✗ "; font-weight: 700; }
+  .spin { width: 18px; height: 18px; flex: none; border: 2.5px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .8s linear infinite; display: inline-block; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .btn[disabled] { opacity: .72; cursor: progress; }
+  .state-ico { width: 64px; height: 64px; border-radius: 47% 53% 50% 50% / 52% 48% 52% 48%; display: grid; place-items: center; border: 2px solid; margin: 0 auto 6px; }
+  .state-ico svg { width: 30px; height: 30px; }
+  .state-ico.ok { color: var(--leaf-deep); background: var(--leaf-soft); }
+  .state-ico.err { color: var(--ptit); background: var(--ptit-soft); }
+  .state-ico.info { color: #23638f; background: var(--water-soft); }
+  .state-ico.warn { color: #8a6100; background: var(--star-soft); }
+  .note-block { border: 1.5px dashed var(--grid-strong); border-radius: var(--wobble); padding: 14px 16px; background: rgba(255,255,255,.55); display: grid; gap: 10px; }
+  .note-block h3 { font-family: var(--hand); font-weight: 400; font-size: 19px; }
+  .sent-box { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 12px; background: var(--leaf-soft); color: var(--leaf-deep); border: 1.5px solid #c6dfb0; font-size: 14px; }
+  .sent-box svg { width: 20px; height: 20px; flex: none; margin-top: 1px; }
+
+  .nb { position: relative; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 40px; align-items: center;
+        background: var(--sheet); border: 1.5px solid var(--rule); border-left: 0; border-radius: 6px 22px 22px 6px; box-shadow: var(--shadow-lift);
+        padding: 44px 48px 44px 86px; overflow: hidden; }
+  /* gáy vở màu đỏ trường, đường chỉ khâu */
+  .nb::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 46px; background: var(--ptit);
+        background-image: repeating-linear-gradient(0deg, transparent 0 14px, rgba(255,255,255,.55) 14px 22px); background-size: 2px 100%; background-position: 30px 0; background-repeat: no-repeat; }
+  .nb::after { content: ""; position: absolute; left: 46px; top: 0; bottom: 0; width: 8px; background: linear-gradient(90deg, rgba(0,0,0,.16), transparent); }
+  .school { display: flex; align-items: center; gap: 14px; }
+  .school img { width: 84px; height: 84px; }
+  .school .t { font-weight: 800; letter-spacing: .6px; color: var(--ptit); font-size: 14px; line-height: 1.35; text-transform: uppercase; }
+  .school .t span { display: block; font-weight: 500; color: var(--pencil); text-transform: none; letter-spacing: 0; font-size: 13px; }
+  .nb h1 { font-family: var(--hand); font-weight: 400; font-size: clamp(36px, 4.4vw, 56px); line-height: 1.1; margin: 26px 0 10px; }
+  .nb h1 small { display: block; font-size: .55em; color: var(--leaf-deep); margin-top: 6px; }
+  .nb .sub { font-family: var(--serif); font-style: italic; color: #7b6440; font-size: 17px; margin: 0; }
+  .label-box { margin-top: 26px; border: 2px solid var(--ink); border-radius: 18px 14px 20px 12px; padding: 14px 20px 16px; background: #fff; max-width: 470px; position: relative; }
+  .label-box::before { content: ""; position: absolute; inset: 5px; border: 1px solid var(--ink); border-radius: 14px 10px 16px 9px; pointer-events: none; opacity: .5; }
+  .label-box .ln { display: flex; gap: 10px; align-items: baseline; padding: 6px 0; border-bottom: 2px dotted var(--grid-strong); font-size: 14px; }
+  .label-box .ln:last-child { border-bottom: 0; }
+  .label-box .ln span { color: var(--pencil); flex: none; min-width: 112px; }
+  .label-box .ln b { font-family: var(--hand); font-weight: 400; font-size: 19px; color: #1f3c8a; line-height: 1.2; }
+  .cover-art { position: relative; }
+  .cover-art .polaroid { transform: rotate(2.5deg); }
+  .cover-art .polaroid img { aspect-ratio: 742 / 316; }
+  .cover-art .stamp { position: absolute; left: -26px; bottom: -36px; background: rgba(255,253,248,.9); width: 110px; height: 110px; }
+  .cover-art .sticky { position: absolute; right: -34px; bottom: -150px; width: 190px; transform: rotate(4deg); }
+  .cover-art { margin-bottom: 70px; }
+  .open-btn { margin-top: 22px; display: flex; gap: 12px; flex-wrap: wrap; }
+
+  .sec-title { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin: 64px 0 22px; }
+  .sec-title h2 { font-family: var(--hand); font-weight: 400; font-size: 38px; line-height: 1.1; }
+  .group { margin-top: 26px; }
+  .group h3 { font-family: var(--hand); font-weight: 400; font-size: 23px; margin-bottom: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .group h3 .count { font-family: var(--sans); font-size: 12.5px; color: var(--pencil); }
+  .group h3 .dot { width: 12px; height: 12px; border-radius: 50%; }
+  .toc a b { font-size: 15px; }
+  .toc a small { display: block; margin-top: 2px; line-height: 1.4; }
+  .toc a .code { font-weight: 700; color: var(--ptit-deep); }
+
+  @media (max-width: 980px) {
+    .nb { grid-template-columns: 1fr; padding: 30px 22px 50px 66px; }
+    .nb::before { width: 34px; background-position: 22px 0; }
+    .nb::after { left: 34px; }
+    .cover-art { margin-top: 26px; }
+    .cover-art .sticky { position: relative; right: auto; bottom: auto; width: auto; max-width: 280px; margin: 18px 0 0 auto; }
+    .cover-art { margin-bottom: 0; }
+  }
+  @media (max-width: 560px) {
+    .cover { padding: 20px 16px 40px; }
+    .nb { padding: 24px 16px 54px 46px; }
+    .nb::before { width: 26px; background-position: 16px 0; }
+    .nb::after { left: 26px; }
+    .school img { width: 60px; height: 60px; }
+    .label-box .ln { flex-direction: column; gap: 0; }
+    .cover-art .sticky { position: relative; right: auto; top: auto; bottom: auto; width: auto; margin: 18px 0 0 20px; }
+    .cover-art .stamp { left: auto; right: 0; top: -40px; bottom: auto; width: 86px; height: 86px; }
+    .cover-art { margin-bottom: 0; }
+    .sec-title h2 { font-size: 32px; }
+  }
+</style>
+</head>
+<body data-page="muc-luc">
+<div class="cover">
+  <section class="nb" aria-labelledby="cv-title">
+    <div>
+      <div class="school"><img src="assets/img/ptit-logo.png" alt="Logo Học viện Công nghệ Bưu chính Viễn thông">
+        <div class="t">Học viện Công nghệ<br>Bưu chính Viễn thông<span>Posts and Telecommunications Institute of Technology</span></div></div>
+      <h1 id="cv-title">NutriVision AI<small>– Sổ tay dinh dưỡng</small></h1>
+      <p class="sub">Đồ án tốt nghiệp · Học viện Công nghệ Bưu chính Viễn thông</p>
+      <div class="label-box" aria-label="Nhãn vở">
+        <div class="ln"><span>Sinh viên thực hiện:</span><b>Nguyễn Mạnh Dũng</b></div>
+        <div class="ln"><span>Đề tài:</span><b>Xây dựng nền tảng dữ liệu cho hệ thống NutriVisionAI</b></div>
+        
+        <div class="ln"><span>Năm:</span><b>2026</b></div>
+      </div>
+      <div class="open-btn">
+        <a class="btn btn-red btn-lg" href="trang-chu.html">Mở trang chủ <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn btn-outline btn-lg" href="tong-quan.html">Vào ứng dụng</a>
+      </div>
+    </div>
+    <div class="cover-art">
+      <figure class="polaroid"><span class="tape"></span><img src="assets/img/ptit-toa-nha-mau-nuoc.jpg" alt="Tranh màu nước tòa nhà PTIT"><figcaption>PTIT · màu nước</figcaption></figure>
+      <div class="sticky green"><span class="pin"></span><h4>Hôm nay mình ăn gì?</h4><span class="small">Câu hỏi nhỏ mở đầu cả cuốn sổ này.</span></div>
+      <div class="stamp"><span>PTIT<b>NUTRIVISION</b>27/11/2026</span></div>
+    </div>
+  </section>
+
+  <div class="sec-title">
+    <h2><span class="squiggle">Mục lục</span></h2>
+    <p class="serif-note mb-0">bấm vào từng trang để mở</p>
+  </div>
+  <section class="group" aria-label="Công khai & tài khoản">
+      <h3><span class="dot" style="background:var(--ptit)"></span>Công khai & tài khoản<span class="count">không cần đăng nhập</span></h3>
+      <nav class="toc" aria-label="Công khai & tài khoản"><a href="trang-chu.html"><span class="no">01</span><span><b>Trang chủ giới thiệu</b><small>Giới thiệu cho khách, dẫn tới đăng ký / đăng nhập</small></span></a><a href="dang-nhap.html"><span class="no">02</span><span><b>Đăng nhập</b><small>Đăng nhập bằng email và mật khẩu</small></span></a><a href="dang-ky.html"><span class="no">03</span><span><b>Đăng ký</b><small>Tạo tài khoản mới</small></span></a><a href="quen-mat-khau.html"><span class="no">04</span><span><b>Quên mật khẩu</b><small>Nhận liên kết đặt lại qua email</small></span></a><a href="xac-thuc-email.html"><span class="no">05</span><span><b>Xác thực email</b><small>Xác nhận địa chỉ email</small></span></a><a href="dat-lai-mat-khau.html"><span class="no">06</span><span><b>Đặt lại mật khẩu</b><small>Tạo mật khẩu mới</small></span></a></nav>
+    </section>
+  <section class="group" aria-label="Người dùng">
+      <h3><span class="dot" style="background:var(--leaf)"></span>Người dùng<span class="count">Nguyễn Mạnh Dũng</span></h3>
+      <nav class="toc" aria-label="Người dùng"><a href="tong-quan.html"><span class="no">07</span><span><b>Tổng quan hôm nay</b><small>Calo, macro, nước, bữa ăn hôm nay, 7 ngày qua</small></span></a><a href="them-bua-an.html"><span class="no">08</span><span><b>Ghi bữa ăn</b><small>Chọn loại bữa, chụp / tải ảnh, AI nhận diện</small></span></a><a href="hieu-chinh.html"><span class="no">09</span><span><b>Hiệu chỉnh kết quả AI</b><small>Sửa món, thành phần, khẩu phần; nhập tay</small></span></a><a href="lich-su.html"><span class="no">10</span><span><b>Nhật ký ăn uống</b><small>Bữa ăn theo ngày, lọc, phân trang</small></span></a><a href="chi-tiet-bua-an.html"><span class="no">11</span><span><b>Chi tiết bữa ăn</b><small>Ảnh, macro, thành phần, AI gốc ↔ kết quả cuối</small></span></a><a href="bao-cao.html"><span class="no">12</span><span><b>Báo cáo dinh dưỡng</b><small>7 / 30 ngày, biểu đồ, xuất PDF / CSV</small></span></a><a href="can-nang-nuoc.html"><span class="no">13</span><span><b>Cân nặng & nước uống</b><small>Ly nước hôm nay, nhật ký cân nặng, BMI</small></span></a><a href="ho-so.html"><span class="no">14</span><span><b>Hồ sơ – Thông tin</b><small>Thể trạng, BMI, BMR, TDEE, mục tiêu calo</small></span></a><a href="ho-so.html#nhac-nho"><span class="no">15</span><span><b>Hồ sơ – Nhắc nhở</b><small>Bật / tắt, đặt giờ nhắc bữa sáng, trưa, tối</small></span></a><a href="ho-so.html#bao-mat"><span class="no">16</span><span><b>Hồ sơ – Bảo mật</b><small>Đổi mật khẩu, đăng xuất phiên khác</small></span></a></nav>
+    </section>
+  <section class="group" aria-label="Quản trị">
+      <h3><span class="dot" style="background:var(--toi)"></span>Quản trị<span class="count">Trần Quản Trị</span></h3>
+      <nav class="toc" aria-label="Quản trị"><a href="quan-tri-thong-ke.html"><span class="no">17</span><span><b>Thống kê hệ thống</b><small>Người dùng, bữa ăn, độ chính xác AI</small></span></a><a href="quan-tri-nguoi-dung.html"><span class="no">18</span><span><b>Quản lý người dùng</b><small>Tìm, lọc, khóa / mở khóa, đổi vai trò</small></span></a><a href="quan-tri-nhat-ky.html"><span class="no">19</span><span><b>Nhật ký hệ thống</b><small>Hành động quan trọng, lọc theo loại, thời gian</small></span></a></nav>
+    </section>
+  <section class="group" aria-label="Khác">
+      <h3><span class="dot" style="background:var(--star)"></span>Khác<span class="count">lỗi & ngoại tuyến</span></h3>
+      <nav class="toc" aria-label="Khác"><a href="loi-404.html"><span class="no">20</span><span><b>Trang 404</b><small>Không tìm thấy trang</small></span></a><a href="ngoai-tuyen.html"><span class="no">21</span><span><b>Ngoại tuyến</b><small>Mất kết nối mạng, nút thử lại</small></span></a></nav>
+    </section>
+
+  <footer class="signature" id="signature"></footer>
+</div>
+<script src="assets/app.js"></script>
+</body>
+</html>

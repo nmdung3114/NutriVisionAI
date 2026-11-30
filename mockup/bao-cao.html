@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Báo cáo dinh dưỡng · NutriVision</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Lora:ital,wght@1,400;1,500&family=Pangolin&display=swap&subset=vietnamese" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  /* riêng trang báo cáo */
+  .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+  .toolbar .exports { margin-left: auto; display: flex; gap: 10px; flex-wrap: wrap; }
+  .range { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
+  .range .field { min-width: 170px; }
+
+  .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px; }
+  .stat { position: relative; padding: 18px 18px 16px; min-height: 172px; }
+  .stat .lbl { font-family: var(--hand); font-size: 18px; color: var(--ink-2); }
+  .stat .v { font-family: var(--hand); font-size: 40px; line-height: 1.05; margin-top: 6px; }
+  .stat .v small { font-family: var(--sans); font-size: 13px; color: var(--pencil); }
+  .stat .hint { font-size: 12.5px; color: var(--ink-2); margin-top: 6px; max-width: 78%; }
+  .stat .stamp { position: absolute; right: 10px; bottom: 10px; }
+  .stat .hint { max-width: calc(100% - 78px); }
+  .stat .stamp.warn { border-color: #c98a00; color: #a26f00; }
+  .stat:nth-child(2) { transform: rotate(.8deg); }
+  .stat:nth-child(3) { transform: rotate(-.6deg); }
+  .stat:nth-child(4) { transform: rotate(1deg); }
+
+  .chart-wrap { position: relative; }
+  .tip { position: absolute; left: 33%; top: 2px; background: var(--ink); color: #fff; font-size: 12.5px; padding: 7px 11px; border-radius: 10px; line-height: 1.45; pointer-events: none; }
+  .tip b { font-family: var(--hand); font-weight: 400; font-size: 15px; }
+  .donut-wrap { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 20px; align-items: center; }
+  .donut { position: relative; width: 180px; height: 180px; }
+  .donut .center { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+  .donut .center b { font-family: var(--hand); font-weight: 400; font-size: 30px; line-height: 1; }
+  .legend { display: grid; gap: 12px; }
+  .legend .it { display: grid; grid-template-columns: 14px 1fr auto; gap: 10px; align-items: center; font-size: 14px; }
+  .legend .sw { width: 14px; height: 14px; border-radius: 4px; border: 1.5px solid var(--ink); }
+  .legend .it b { font-family: var(--hand); font-weight: 400; font-size: 19px; }
+
+  .recs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px 22px; }
+  .recs .sticky { padding-left: 46px; }
+  .recs .sticky .ic { position: absolute; left: 14px; top: 18px; font-size: 20px; }
+  .recs .sticky:nth-child(2) { transform: rotate(1.3deg); }
+  .recs .sticky:nth-child(4) { transform: rotate(.6deg); }
+  .recs .sticky:nth-child(5) { transform: rotate(-1.8deg); }
+
+
+  @media (max-width: 1180px) {
+    .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .recs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 920px) {
+    .toolbar .exports { margin-left: 0; }
+  }
+  @media (max-width: 640px) {
+    .stats { grid-template-columns: 1fr; gap: 16px; }
+    .stat { min-height: 0; }
+    .page-head > .stamp { display: none; }
+    .toolbar .exports .btn { padding: 8px 8px; font-size: 13px; }
+    .recs { grid-template-columns: 1fr; }
+    .donut-wrap { grid-template-columns: 1fr; justify-items: center; }
+    .legend { width: 100%; }
+    .range .field { width: 100%; min-width: 0; }
+    .toolbar .exports { width: 100%; }
+    .toolbar .exports .btn { flex: 1; }
+    .tip { left: 18%; font-size: 11.5px; }
+  }
+</style>
+</head>
+<body data-page="bao-cao" data-role="user">
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <main class="main">
+    <header class="topbar" id="topbar"></header>
+
+    <div class="page-head">
+      <div>
+        <div class="crumb"><a href="tong-quan.html">Sổ tay</a> / Báo cáo</div>
+        <h1 class="h-page">Báo cáo <span class="squiggle">dinh dưỡng</span></h1>
+        <p class="serif-note">Từ 21/11/2026 đến 27/11/2026 · trung bình chỉ tính trên các ngày có ghi bữa ăn.</p>
+      </div>
+      <div class="stamp green" style="transform:rotate(-9deg)"><span>tuần này<b>7/7</b>ngày ghi</span></div>
+    </div>
+
+    <!-- chọn khoảng + xuất file -->
+    <section class="card" aria-label="Chọn khoảng thời gian">
+      <div class="toolbar">
+        <div class="seg" data-seg role="group" aria-label="Mốc thời gian">
+          <button aria-pressed="true">7 ngày</button>
+          <button aria-pressed="false">30 ngày</button>
+          <button aria-pressed="false">Tùy chọn</button>
+        </div>
+        <span class="chip info">📉 Xu hướng giảm</span>
+        <div class="exports">
+          <button class="btn btn-red btn-sm" data-toast="Đã tải nutrivision-bao-cao-20261121-20261127.pdf">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/></svg>
+            Xuất báo cáo PDF
+          </button>
+          <button class="btn btn-outline btn-sm" data-toast="Đã tải nutrivision-bao-cao-20261121-20261127.csv">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h9l3.5 3.5v13.5H6z"/><path d="M9 11h6M9 14.5h6M9 18h4"/></svg>
+            Xuất dữ liệu CSV
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 thẻ chỉ số -->
+    <div class="stats mt-3">
+      <article class="sticky stat"><span class="pin"></span>
+        <div class="lbl">🍚 Calo trung bình/ngày</div>
+        <div class="v num">2.423,6 <small>kcal</small></div>
+        <div class="hint">95,9% mục tiêu (2.526 kcal) · 7/7 ngày có dữ liệu</div>
+        <div class="stamp sm green"><span>ĐẠT<b>CHUẨN</b></span></div>
+      </article>
+      <article class="sticky pink stat"><span class="pin"></span>
+        <div class="lbl">🥚 Đạm trung bình</div>
+        <div class="v num">102,4 <small>g/ngày</small></div>
+        <div class="hint">16,5% năng lượng · mục tiêu ~126 g</div>
+        <div class="stamp sm"><span>mức<b>THẤP</b></span></div>
+      </article>
+      <article class="sticky green stat"><span class="pin"></span>
+        <div class="lbl">🌾 Tinh bột trung bình</div>
+        <div class="v num">318,6 <small>g/ngày</small></div>
+        <div class="hint">51,5% năng lượng · mục tiêu ~316 g</div>
+        <div class="stamp sm green"><span>ĐẠT<b>CHUẨN</b></span></div>
+      </article>
+      <article class="sticky blue stat"><span class="pin"></span>
+        <div class="lbl">🥑 Chất béo trung bình</div>
+        <div class="v num">88,0 <small>g/ngày</small></div>
+        <div class="hint">32,0% năng lượng · mục tiêu ~84 g</div>
+        <div class="stamp sm green"><span>ĐẠT<b>CHUẨN</b></span></div>
+      </article>
+    </div>
+    <p class="serif-note small mt-2 mb-0">Cách chấm: calo Thấp &lt; 90% · Cao &gt; 110% mục tiêu; đạm/tinh bột/béo so với 20/50/30% năng lượng, Thấp &lt; 85% · Cao &gt; 115%.</p>
+
+    <!-- biểu đồ -->
+    <div class="grid g-half mt-3">
+      <section class="card" aria-label="Năng lượng theo ngày">
+        <div class="card-head"><h2 class="h-card">📊 Năng lượng theo ngày</h2><span class="tiny muted">vạch đỏ = mục tiêu</span></div>
+        <div class="chart-wrap">
+          <svg viewBox="-10 0 590 230" width="100%" role="img" aria-label="Biểu đồ calo 7 ngày từ 21/11 đến 27/11: 2 ngày vượt mục tiêu (23/11 và 25/11), hôm nay 1.682 kcal">
+            <defs>
+              <filter id="rough"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="2.5"/></filter>
+              <pattern id="hG" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#bfe09a"/><line x1="0" y1="0" x2="0" y2="6" stroke="#8fc45a" stroke-width="2.5"/></pattern>
+              <pattern id="hO" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#ffb3a2"/><line x1="0" y1="0" x2="0" y2="6" stroke="#ff795e" stroke-width="2.5"/></pattern>
+              <pattern id="hD" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#3f8a4a"/><line x1="0" y1="0" x2="0" y2="6" stroke="#23592f" stroke-width="2.5"/></pattern>
+            </defs>
+            <g font-family="Pangolin, cursive" font-size="13" fill="#8a8478" text-anchor="end">
+              <text x="34" y="194">0</text><text x="34" y="141">1.000</text><text x="34" y="88">2.000</text><text x="34" y="35">3.000</text>
+            </g>
+            <g stroke="#e8dfd0" stroke-dasharray="3 5"><line x1="40" y1="137" x2="570" y2="137"/><line x1="40" y1="84" x2="570" y2="84"/><line x1="40" y1="31" x2="570" y2="31"/></g>
+            <g filter="url(#rough)" stroke="#2a2823" stroke-width="1.6">
+              <rect x="56" y="62" width="52" height="128" rx="6" fill="url(#hG)"/>
+              <rect x="131" y="69" width="52" height="121" rx="6" fill="url(#hG)"/>
+              <rect x="206" y="34" width="52" height="156" rx="6" fill="url(#hO)"/>
+              <rect x="281" y="65" width="52" height="125" rx="6" fill="url(#hG)"/>
+              <rect x="356" y="38" width="52" height="152" rx="6" fill="url(#hO)"/>
+              <rect x="431" y="61" width="52" height="129" rx="6" fill="url(#hG)"/>
+              <rect x="506" y="101" width="52" height="89" rx="6" fill="url(#hD)"/>
+            </g>
+            <g font-family="Pangolin, cursive" font-size="13" fill="#4b473f" text-anchor="middle">
+              <text x="82" y="56">2.410</text><text x="157" y="63">2.280</text><text x="232" y="28" fill="#c8102e">2.940</text><text x="307" y="59">2.360</text><text x="382" y="32" fill="#c8102e">2.861</text><text x="457" y="55">2.432</text><text x="532" y="95">1.682</text>
+            </g>
+            <path d="M44 56 L568 56" stroke="#c8102e" stroke-width="2.2" stroke-dasharray="9 6" filter="url(#rough)"/>
+            <text x="566" y="50" text-anchor="end" font-family="Pangolin, cursive" font-size="14" fill="#c8102e">Mục tiêu 2.526</text>
+            <line x1="40" y1="190" x2="572" y2="190" stroke="#2a2823" stroke-width="2" filter="url(#rough)"/>
+            <g font-family="Pangolin, cursive" font-size="14" fill="#8a8478" text-anchor="middle">
+              <text x="82" y="212">21/11</text><text x="157" y="212">22/11</text><text x="232" y="212">23/11</text><text x="307" y="212">24/11</text><text x="382" y="212">25/11</text><text x="457" y="212">26/11</text><text x="532" y="212" fill="#23592f">hôm nay</text>
+            </g>
+          </svg>
+          <div class="tip" role="note"><b>23/11/2026</b><br>Đã nạp: 2.940 kcal<br>Mục tiêu: 2.526 kcal</div>
+        </div>
+        <p class="small mb-0 mt-1"><b>2</b> ngày vượt mục tiêu · <b>1</b> ngày thiếu năng lượng · <b>23</b> bữa ăn</p>
+        <p class="tiny muted mb-0">Cột cam: vượt 110% mục tiêu · cột xanh đậm: hôm nay.</p>
+      </section>
+
+      <section class="card notebook" aria-label="Cơ cấu nhóm chất">
+        <span class="tape"></span>
+        <div class="card-head"><h2 class="h-card">🥧 Cơ cấu nhóm chất</h2></div>
+        <div class="donut-wrap">
+          <div class="donut" role="img" aria-label="Tỷ lệ năng lượng: đạm 16,5%, tinh bột 51,5%, chất béo 32%">
+            <svg viewBox="0 0 180 180" width="180" height="180">
+              <defs><filter id="rough3"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="9"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter></defs>
+              <g transform="rotate(-90 90 90)" fill="none" stroke-width="22" filter="url(#rough3)">
+                <circle cx="90" cy="90" r="64" stroke="#e8743b" stroke-dasharray="66.4 335.7"/>
+                <circle cx="90" cy="90" r="64" stroke="#e2a92b" stroke-dasharray="207.1 335.7" stroke-dashoffset="-66.4"/>
+                <circle cx="90" cy="90" r="64" stroke="#4a86d6" stroke-dasharray="128.7 335.7" stroke-dashoffset="-273.5"/>
+              </g>
+              <circle cx="90" cy="90" r="76" fill="none" stroke="#2a2823" stroke-width="1.4" filter="url(#rough3)"/>
+              <circle cx="90" cy="90" r="52" fill="none" stroke="#2a2823" stroke-width="1.4" filter="url(#rough3)"/>
+            </svg>
+            <div class="center"><b class="num">2.424</b><span class="tiny muted">kcal/ngày</span></div>
+          </div>
+          <div class="legend">
+            <div class="it"><span class="sw" style="background:#e8743b"></span><span>Đạm <span class="tiny muted">(chuẩn ~20%)</span></span><b class="num">16,5%</b></div>
+            <div class="it"><span class="sw" style="background:#e2a92b"></span><span>Tinh bột <span class="tiny muted">(~50%)</span></span><b class="num">51,5%</b></div>
+            <div class="it"><span class="sw" style="background:#4a86d6"></span><span>Chất béo <span class="tiny muted">(~30%)</span></span><b class="num">32,0%</b></div>
+            <p class="serif-note small mb-0">Tỷ lệ năng lượng tính trên cả kỳ. Chất xơ trung bình: 17,3 g/ngày.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- khuyến nghị -->
+    <section class="mt-4" aria-label="Khuyến nghị thông minh">
+      <h2 class="h-card">📌 Khuyến nghị cho tuần này</h2>
+      <p class="serif-note small mt-1">Giấy vàng là điều cần chú ý, giấy xanh là thông tin thêm.</p>
+      <div class="recs mt-2">
+        <article class="sticky"><span class="pin"></span><span class="ic" aria-label="Cảnh báo">⚠️</span>Có 2/7 ngày bạn ăn vượt mục tiêu calo (trên 110%). Hãy giảm khẩu phần tinh bột và đồ chiên rán.</article>
+        <article class="sticky"><span class="pin"></span><span class="ic" aria-label="Cảnh báo">⚠️</span>Có 1/7 ngày nạp dưới 80% mục tiêu calo. Thiếu năng lượng kéo dài có thể gây mệt mỏi, hãy bổ sung bữa phụ lành mạnh.</article>
+        <article class="sticky"><span class="pin"></span><span class="ic" aria-label="Cảnh báo">⚠️</span>Chất xơ trung bình chỉ 17,3 g/ngày (khuyến nghị ≥ 25 g). Hãy ăn thêm rau xanh, trái cây và ngũ cốc nguyên hạt.</article>
+        <article class="sticky blue"><span class="pin"></span><span class="ic" aria-label="Thông tin">ℹ️</span>Lượng đạm trung bình 102,4 g/ngày thấp hơn mục tiêu ~126 g. Bổ sung thịt nạc, cá, trứng hoặc đậu.</article>
+        <article class="sticky blue"><span class="pin"></span><span class="ic" aria-label="Thông tin">ℹ️</span>Xu hướng calo của bạn đang giảm dần trong kỳ này.</article>
+      </div>
+    </section>
+
+
+    <footer class="signature" id="signature"></footer>
+  </main>
+</div>
+<nav class="bottom-nav" id="bottomNav"></nav>
+<script src="assets/app.js"></script>
+</body>
+</html>

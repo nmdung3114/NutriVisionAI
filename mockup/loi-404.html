@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>404 · Không tìm thấy trang | NutriVision AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Lora:ital,wght@1,400;1,500&family=Pangolin&display=swap&subset=vietnamese" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  .pw { position: relative; }
+  .pw .input { padding-right: 48px; }
+  .pw .eye { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 36px; height: 36px; border: 0; background: transparent; border-radius: 9px; color: var(--pencil); display: grid; place-items: center; }
+  .pw .eye:hover { background: var(--paper-2); color: var(--ink); }
+  .pw .eye svg { width: 20px; height: 20px; }
+  .label .req, label .req { color: var(--ptit); }
+  .meter { display: grid; gap: 6px; margin-top: 2px; }
+  .meter .bars { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .meter .bars i { height: 7px; border-radius: 6px 3px 7px 3px; background: var(--paper-2); border: 1px solid var(--rule); }
+  .meter.s1 .bars i:nth-child(-n+1) { background: var(--ptit); border-color: var(--ptit); }
+  .meter.s2 .bars i:nth-child(-n+2) { background: var(--sang); border-color: var(--sang); }
+  .meter.s3 .bars i:nth-child(-n+3) { background: #7fb05a; border-color: #7fb05a; }
+  .meter.s4 .bars i:nth-child(-n+4) { background: var(--leaf); border-color: var(--leaf); }
+  .meter .lbl { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; color: var(--pencil); }
+  .meter .lbl b { font-family: var(--hand); font-weight: 400; font-size: 15px; color: var(--ink-2); }
+  .meter ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; }
+  .meter li.y { color: var(--leaf-deep); } .meter li.n { color: var(--ptit-deep); }
+  .meter li.y::before { content: "✓ "; font-weight: 700; } .meter li.n::before { content: "✗ "; font-weight: 700; }
+  .spin { width: 18px; height: 18px; flex: none; border: 2.5px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .8s linear infinite; display: inline-block; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .btn[disabled] { opacity: .72; cursor: progress; }
+  .state-ico { width: 64px; height: 64px; border-radius: 47% 53% 50% 50% / 52% 48% 52% 48%; display: grid; place-items: center; border: 2px solid; margin: 0 auto 6px; }
+  .state-ico svg { width: 30px; height: 30px; }
+  .state-ico.ok { color: var(--leaf-deep); background: var(--leaf-soft); }
+  .state-ico.err { color: var(--ptit); background: var(--ptit-soft); }
+  .state-ico.info { color: #23638f; background: var(--water-soft); }
+  .state-ico.warn { color: #8a6100; background: var(--star-soft); }
+  .note-block { border: 1.5px dashed var(--grid-strong); border-radius: var(--wobble); padding: 14px 16px; background: rgba(255,255,255,.55); display: grid; gap: 10px; }
+  .note-block h3 { font-family: var(--hand); font-weight: 400; font-size: 19px; }
+  .sent-box { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 12px; background: var(--leaf-soft); color: var(--leaf-deep); border: 1.5px solid #c6dfb0; font-size: 14px; }
+  .sent-box svg { width: 20px; height: 20px; flex: none; margin-top: 1px; }
+
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+  .pub-top { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 18px 0; }
+  .pub-top .left { display: flex; align-items: center; gap: 14px; min-width: 0; }
+  .pub-top .ptit-mini { width: 42px; height: 42px; }
+  .pub-top .divider { width: 2px; height: 34px; background: rgba(200,16,46,.3); border-radius: 2px; }
+  .pub-top nav { display: flex; align-items: center; gap: 8px; }
+  .pub-top nav .btn { white-space: nowrap; }
+  .pub-foot-copy { text-align: center; color: var(--pencil); font-size: 13px; margin: 30px 0 0; }
+  @media (max-width: 920px) {
+    .wrap { padding: 0 16px; }
+    .pub-top .divider, .pub-top .ptit-mini { display: none; }
+    .pub-top .brand-sub { display: none; }
+  }
+  @media (max-width: 460px) {
+    .pub-top .hide-xs { display: none; }
+    .pub-top .brand-name { font-size: 22px; }
+    .pub-top .brand-mark { width: 36px; height: 36px; }
+    .pub-top nav .btn { padding: 7px 11px; font-size: 14px; }
+    .pub-top nav { gap: 4px; }
+  }
+
+  .solo { min-height: 100vh; display: flex; flex-direction: column; }
+  .solo main { flex: 1; display: grid; place-items: center; padding: 20px 0 30px; }
+  .torn { position: relative; width: min(760px, 100%); padding: 40px 48px 64px 96px; clip-path: polygon(0 0, 100% 0, 100.00% calc(100% - 14px), 97.06% calc(100% - 5px), 94.12% calc(100% - 14px), 91.18% calc(100% - 2px), 88.24% calc(100% - 14px), 85.29% calc(100% - 6px), 82.35% calc(100% - 14px), 79.41% calc(100% - 0px), 76.47% calc(100% - 14px), 73.53% calc(100% - 1px), 70.59% calc(100% - 14px), 67.65% calc(100% - 1px), 64.71% calc(100% - 14px), 61.76% calc(100% - 5px), 58.82% calc(100% - 14px), 55.88% calc(100% - 0px), 52.94% calc(100% - 14px), 50.00% calc(100% - 3px), 47.06% calc(100% - 14px), 44.12% calc(100% - 0px), 41.18% calc(100% - 14px), 38.24% calc(100% - 1px), 35.29% calc(100% - 14px), 32.35% calc(100% - 6px), 29.41% calc(100% - 14px), 26.47% calc(100% - 6px), 23.53% calc(100% - 14px), 20.59% calc(100% - 1px), 17.65% calc(100% - 14px), 14.71% calc(100% - 3px), 11.76% calc(100% - 14px), 8.82% calc(100% - 1px), 5.88% calc(100% - 14px), 2.94% calc(100% - 6px), 0.00% calc(100% - 14px)); border-radius: 4px 4px 0 0; filter: drop-shadow(0 10px 14px rgba(80,60,30,.18)); }
+  .torn-wrap { position: relative; width: min(760px, 100%); }
+  .torn-wrap > .tape { z-index: 2; }
+  .torn h1 { font-family: var(--hand); font-weight: 400; font-size: 34px; line-height: 1.2; margin: 10px 0 8px; }
+  .torn p { color: var(--ink-2); font-size: 16px; margin: 0 0 22px; max-width: 470px; }
+  .art-row { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
+  .float { animation: float 3.2s ease-in-out infinite; }
+  @keyframes float { 50% { transform: translateY(-8px); } }
+  .side-sticky { position: absolute; right: -40px; top: 40px; width: 210px; z-index: 3; transform: rotate(4deg); }
+  @media (max-width: 1000px) { .side-sticky { position: relative; right: auto; top: auto; width: auto; max-width: 300px; margin: -20px 10px 0 auto; transform: rotate(2deg); } }
+  @media (max-width: 920px) {
+    .torn { padding: 30px 20px 56px 52px; }
+    .torn h1 { font-size: 28px; }
+    }
+</style>
+</head>
+<body data-page="loi-404">
+<div class="wrap solo">
+  <header class="pub-top">
+    <div class="left"><a class="brand" href="trang-chu.html" aria-label="NutriVision AI – về trang chủ"><svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
+      <path d="M8 38C8 20 20 8 41 7c1 21-11 33-29 33" fill="#8fc45a" stroke="#23592f" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M12 36C20 27 27 20 37 12" fill="none" stroke="#23592f" stroke-width="2" stroke-linecap="round"/>
+      <path d="m35 27 2.1 4.3 4.7.7-3.4 3.3.8 4.7-4.2-2.2-4.2 2.2.8-4.7-3.4-3.3 4.7-.7z" fill="#f2b705" stroke="#9b6c00" stroke-width="1" stroke-linejoin="round"/>
+    </svg><span><span class="brand-name">Nutri<b>Vision</b></span><span class="brand-sub">sổ tay dinh dưỡng · PTIT</span></span></a><span class="divider" aria-hidden="true"></span><img class="ptit-mini" src="assets/img/ptit-logo.png" alt="Logo Học viện Công nghệ Bưu chính Viễn thông"></div>
+    
+  </header>
+  <main>
+    <div class="torn-wrap">
+      <span class="tape left"></span><span class="tape red right"></span>
+      <section class="card notebook punched torn" aria-labelledby="t404">
+        <div class="art-row"><svg class="float" width="170" height="130" viewBox="0 0 170 130" role="img" aria-label="Kính lúp tìm trang không thấy">
+  <defs><filter id="r4"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="9"/><feDisplacementMap in="SourceGraphic" scale="2.6"/></filter></defs>
+  <g filter="url(#r4)" stroke-linecap="round" stroke-linejoin="round">
+    <text x="4" y="92" font-family="Pangolin, cursive" font-size="74" fill="#c8102e" opacity=".9">4</text>
+    <circle cx="86" cy="64" r="30" fill="#e3f0fa" stroke="#2a2823" stroke-width="3"/>
+    <path d="M72 52c5-6 13-8 20-5" fill="none" stroke="#fff" stroke-width="4"/>
+    <path d="M108 86l20 22" stroke="#2a2823" stroke-width="9"/>
+    <text x="74" y="78" font-family="Pangolin, cursive" font-size="40" fill="#2a2823">0</text>
+    <text x="126" y="92" font-family="Pangolin, cursive" font-size="74" fill="#c8102e" opacity=".9">4</text>
+  </g>
+</svg><span class="serif-note">trang này hình như bị xé<br>khỏi cuốn sổ mất rồi…</span></div>
+        <h1 id="t404">404 · Không tìm thấy trang bạn cần</h1>
+        <p>Trang có thể đã bị xóa hoặc đường dẫn không chính xác.</p>
+        <a class="btn btn-red btn-lg" href="trang-chu.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg> Về trang chủ</a>
+      </section>
+      <aside class="sticky side-sticky"><span class="pin"></span><h4>Ghi chú nhỏ</h4><span class="small">Kiểm tra lại đường dẫn nhé – có khi chỉ thiếu một chữ thôi.</span></aside>
+    </div>
+
+  </main>
+  <footer class="signature" id="signature"></footer>
+  <div style="height:24px"></div>
+</div>
+<script src="assets/app.js"></script>
+</body>
+</html>

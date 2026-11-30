@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quản lý người dùng · Quản trị NutriVision</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Lora:ital,wght@1,400;1,500&family=Pangolin&display=swap&subset=vietnamese" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  /* ===== phần chung "sổ trực" quản trị (lặp lại ở 3 trang quản trị) ===== */
+  .duty-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 18px; align-items: end; margin: 6px 0 0; }
+  .duty-head p { margin: 6px 0 0; max-width: 640px; }
+  .duty-slip {
+    position: relative; background: var(--sheet); border: 1.5px solid var(--rule); border-radius: 4px;
+    padding: 10px 58px 10px 16px; font-size: 13px; color: var(--ink-2); min-width: 290px;
+    background-image: repeating-linear-gradient(0deg, transparent 0 25px, #dfe6f1 25px 26px);
+    box-shadow: var(--shadow);
+  }
+  .duty-slip .t { font-family: var(--hand); font-size: 17px; color: var(--ptit); letter-spacing: .5px; line-height: 26px; }
+  .duty-slip div { line-height: 26px; }
+  .duty-slip b { color: var(--ink); }
+  .duty-slip .stamp { position: absolute; right: -4px; top: -22px; width: 74px; height: 74px; font-size: 10px; background: rgba(255,253,248,.7); }
+  .duty-slip .stamp b { font-size: 12.5px; }
+
+  /* nhãn chia mục kiểu sổ (index tabs) – cũng là điều hướng quản trị trên điện thoại */
+  .index-tabs { display: flex; gap: 4px; margin: 22px 0 0; padding-left: 10px; overflow-x: auto; scrollbar-width: none; }
+  .index-tabs a {
+    flex: none; position: relative; text-decoration: none; color: var(--ink-2); font-weight: 600; font-size: 14px;
+    padding: 8px 18px 9px; border: 1.5px solid var(--rule); border-bottom: 0; border-radius: 10px 10px 0 0;
+    background: var(--paper-2); display: inline-flex; align-items: center; gap: 8px;
+  }
+  .index-tabs a .no { font-family: var(--hand); color: var(--pencil); font-size: 15px; }
+  .index-tabs a[aria-current="page"] { background: var(--sheet); color: var(--ink); border-top: 3px solid var(--ptit); padding-top: 7px; z-index: 1; margin-bottom: -1.5px; }
+  .index-tabs a[aria-current="page"] .no { color: var(--ptit); }
+  .ledger-book {
+    position: relative; background: var(--sheet); border: 1.5px solid var(--rule); border-radius: 4px 14px 14px 14px;
+    box-shadow: var(--shadow); padding: 22px 24px 24px;
+  }
+  /* đường chỉ đỏ kép ở lề trái như sổ kế toán */
+  .ledger-book::before { content: ""; position: absolute; top: 0; bottom: 0; left: 8px; width: 5px; border-left: 1.5px solid rgba(200,16,46,.45); border-right: 1.5px solid rgba(200,16,46,.45); }
+  .ledger-book > * { position: relative; }
+  .section-title { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin: 0 0 12px; }
+  .section-title .h-card { font-size: 21px; }
+  .section-title.mt-3 { margin-top: 26px; }
+  .section-title .rule-line { flex: 1; border-bottom: 1.5px dashed var(--rule); min-width: 40px; transform: translateY(-4px); }
+
+  /* con dấu chữ nhật nhỏ trong bảng */
+  .rstamp {
+    display: inline-block; font-family: var(--hand); font-size: 13.5px; letter-spacing: .6px; text-transform: uppercase; line-height: 1;
+    padding: 5px 8px 4px; border: 2px solid currentColor; border-radius: 4px; outline: 1px solid currentColor; outline-offset: 2px;
+    transform: rotate(-3deg); opacity: .88; mix-blend-mode: multiply; white-space: nowrap; margin: 3px;
+  }
+  .rstamp.active { color: var(--leaf); }
+  .rstamp.pending { color: #a07400; transform: rotate(2deg); border-style: dashed; }
+  .rstamp.locked { color: var(--ptit); transform: rotate(-5deg); }
+
+  .privacy-note { font-size: 13.5px; }
+  .privacy-note h4 { display: flex; gap: 6px; align-items: center; }
+
+  .pager { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 16px; padding-top: 14px; border-top: 2px solid var(--ink); }
+  .pager .pg { display: flex; align-items: center; gap: 10px; }
+  .pager .pg .hand { font-size: 17px; }
+  .btn[disabled], .btn[aria-disabled="true"] { opacity: .42; cursor: not-allowed; box-shadow: none; }
+
+  /* app.js không dựng thanh dưới cho admin → ẩn thanh rỗng trên điện thoại */
+  .bottom-nav:empty { display: none !important; }
+  .err-state { text-align: center; display: grid; justify-items: center; gap: 8px; padding: 18px; }
+  .err-state svg { width: 64px; height: 64px; }
+
+  @media (max-width: 920px) {
+    .duty-head { grid-template-columns: 1fr; }
+    .duty-slip { min-width: 0; }
+    .duty-slip .stamp { right: 6px; top: -14px; width: 62px; height: 62px; }
+    .ledger-book { padding: 18px 14px 18px 22px; border-radius: 4px 12px 12px 12px; }
+    .ledger-book::before { left: 6px; }
+    .index-tabs { padding-left: 0; }
+    .index-tabs a { padding: 8px 12px 9px; font-size: 13.5px; }
+  }
+  @media (max-width: 520px) { .index-tabs .long { display: none; } .index-tabs a { padding: 8px 11px 9px; } }
+
+  /* ===== riêng trang người dùng ===== */
+  .filters { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr); gap: 12px 14px; align-items: end; }
+  .search-field { position: relative; }
+  .search-field svg { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: var(--pencil); }
+  .search-field .input { padding-left: 40px; }
+  .filter-meta { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 12px 0 4px; font-size: 13px; color: var(--pencil); }
+
+  .ledger { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 8px; }
+  .ledger th { text-align: left; font-family: var(--hand); font-weight: 400; font-size: 16.5px; color: var(--ink-2); padding: 10px 12px 8px; border-bottom: 2px solid var(--ink); border-top: 1.5px solid var(--ink); }
+  .ledger td { padding: 10px 12px; border-bottom: 1px solid #dfe6f1; vertical-align: middle; }
+  /* cột STT ngăn bằng chỉ đỏ kép như sổ kế toán */
+  .ledger .stt { width: 52px; text-align: center; font-family: var(--hand); color: var(--pencil); font-size: 16px; border-right: 4px double rgba(200,16,46,.45); }
+  .ledger td.date { font-family: var(--hand); font-size: 16px; color: var(--ink-2); white-space: nowrap; }
+  .ledger tbody tr:hover td { background: rgba(246, 239, 227, .55); }
+  .who { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .who .avatar { width: 36px; height: 36px; font-size: 12.5px; }
+  .who b { display: block; font-weight: 600; }
+  .who small { display: block; color: var(--pencil); font-size: 12.5px; overflow-wrap: anywhere; }
+  .avatar.a2 { background: #fdebd6; color: #9a5512; }
+  .avatar.a3 { background: #e3e7f8; color: #3c4c9c; }
+  .avatar.a4 { background: #fbe2e8; color: #a33a55; }
+  .avatar.a5 { background: var(--water-soft); color: #23638f; }
+  .avatar.qt { background: var(--ptit-soft); color: var(--ptit-deep); }
+  .role-admin { background: var(--ptit-soft); color: var(--ptit-deep); border-color: #f3c7c9; }
+  .role-admin svg { width: 14px; height: 14px; }
+  .acts { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  .acts .btn svg { width: 15px; height: 15px; }
+  .ledger tr.me-row td { background: #fffaf0; }
+  .ledger tr.me-row .who b::after { content: " (Bạn)"; color: var(--ptit); font-family: var(--hand); font-weight: 400; font-size: 16px; }
+  .me-note { font-family: var(--hand); color: var(--ptit); font-size: 15px; margin-top: 6px; display: flex; align-items: center; gap: 6px; }
+  .ledger tr.locked-row .who b { text-decoration: line-through; text-decoration-color: rgba(200,16,46,.55); text-decoration-thickness: 2px; }
+
+  .aside-notes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; margin-top: 30px; align-items: start; }
+  .dialog .row.end { justify-content: flex-end; }
+  .dialog .stamp { position: absolute; right: 18px; top: 14px; }
+  .reload { opacity: .7; pointer-events: none; }
+  .sk-row { height: 44px; margin: 8px 0; }
+
+  @media (max-width: 1180px) { .aside-notes { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 920px) {
+    .filters { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .filters .search-field-wrap { grid-column: 1 / -1; }
+    .aside-notes { grid-template-columns: 1fr; }
+    /* bảng → từng phiếu trên điện thoại */
+    .ledger thead { display: none; }
+    .ledger, .ledger tbody, .ledger tr, .ledger td { display: block; width: 100%; }
+    .ledger tr { position: relative; border-bottom: 1.5px dashed var(--rule); padding: 12px 0 12px; }
+    .ledger td { border: 0; padding: 4px 0; }
+    .ledger td.stt { position: absolute; right: 0; top: 10px; width: auto; border: 0; }
+    .ledger td[data-l]::before { content: attr(data-l) ": "; font-family: var(--hand); color: var(--pencil); font-size: 15px; margin-right: 4px; }
+    .ledger td.inline { display: inline-block; width: auto; margin-right: 10px; }
+    .acts { justify-content: flex-start; margin-top: 6px; }
+    .ledger tr.me-row td { background: transparent; }
+    .ledger tr.me-row { background: #fffaf0; }
+  }
+</style>
+</head>
+<body data-page="quan-tri-nguoi-dung" data-role="admin">
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <main class="main">
+    <header class="topbar" id="topbar"></header>
+
+    <div class="duty-head">
+      <div>
+        <div class="crumb">Bàn quản trị · <span>Người dùng</span></div>
+        <h1 class="h-page"><span class="squiggle">Quản lý người dùng</span></h1>
+        <p class="serif-note">Tìm kiếm, khóa/mở khóa tài khoản và phân quyền.</p>
+      </div>
+      <aside class="duty-slip" aria-label="Phiếu trực">
+        <div class="t">SỔ TRỰC HỆ THỐNG · QUYỂN 01</div>
+        <div>Người trực: <b>Trần Quản Trị</b></div>
+        <div>Ngày: <b>Thứ Năm, 27/11/2026</b></div>
+        <div>Mọi thao tác khóa / đổi vai trò <b>đều vào nhật ký</b></div>
+        <div class="stamp"><span>PTIT<b>QUẢN TRỊ</b>đã trực</span></div>
+      </aside>
+    </div>
+
+    <nav class="index-tabs" aria-label="Các mục quản trị">
+      <a href="quan-tri-thong-ke.html"><span class="no">I.</span> Thống kê</a>
+      <a href="quan-tri-nguoi-dung.html" aria-current="page"><span class="no">II.</span> Người dùng</a>
+      <a href="quan-tri-nhat-ky.html"><span class="no">III.</span> Nhật ký<span class="long"> hệ thống</span></a>
+    </nav>
+
+    <section class="ledger-book" aria-label="Danh sách người dùng">
+      <div class="section-title"><h2 class="h-card">Sổ tài khoản</h2><span class="rule-line"></span><span class="chip">10 dòng / trang · mới tạo trước</span></div>
+
+      <form class="filters" role="search" onsubmit="return false">
+        <div class="field search-field-wrap">
+          <label for="q">Tìm kiếm</label>
+          <div class="search-field">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+            <input class="input" id="q" type="search" placeholder="Tìm theo tên hoặc email…">
+          </div>
+        </div>
+        <div class="field">
+          <label for="st">Lọc trạng thái</label>
+          <select class="select" id="st">
+            <option>Mọi trạng thái</option><option>Hoạt động</option><option>Chờ xác thực</option><option>Đã khóa</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="vt">Lọc vai trò</label>
+          <select class="select" id="vt">
+            <option>Mọi vai trò</option><option>Người dùng</option><option>Quản trị viên</option>
+          </select>
+        </div>
+      </form>
+      <div class="filter-meta"><span>Kết quả tự cập nhật khi bạn gõ hoặc đổi bộ lọc.</span><span>Đang hiện 10 / 312 người dùng.</span></div>
+
+      <table class="ledger" aria-label="Bảng người dùng">
+        <thead><tr><th class="stt">STT</th><th>Người dùng</th><th>Vai trò</th><th>Trạng thái</th><th>Ngày tạo</th><th class="r" style="text-align:right">Thao tác</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="stt">1</td>
+            <td><div class="who"><span class="avatar">HA</span><span><b>Lê Hoàng Anh</b><small>hoanganh@example.com</small></span></div></td>
+            <td class="inline"><span class="chip">Người dùng</span></td>
+            <td class="inline"><span class="rstamp pending">Chờ xác thực</span></td>
+            <td class="date" data-l="Ngày tạo">27/11/2026</td>
+            <td><div class="acts">
+              <button class="btn btn-sm btn-outline" disabled title="Tài khoản chưa xác thực email"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Khóa</button>
+              <button class="btn btn-sm btn-ghost" data-open="dlgRole">Đổi vai trò</button>
+            </div></td>
+          </tr>
+          <tr>
+            <td class="stt">2</td>
+            <td><div class="who"><span class="avatar a2">TL</span><span><b>Phạm Thùy Linh</b><small>thuylinh.pham@example.com</small></span></div></td>
+            <td class="inline"><span class="chip">Người dùng</span></td>
+            <td class="inline"><span class="rstamp active">Hoạt động</span></td>
+            <td class="date" data-l="Ngày tạo">26/11/2026</td>
+            <td><div class="acts">
+              <button class="btn btn-sm btn-danger" data-open="dlgLock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Khóa</button>
+              <button class="btn btn-sm btn-ghost" data-open="dlgRole">Đổi vai trò</button>
+            </div></td>
+          </tr>
+          <tr>
+            <td class="stt">3</td>
+            <td><div class="who"><span class="avatar a3">QH</span><span><b>Đỗ Quang Huy</b><small>huy.dq@example.com</small></span></div></td>
+            <td class="inline"><span class="chip">Người dùng</span></td>
+            <td class="inline"><span class="rstamp active">Hoạt động</span></td>
+            <td class="date" data-l="Ngày tạo">25/11/2026</td>
+            <td><div class="acts">
+              <button class="btn btn-sm btn-danger" data-open="dlgLock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Khóa</button>
+              <button class="btn btn-sm btn-ghost" data-open="dlgRole">Đổi vai trò</button>
+            </div></td>
+          </tr>
+          <tr class="locked-row">
+            <td class="stt">4</td>
+            <td><div class="who"><span class="avatar a4">VK</span><span><b>Vũ Minh Khang</b><small>khang.vm2004@example.com</small></span></div></td>
+            <td class="inline"><span class="chip">Người dùng</span></td>
+            <td class="inline"><span class="rstamp locked">Đã khóa</span></td>
+            <td class="date" data-l="Ngày tạo">24/11/2026</td>
+            <td><div class="acts">
+              <button class="btn btn-sm btn-outline" data-open="dlgUnlock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/></svg>Mở khóa</button>
+              <button class="btn btn-sm btn-ghost" data-open="dlgRole">Đổi vai trò</button>
+            </div></td>
+          </tr>
+          <tr>
+            <td class="stt">5</td>
+            <td><div class="who"><span class="avatar a5">NT</span><span><b>Ngô Thanh Thảo</b><small>thao.nt@example.com</small></span></div></td>
+            <td class="inline"><span class="chip">Người dùng</span></td>
+            <td class="inline"><span class="rstamp active">Hoạt động</span></td>
+            <td class="date" data-l="Ngày tạo">22/11/2026</td>
+            <td><div class="acts">
+              <button class="btn btn-sm btn-danger" data-open="dlgLock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Khóa</button>
+              <button class="btn btn-sm btn-ghost" data-open="dlgRole">Đổi vai trò</button>
+            </div></td>
+          </tr>
+          <tr>
+            <td class="stt">6</td>
+            <td><div class="who"><span class="avatar">BT</span><span><b>Bùi Đức Trung</b><small>trung.bd@example.com</small></span></div></td>
+            <td class="inline"><span class="chip role-admin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 19 6v5.5c0 4.3-3 7.6-7 9-4-1.4-7-4.7-7-9V6z"/></svg>Quản trị</span></td>
+            <td class="inline"><span class="rstamp active">Hoạt động</span></td>
+            <td class="date" data-l="Ngày tạo">20/11/2026</td>
+            <td><div class="acts">
+              <button class="btn btn-sm btn-danger" data-open="dlgLock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Khóa</button>
+              <button class="btn btn-sm btn-ghost" data-open="dlgRole">Đổi vai trò</button>
+            </div></td>
+          </tr>
+          <tr>
+            <td class="stt">7</td>
+            <td><div class="who"><span class="avatar a2">MC</span><span><b>Trịnh Minh Châu</b><small>minhchau.trinh@example.com</small></span></div></td>
+            <td class="inline"><span class="chip">Người dùng</span></td>
+            <td class="inline"><span class="rstamp pending">Chờ xác thực</span></td>
+            <td class="date" data-l="Ngày tạo">19/11/2026</td>
+            <td><div class="acts">
+              <button class="btn btn-sm btn-outline" disabled title="Tài khoản chưa xác thực email"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Khóa</button>
+              <button class="btn btn-sm btn-ghost" data-open="dlgRole">Đổi vai trò</button>
+            </div></td>
+          </tr>
+          <tr class="me-row">
+            <td class="stt">8</td>
+            <td><div class="who"><span class="avatar qt">QT</span><span><b>Trần Quản Trị</b><small>quantri@example.com</small></span></div>
+              <div class="me-note">↳ đây là bạn – không tự khóa hay tự đổi vai trò được</div></td>
+            <td class="inline"><span class="chip role-admin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 19 6v5.5c0 4.3-3 7.6-7 9-4-1.4-7-4.7-7-9V6z"/></svg>Quản trị</span></td>
+            <td class="inline"><span class="rstamp active">Hoạt động</span></td>
+            <td class="date" data-l="Ngày tạo">15/11/2026</td>
+            <td><div class="acts">
+              <button class="btn btn-sm btn-outline" disabled title="Bạn không thể thao tác trên chính tài khoản của mình"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Khóa</button>
+              <button class="btn btn-sm btn-ghost" disabled title="Bạn không thể thao tác trên chính tài khoản của mình">Đổi vai trò</button>
+            </div></td>
+          </tr>
+          <tr class="locked-row">
+            <td class="stt">9</td>
+            <td><div class="who"><span class="avatar a3">ĐN</span><span><b>Hà Đức Nam</b><small>nam.hd98@example.com</small></span></div></td>
+            <td class="inline"><span class="chip">Người dùng</span></td>
+            <td class="inline"><span class="rstamp locked">Đã khóa</span></td>
+            <td class="date" data-l="Ngày tạo">12/11/2026</td>
+            <td><div class="acts">
+              <button class="btn btn-sm btn-outline" data-open="dlgUnlock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/></svg>Mở khóa</button>
+              <button class="btn btn-sm btn-ghost" data-open="dlgRole">Đổi vai trò</button>
+            </div></td>
+          </tr>
+          <tr>
+            <td class="stt">10</td>
+            <td><div class="who"><span class="avatar">MD</span><span><b>Nguyễn Mạnh Dũng</b><small>user@nutrivision.ai</small></span></div></td>
+            <td class="inline"><span class="chip">Người dùng</span></td>
+            <td class="inline"><span class="rstamp active">Hoạt động</span></td>
+            <td class="date" data-l="Ngày tạo">10/11/2026</td>
+            <td><div class="acts">
+              <button class="btn btn-sm btn-danger" data-open="dlgLock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Khóa</button>
+              <button class="btn btn-sm btn-ghost" data-open="dlgRole">Đổi vai trò</button>
+            </div></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="pager" role="navigation" aria-label="Phân trang">
+        <span class="small muted">Tổng <b class="num" style="color:var(--ink)">312</b> bản ghi</span>
+        <div class="pg">
+          <button class="btn btn-sm btn-outline" disabled>‹ Trước</button>
+          <span class="hand">Trang 1 / 32</span>
+          <button class="btn btn-sm btn-outline">Sau ›</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="aside-notes">
+      <article class="sticky pink privacy-note"><span class="pin"></span>
+        <h4>🔐 Quyền riêng tư</h4>
+        Quản trị viên <b>không xem bữa ăn, ảnh hay hồ sơ</b> của người dùng – sổ này chỉ có tên, email, vai trò, trạng thái và ngày tạo.
+      </article>
+      <article class="sticky" style="transform:rotate(1deg)"><span class="pin"></span>
+        <h4>Khóa thì sao?</h4>
+        <span class="small">Người bị khóa bị đăng xuất ngay trên mọi thiết bị. Mở khóa: nếu chưa xác thực email thì trở về <b>Chờ xác thực</b>, đồng thời xóa số lần đăng nhập sai.</span>
+      </article>
+      <article class="sticky blue" style="transform:rotate(-.8deg)"><span class="pin"></span>
+        <h4>Không tự khóa mình</h4>
+        <span class="small">Bạn không thể khóa hay đổi vai trò cho chính tài khoản của mình. Tài khoản chưa xác thực email thì chưa khóa được.</span>
+      </article>
+    </div>
+
+    <footer class="signature" id="signature"></footer>
+  </main>
+</div>
+<nav class="bottom-nav" id="bottomNav"></nav>
+
+<!-- hộp thoại: khóa -->
+<div class="dialog-backdrop" id="dlgLock" role="alertdialog" aria-modal="true" aria-labelledby="lockT" aria-describedby="lockD">
+  <div class="card dialog">
+    <span class="tape red"></span>
+    <h2 class="h-card" id="lockT">Khóa tài khoản?</h2>
+    <p id="lockD" class="mt-2"><b>thuylinh.pham@example.com</b> sẽ bị đăng xuất và không thể đăng nhập cho tới khi được mở khóa.</p>
+    <p class="serif-note small">Thao tác này sẽ được ghi vào nhật ký hệ thống.</p>
+    <div class="row end mt-2">
+      <button class="btn btn-ghost" data-close>Hủy</button>
+      <button class="btn btn-red" data-close data-toast="Đã khóa tài khoản">Xác nhận</button>
+    </div>
+  </div>
+</div>
+<!-- hộp thoại: mở khóa -->
+<div class="dialog-backdrop" id="dlgUnlock" role="alertdialog" aria-modal="true" aria-labelledby="unlockT">
+  <div class="card dialog">
+    <span class="tape green"></span>
+    <h2 class="h-card" id="unlockT">Mở khóa tài khoản?</h2>
+    <p class="mt-2"><b>khang.vm2004@example.com</b> sẽ có thể đăng nhập trở lại.</p>
+    <p class="serif-note small">Nếu email chưa xác thực, tài khoản sẽ về trạng thái Chờ xác thực.</p>
+    <div class="row end mt-2">
+      <button class="btn btn-ghost" data-close>Hủy</button>
+      <button class="btn btn-primary" data-close data-toast="Đã mở khóa tài khoản">Xác nhận</button>
+    </div>
+  </div>
+</div>
+<!-- hộp thoại: đổi vai trò -->
+<div class="dialog-backdrop" id="dlgRole" role="dialog" aria-modal="true" aria-labelledby="roleT">
+  <div class="card dialog">
+    <span class="tape"></span>
+    <h2 class="h-card" id="roleT">Đổi vai trò</h2>
+    <p class="small muted mt-1">Phạm Thùy Linh (thuylinh.pham@example.com)</p>
+    <div class="field mt-2">
+      <label for="newRole">Vai trò mới</label>
+      <select class="select" id="newRole"><option>Người dùng</option><option selected>Quản trị viên</option></select>
+      <span class="hint">Vai trò hiện tại: Người dùng. Người này sẽ phải đăng nhập lại để nhận quyền mới.</span>
+    </div>
+    <div class="row end mt-3">
+      <button class="btn btn-ghost" data-close>Hủy</button>
+      <button class="btn btn-primary" data-close data-toast="Đã đổi vai trò">Lưu vai trò</button>
+    </div>
+  </div>
+</div>
+<script src="assets/app.js"></script>
+</body>
+</html>

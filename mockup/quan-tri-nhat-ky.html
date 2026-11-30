@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nhật ký hệ thống · Quản trị NutriVision</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Lora:ital,wght@1,400;1,500&family=Pangolin&display=swap&subset=vietnamese" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  /* ===== phần chung "sổ trực" quản trị (lặp lại ở 3 trang quản trị) ===== */
+  .duty-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 18px; align-items: end; margin: 6px 0 0; }
+  .duty-head p { margin: 6px 0 0; max-width: 640px; }
+  .duty-slip {
+    position: relative; background: var(--sheet); border: 1.5px solid var(--rule); border-radius: 4px;
+    padding: 10px 58px 10px 16px; font-size: 13px; color: var(--ink-2); min-width: 290px;
+    background-image: repeating-linear-gradient(0deg, transparent 0 25px, #dfe6f1 25px 26px);
+    box-shadow: var(--shadow);
+  }
+  .duty-slip .t { font-family: var(--hand); font-size: 17px; color: var(--ptit); letter-spacing: .5px; line-height: 26px; }
+  .duty-slip div { line-height: 26px; }
+  .duty-slip b { color: var(--ink); }
+  .duty-slip .stamp { position: absolute; right: -4px; top: -22px; width: 74px; height: 74px; font-size: 10px; background: rgba(255,253,248,.7); }
+  .duty-slip .stamp b { font-size: 12.5px; }
+
+  /* nhãn chia mục kiểu sổ (index tabs) – cũng là điều hướng quản trị trên điện thoại */
+  .index-tabs { display: flex; gap: 4px; margin: 22px 0 0; padding-left: 10px; overflow-x: auto; scrollbar-width: none; }
+  .index-tabs a {
+    flex: none; position: relative; text-decoration: none; color: var(--ink-2); font-weight: 600; font-size: 14px;
+    padding: 8px 18px 9px; border: 1.5px solid var(--rule); border-bottom: 0; border-radius: 10px 10px 0 0;
+    background: var(--paper-2); display: inline-flex; align-items: center; gap: 8px;
+  }
+  .index-tabs a .no { font-family: var(--hand); color: var(--pencil); font-size: 15px; }
+  .index-tabs a[aria-current="page"] { background: var(--sheet); color: var(--ink); border-top: 3px solid var(--ptit); padding-top: 7px; z-index: 1; margin-bottom: -1.5px; }
+  .index-tabs a[aria-current="page"] .no { color: var(--ptit); }
+  .ledger-book {
+    position: relative; background: var(--sheet); border: 1.5px solid var(--rule); border-radius: 4px 14px 14px 14px;
+    box-shadow: var(--shadow); padding: 22px 24px 24px;
+  }
+  /* đường chỉ đỏ kép ở lề trái như sổ kế toán */
+  .ledger-book::before { content: ""; position: absolute; top: 0; bottom: 0; left: 8px; width: 5px; border-left: 1.5px solid rgba(200,16,46,.45); border-right: 1.5px solid rgba(200,16,46,.45); }
+  .ledger-book > * { position: relative; }
+  .section-title { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin: 0 0 12px; }
+  .section-title .h-card { font-size: 21px; }
+  .section-title.mt-3 { margin-top: 26px; }
+  .section-title .rule-line { flex: 1; border-bottom: 1.5px dashed var(--rule); min-width: 40px; transform: translateY(-4px); }
+
+  /* con dấu chữ nhật nhỏ trong bảng */
+  .rstamp {
+    display: inline-block; font-family: var(--hand); font-size: 13.5px; letter-spacing: .6px; text-transform: uppercase; line-height: 1;
+    padding: 5px 8px 4px; border: 2px solid currentColor; border-radius: 4px; outline: 1px solid currentColor; outline-offset: 2px;
+    transform: rotate(-3deg); opacity: .88; mix-blend-mode: multiply; white-space: nowrap; margin: 3px;
+  }
+  .rstamp.active { color: var(--leaf); }
+  .rstamp.pending { color: #a07400; transform: rotate(2deg); border-style: dashed; }
+  .rstamp.locked { color: var(--ptit); transform: rotate(-5deg); }
+
+  .privacy-note { font-size: 13.5px; }
+  .privacy-note h4 { display: flex; gap: 6px; align-items: center; }
+
+  .pager { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 16px; padding-top: 14px; border-top: 2px solid var(--ink); }
+  .pager .pg { display: flex; align-items: center; gap: 10px; }
+  .pager .pg .hand { font-size: 17px; }
+  .btn[disabled], .btn[aria-disabled="true"] { opacity: .42; cursor: not-allowed; box-shadow: none; }
+
+  /* app.js không dựng thanh dưới cho admin → ẩn thanh rỗng trên điện thoại */
+  .bottom-nav:empty { display: none !important; }
+  .err-state { text-align: center; display: grid; justify-items: center; gap: 8px; padding: 18px; }
+  .err-state svg { width: 64px; height: 64px; }
+
+  @media (max-width: 920px) {
+    .duty-head { grid-template-columns: 1fr; }
+    .duty-slip { min-width: 0; }
+    .duty-slip .stamp { right: 6px; top: -14px; width: 62px; height: 62px; }
+    .ledger-book { padding: 18px 14px 18px 22px; border-radius: 4px 12px 12px 12px; }
+    .ledger-book::before { left: 6px; }
+    .index-tabs { padding-left: 0; }
+    .index-tabs a { padding: 8px 12px 9px; font-size: 13.5px; }
+  }
+  @media (max-width: 520px) { .index-tabs .long { display: none; } .index-tabs a { padding: 8px 11px 9px; } }
+
+  /* ===== riêng trang nhật ký ===== */
+  .filters { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, .8fr) minmax(0, .8fr) minmax(0, 1.4fr); gap: 12px 14px; align-items: start; }
+  .filters .input, .filters .select { min-width: 0; }
+  .mono { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+  .filter-meta { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 12px 0 0; font-size: 13px; color: var(--pencil); }
+
+  /* trang sổ trực: giấy kẻ dòng + lề đỏ */
+  .duty-log { margin-top: 18px; padding: 6px 18px 12px 70px; border-radius: 4px; border: 1.5px solid var(--rule); position: relative; }
+  .log { width: 100%; border-collapse: collapse; font-size: 13.8px; }
+  .log td, .log th { box-sizing: border-box; }
+  .log th { text-align: left; font-family: var(--hand); font-weight: 400; font-size: 16px; color: var(--ink-2); padding: 10px 10px 6px; border-bottom: 2px solid var(--ink); }
+  .log td { padding: 7px 8px; border-bottom: 1px solid rgba(207,196,230,.0); vertical-align: top; line-height: 1.45; }
+  .log tbody tr:not(.day):hover td { background: rgba(255, 244, 207, .55); }
+  .log tr.day td { padding: 16px 10px 4px; border-bottom: 0; }
+  .log .dl { font-family: var(--hand); font-size: 20px; color: var(--ptit); }
+  .log .dl::before { content: "— "; } .log .dl::after { content: " —"; }
+  .log td.time { font-family: var(--hand); font-size: 16px; white-space: nowrap; color: var(--ink); }
+  .log td.act-col { min-width: 222px; }
+  .actor { font-size: 13px; overflow-wrap: anywhere; color: var(--ink-2); }
+  .actor.sys { font-family: var(--hand); font-size: 15.5px; color: var(--pencil); }
+  .chip.code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 11.5px; letter-spacing: .2px; border-radius: 6px; padding: 3px 8px; }
+  .chip.phu { font-weight: 600; }
+  .log .obj { display: block; font-size: 12.5px; color: var(--pencil); margin: 3px 0 0 2px; }
+  .log .obj::before { content: "↳ "; }
+  .log td.ip { font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: var(--pencil); white-space: nowrap; }
+  .trunc { display: inline-block; max-width: 260px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; vertical-align: top; font-family: var(--serif); font-style: italic; color: #5d4c30; }
+  .readonly-tag { position: absolute; right: 18px; top: -14px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 12.5px; color: var(--pencil); margin-top: 12px; }
+  .aside-notes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; margin-top: 30px; align-items: start; }
+  .sk-row { height: 30px; margin: 9px 0; }
+
+  @media (max-width: 1280px) { .trunc { max-width: 190px; } .log td.ip { display: none; } .log th.ip { display: none; } }
+  @media (max-width: 1180px) {
+    .log thead { display: none; }
+    .log, .log tbody, .log tr, .log td { display: block; width: 100%; }
+    .log tr { padding: 8px 0 10px; border-bottom: 1.5px dashed var(--grid-strong); }
+    .log tr.day { border-bottom: 0; }
+    .log td { padding: 2px 0; }
+    .log td.act-col { min-width: 0; }
+    .log td.time, .log td.inline { display: inline-block; width: auto; margin-right: 8px; }
+    .log td.ip { display: inline-block; width: auto; }
+    .log .obj { display: inline; margin-left: 6px; }
+    .log td[data-l]:not(.time)::before { content: attr(data-l) ": "; font-family: var(--hand); color: var(--pencil); font-size: 14px; }
+    .trunc { max-width: 100%; white-space: normal; }
+  }
+  @media (max-width: 1180px) { .filters { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .aside-notes { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 920px) {
+    .aside-notes { grid-template-columns: 1fr; }
+    .duty-log { padding: 4px 12px 10px 44px; }
+    .readonly-tag { right: 8px; }
+  }
+  @media (max-width: 520px) { .filters { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .filters .wide { grid-column: 1 / -1; } }
+</style>
+</head>
+<body data-page="quan-tri-nhat-ky" data-role="admin">
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <main class="main">
+    <header class="topbar" id="topbar"></header>
+
+    <div class="duty-head">
+      <div>
+        <div class="crumb">Bàn quản trị · <span>Nhật ký hệ thống</span></div>
+        <h1 class="h-page"><span class="squiggle">Nhật ký hệ thống</span></h1>
+        <p class="serif-note">Theo dõi các hành động quan trọng của người dùng và quản trị viên.</p>
+      </div>
+      <aside class="duty-slip" aria-label="Phiếu trực">
+        <div class="t">SỔ TRỰC HỆ THỐNG · QUYỂN 01</div>
+        <div>Người trực: <b>Trần Quản Trị</b></div>
+        <div>Ngày: <b>Thứ Năm, 27/11/2026</b></div>
+        <div>Sổ <b>chỉ đọc</b> – không sửa, không xóa dòng nào</div>
+        <div class="stamp"><span>PTIT<b>QUẢN TRỊ</b>đã trực</span></div>
+      </aside>
+    </div>
+
+    <nav class="index-tabs" aria-label="Các mục quản trị">
+      <a href="quan-tri-thong-ke.html"><span class="no">I.</span> Thống kê</a>
+      <a href="quan-tri-nguoi-dung.html"><span class="no">II.</span> Người dùng</a>
+      <a href="quan-tri-nhat-ky.html" aria-current="page"><span class="no">III.</span> Nhật ký<span class="long"> hệ thống</span></a>
+    </nav>
+
+    <section class="ledger-book" aria-label="Nhật ký hệ thống">
+      <div class="section-title"><h2 class="h-card">Bộ lọc sổ trực</h2><span class="rule-line"></span><span class="chip">30 dòng / trang · mới nhất trước</span></div>
+      <form class="filters" role="search" onsubmit="return false">
+        <div class="field wide">
+          <label for="loai">Loại hành động</label>
+          <select class="select mono" id="loai">
+            <option>Mọi loại hành động</option>
+            <option>ADMIN_DOI_VAI_TRO</option><option>ADMIN_KHOA_TAI_KHOAN</option><option>ADMIN_MO_KHOA_TAI_KHOAN</option>
+            <option>CAP_NHAT_HO_SO</option><option>DANG_KY</option><option>DANG_NHAP</option><option>DANG_NHAP_THAT_BAI</option>
+            <option>DANG_XUAT</option><option>DAT_LAI_MAT_KHAU</option><option>DOI_MAT_KHAU</option><option>GHI_CAN_NANG</option>
+            <option>KHOA_TAM_THOI</option><option>NHAN_DIEN_AI</option><option>QUEN_MAT_KHAU</option><option>SUA_BUA_AN</option>
+            <option>XAC_NHAN_BUA_AN</option><option>XAC_THUC_EMAIL</option><option>XOA_BUA_AN</option>
+          </select>
+          <span class="hint">Xếp theo bảng chữ cái.</span>
+        </div>
+        <div class="field">
+          <label for="from">Từ ngày</label>
+          <input class="input" id="from" type="date">
+        </div>
+        <div class="field">
+          <label for="to">Đến ngày</label>
+          <input class="input" id="to" type="date">
+        </div>
+        <div class="field wide">
+          <label for="uid">Mã người dùng</label>
+          <input class="input mono" id="uid" placeholder="vd. 3f2b8c1e-7a4d-4c1b-9e2f-0a6d5b8c9e10">
+          <span class="hint">Dán mã của người thực hiện để chỉ xem thao tác của họ.</span>
+        </div>
+      </form>
+      <div class="filter-meta"><span>“Đến ngày” tính trọn cả ngày.</span><span>Không có bộ lọc nào đang bật.</span></div>
+
+      <div class="notebook punched duty-log">
+        <span class="chip bad readonly-tag">✎ chỉ đọc</span>
+        <table class="log" aria-label="Bảng nhật ký hệ thống">
+          <thead><tr><th>Thời gian</th><th>Người thực hiện</th><th>Hành động <span class="tiny muted">/ đối tượng</span></th><th>Chi tiết</th><th class="ip">IP</th></tr></thead>
+          <tbody>
+          <tr class="day"><td colspan="5"><span class="dl">Thứ Năm · 27/11/2026</span> <span class="serif-note small">hôm nay</span></td></tr>
+          <tr><td class="time" data-l="Thời gian">27/11/2026 16:42</td><td class="act-col"><span class="actor">quantri@example.com</span></td><td class="inline"><span class="chip bad code">ADMIN_KHOA_TAI_KHOAN</span><span class="obj">NguoiDung</span></td><td class="det"><span class="trunc" title="Khóa tài khoản khang.vm2004@example.com. Lý do: (không nêu)">Khóa tài khoản khang.vm2004@example.com. Lý do: (không nêu)</span></td><td class="ip" data-l="IP">113.190.42.18</td></tr>
+          <tr><td class="time" data-l="Thời gian">27/11/2026 16:40</td><td class="act-col"><span class="actor">quantri@example.com</span></td><td class="inline"><span class="chip info code">DANG_NHAP</span><span class="obj">NguoiDung</span></td><td class="det"><span class="trunc" title="Đăng nhập thành công">Đăng nhập thành công</span></td><td class="ip" data-l="IP">113.190.42.18</td></tr>
+          <tr><td class="time" data-l="Thời gian">27/11/2026 16:31</td><td class="act-col"><span class="actor">user@nutrivision.ai</span></td><td class="inline"><span class="chip ok code">XAC_NHAN_BUA_AN</span><span class="obj">BuaAn</span></td><td class="det"><span class="trunc" title="Xác nhận bữa ăn gồm 2 món">Xác nhận bữa ăn gồm 2 món</span></td><td class="ip" data-l="IP">14.232.88.140</td></tr>
+          <tr><td class="time" data-l="Thời gian">27/11/2026 16:30</td><td class="act-col"><span class="actor">user@nutrivision.ai</span></td><td class="inline"><span class="chip ai code">NHAN_DIEN_AI</span><span class="obj">LichSuNhanDienAI</span></td><td class="det"><span class="trunc" title="Nhận diện ảnh: 2 món, 4.612 ms">Nhận diện ảnh: 2 món, 4.612 ms</span></td><td class="ip" data-l="IP">14.232.88.140</td></tr>
+          <tr><td class="time" data-l="Thời gian">27/11/2026 15:58</td><td class="act-col"><span class="actor sys">⚙ Hệ thống</span></td><td class="inline"><span class="chip warn code">KHOA_TAM_THOI</span><span class="obj">NguoiDung</span></td><td class="det"><span class="trunc" title="Khóa tạm 15 phút do đăng nhập sai 5 lần liên tiếp">Khóa tạm 15 phút do đăng nhập sai 5 lần liên tiếp</span></td><td class="ip" data-l="IP">27.72.101.9</td></tr>
+          <tr><td class="time" data-l="Thời gian">27/11/2026 15:57</td><td class="act-col"><span class="actor sys">⚙ Hệ thống</span></td><td class="inline"><span class="chip warn code">DANG_NHAP_THAT_BAI</span><span class="obj">–</span></td><td class="det"><span class="trunc" title="Sai mật khẩu cho minhchau.trinh@example.com (lần 5)">Sai mật khẩu cho minhchau.trinh@example.com (lần 5)</span></td><td class="ip" data-l="IP">27.72.101.9</td></tr>
+          <tr><td class="time" data-l="Thời gian">27/11/2026 15:20</td><td class="act-col"><span class="actor">trung.bd@example.com</span></td><td class="inline"><span class="chip bad code">ADMIN_DOI_VAI_TRO</span><span class="obj">NguoiDung</span></td><td class="det"><span class="trunc" title="Đổi vai trò huy.dq@example.com: ADMIN → USER">Đổi vai trò huy.dq@example.com: ADMIN → USER</span></td><td class="ip" data-l="IP">203.162.10.77</td></tr>
+          <tr><td class="time" data-l="Thời gian">27/11/2026 14:05</td><td class="act-col"><span class="actor">thao.nt@example.com</span></td><td class="inline"><span class="chip phu code">GHI_CAN_NANG</span><span class="obj">CanNang</span></td><td class="det"><span class="trunc" title="Ghi cân nặng mới">Ghi cân nặng mới</span></td><td class="ip" data-l="IP">–</td></tr>
+          <tr><td class="time" data-l="Thời gian">27/11/2026 12:09</td><td class="act-col"><span class="actor">user@nutrivision.ai</span></td><td class="inline"><span class="chip ok code">SUA_BUA_AN</span><span class="obj">BuaAn</span></td><td class="det"><span class="trunc" title="Sửa khẩu phần 1 món trước khi xác nhận lại">Sửa khẩu phần 1 món trước khi xác nhận lại</span></td><td class="ip" data-l="IP">14.232.88.140</td></tr>
+          <tr><td class="time" data-l="Thời gian">27/11/2026 11:47</td><td class="act-col"><span class="actor">hoanganh@example.com</span></td><td class="inline"><span class="chip info code">DANG_KY</span><span class="obj">NguoiDung</span></td><td class="det"><span class="trunc" title="Đăng ký tài khoản mới, chờ xác thực email">Đăng ký tài khoản mới, chờ xác thực email</span></td><td class="ip" data-l="IP">113.185.4.201</td></tr>
+          <tr><td class="time" data-l="Thời gian">27/11/2026 10:15</td><td class="act-col"><span class="actor">thuylinh.pham@example.com</span></td><td class="inline"><span class="chip phu code">CAP_NHAT_HO_SO</span><span class="obj">HoSoSucKhoe</span></td><td class="det"><span class="trunc" title="Cập nhật hồ sơ sức khỏe và mục tiêu năng lượng">Cập nhật hồ sơ sức khỏe và mục tiêu năng lượng</span></td><td class="ip" data-l="IP">171.244.9.33</td></tr>
+          <tr><td class="time" data-l="Thời gian">27/11/2026 09:02</td><td class="act-col"><span class="actor">huy.dq@example.com</span></td><td class="inline"><span class="chip info code">DOI_MAT_KHAU</span><span class="obj">NguoiDung</span></td><td class="det"><span class="muted">–</span></td><td class="ip" data-l="IP">14.177.60.5</td></tr>
+          <tr class="day"><td colspan="5"><span class="dl">Thứ Tư · 26/11/2026</span> <span class="serif-note small"></span></td></tr>
+          <tr><td class="time" data-l="Thời gian">26/11/2026 22:14</td><td class="act-col"><span class="actor">thuylinh.pham@example.com</span></td><td class="inline"><span class="chip info code">XAC_THUC_EMAIL</span><span class="obj">NguoiDung</span></td><td class="det"><span class="trunc" title="Xác thực email thành công">Xác thực email thành công</span></td><td class="ip" data-l="IP">171.244.9.33</td></tr>
+          <tr><td class="time" data-l="Thời gian">26/11/2026 21:55</td><td class="act-col"><span class="actor">huy.dq@example.com</span></td><td class="inline"><span class="chip info code">DAT_LAI_MAT_KHAU</span><span class="obj">NguoiDung</span></td><td class="det"><span class="trunc" title="Đặt lại mật khẩu bằng liên kết email">Đặt lại mật khẩu bằng liên kết email</span></td><td class="ip" data-l="IP">14.177.60.5</td></tr>
+          <tr><td class="time" data-l="Thời gian">26/11/2026 21:50</td><td class="act-col"><span class="actor sys">⚙ Hệ thống</span></td><td class="inline"><span class="chip info code">QUEN_MAT_KHAU</span><span class="obj">NguoiDung</span></td><td class="det"><span class="trunc" title="Gửi email đặt lại mật khẩu tới huy.dq@example.com">Gửi email đặt lại mật khẩu tới huy.dq@example.com</span></td><td class="ip" data-l="IP">14.177.60.5</td></tr>
+          <tr><td class="time" data-l="Thời gian">26/11/2026 20:03</td><td class="act-col"><span class="actor">user@nutrivision.ai</span></td><td class="inline"><span class="chip ok code">XOA_BUA_AN</span><span class="obj">BuaAn</span></td><td class="det"><span class="trunc" title="Xóa một bữa ăn đã xác nhận">Xóa một bữa ăn đã xác nhận</span></td><td class="ip" data-l="IP">14.232.88.140</td></tr>
+          <tr><td class="time" data-l="Thời gian">26/11/2026 19:40</td><td class="act-col"><span class="actor">user@nutrivision.ai</span></td><td class="inline"><span class="chip info code">DANG_XUAT</span><span class="obj">TokenLamMoi</span></td><td class="det"><span class="muted">–</span></td><td class="ip" data-l="IP">14.232.88.140</td></tr>
+          <tr><td class="time" data-l="Thời gian">26/11/2026 18:12</td><td class="act-col"><span class="actor">quantri@example.com</span></td><td class="inline"><span class="chip bad code">ADMIN_MO_KHOA_TAI_KHOAN</span><span class="obj">NguoiDung</span></td><td class="det"><span class="trunc" title="Mở khóa tài khoản minhchau.trinh@example.com">Mở khóa tài khoản minhchau.trinh@example.com</span></td><td class="ip" data-l="IP">113.190.42.18</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="legend">
+        <span>Màu nhãn:</span><span class="chip info code">tài khoản</span><span class="chip warn code">cảnh báo đăng nhập</span><span class="chip ok code">bữa ăn</span><span class="chip ai code">AI</span><span class="chip phu code">hồ sơ · cân nặng</span><span class="chip bad code">quản trị</span>
+      </div>
+
+      <div class="pager" role="navigation" aria-label="Phân trang">
+        <span class="small muted">Tổng <b class="num" style="color:var(--ink)">4.826</b> bản ghi</span>
+        <div class="pg">
+          <button class="btn btn-sm btn-outline" disabled>‹ Trước</button>
+          <span class="hand">Trang 1 / 161</span>
+          <button class="btn btn-sm btn-outline">Sau ›</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="aside-notes">
+      <article class="sticky pink privacy-note"><span class="pin"></span>
+        <h4>🔐 Quyền riêng tư</h4>
+        Quản trị viên không xem bữa ăn hay ảnh của người dùng. Sổ trực chỉ ghi <i>ai làm gì, lúc nào</i> – không chép nội dung món ăn.
+      </article>
+      <article class="sticky" style="transform:rotate(1deg)"><span class="pin"></span>
+        <h4>“Hệ thống” là ai?</h4>
+        <span class="small">Dòng không có người thực hiện (chưa đăng nhập, khóa tạm tự động…) được ghi là <b>Hệ thống</b>.</span>
+      </article>
+      <article class="sticky blue" style="transform:rotate(-.8deg)"><span class="pin"></span>
+        <h4>Chi tiết bị cắt?</h4>
+        <span class="small">Rê chuột lên dòng chữ nghiêng để xem đầy đủ.</span>
+      </article>
+    </div>
+
+    <footer class="signature" id="signature"></footer>
+  </main>
+</div>
+<nav class="bottom-nav" id="bottomNav"></nav>
+<script src="assets/app.js"></script>
+</body>
+</html>

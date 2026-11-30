@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thống kê hệ thống · Quản trị NutriVision</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Lora:ital,wght@1,400;1,500&family=Pangolin&display=swap&subset=vietnamese" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  /* ===== phần chung "sổ trực" quản trị (lặp lại ở 3 trang quản trị) ===== */
+  .duty-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 18px; align-items: end; margin: 6px 0 0; }
+  .duty-head p { margin: 6px 0 0; max-width: 640px; }
+  .duty-slip {
+    position: relative; background: var(--sheet); border: 1.5px solid var(--rule); border-radius: 4px;
+    padding: 10px 58px 10px 16px; font-size: 13px; color: var(--ink-2); min-width: 290px;
+    background-image: repeating-linear-gradient(0deg, transparent 0 25px, #dfe6f1 25px 26px);
+    box-shadow: var(--shadow);
+  }
+  .duty-slip .t { font-family: var(--hand); font-size: 17px; color: var(--ptit); letter-spacing: .5px; line-height: 26px; }
+  .duty-slip div { line-height: 26px; }
+  .duty-slip b { color: var(--ink); }
+  .duty-slip .stamp { position: absolute; right: -4px; top: -22px; width: 74px; height: 74px; font-size: 10px; background: rgba(255,253,248,.7); }
+  .duty-slip .stamp b { font-size: 12.5px; }
+
+  /* nhãn chia mục kiểu sổ (index tabs) – cũng là điều hướng quản trị trên điện thoại */
+  .index-tabs { display: flex; gap: 4px; margin: 22px 0 0; padding-left: 10px; overflow-x: auto; scrollbar-width: none; }
+  .index-tabs a {
+    flex: none; position: relative; text-decoration: none; color: var(--ink-2); font-weight: 600; font-size: 14px;
+    padding: 8px 18px 9px; border: 1.5px solid var(--rule); border-bottom: 0; border-radius: 10px 10px 0 0;
+    background: var(--paper-2); display: inline-flex; align-items: center; gap: 8px;
+  }
+  .index-tabs a .no { font-family: var(--hand); color: var(--pencil); font-size: 15px; }
+  .index-tabs a[aria-current="page"] { background: var(--sheet); color: var(--ink); border-top: 3px solid var(--ptit); padding-top: 7px; z-index: 1; margin-bottom: -1.5px; }
+  .index-tabs a[aria-current="page"] .no { color: var(--ptit); }
+  .ledger-book {
+    position: relative; background: var(--sheet); border: 1.5px solid var(--rule); border-radius: 4px 14px 14px 14px;
+    box-shadow: var(--shadow); padding: 22px 24px 24px;
+  }
+  /* đường chỉ đỏ kép ở lề trái như sổ kế toán */
+  .ledger-book::before { content: ""; position: absolute; top: 0; bottom: 0; left: 8px; width: 5px; border-left: 1.5px solid rgba(200,16,46,.45); border-right: 1.5px solid rgba(200,16,46,.45); }
+  .ledger-book > * { position: relative; }
+  .section-title { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin: 0 0 12px; }
+  .section-title .h-card { font-size: 21px; }
+  .section-title.mt-3 { margin-top: 26px; }
+  .section-title .rule-line { flex: 1; border-bottom: 1.5px dashed var(--rule); min-width: 40px; transform: translateY(-4px); }
+
+  /* con dấu chữ nhật nhỏ trong bảng */
+  .rstamp {
+    display: inline-block; font-family: var(--hand); font-size: 13.5px; letter-spacing: .6px; text-transform: uppercase; line-height: 1;
+    padding: 5px 8px 4px; border: 2px solid currentColor; border-radius: 4px; outline: 1px solid currentColor; outline-offset: 2px;
+    transform: rotate(-3deg); opacity: .88; mix-blend-mode: multiply; white-space: nowrap; margin: 3px;
+  }
+  .rstamp.active { color: var(--leaf); }
+  .rstamp.pending { color: #a07400; transform: rotate(2deg); border-style: dashed; }
+  .rstamp.locked { color: var(--ptit); transform: rotate(-5deg); }
+
+  .privacy-note { font-size: 13.5px; }
+  .privacy-note h4 { display: flex; gap: 6px; align-items: center; }
+
+  .pager { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 16px; padding-top: 14px; border-top: 2px solid var(--ink); }
+  .pager .pg { display: flex; align-items: center; gap: 10px; }
+  .pager .pg .hand { font-size: 17px; }
+  .btn[disabled], .btn[aria-disabled="true"] { opacity: .42; cursor: not-allowed; box-shadow: none; }
+
+  /* app.js không dựng thanh dưới cho admin → ẩn thanh rỗng trên điện thoại */
+  .bottom-nav:empty { display: none !important; }
+  .err-state { text-align: center; display: grid; justify-items: center; gap: 8px; padding: 18px; }
+  .err-state svg { width: 64px; height: 64px; }
+
+  @media (max-width: 920px) {
+    .duty-head { grid-template-columns: 1fr; }
+    .duty-slip { min-width: 0; }
+    .duty-slip .stamp { right: 6px; top: -14px; width: 62px; height: 62px; }
+    .ledger-book { padding: 18px 14px 18px 22px; border-radius: 4px 12px 12px 12px; }
+    .ledger-book::before { left: 6px; }
+    .index-tabs { padding-left: 0; }
+    .index-tabs a { padding: 8px 12px 9px; font-size: 13.5px; }
+  }
+  @media (max-width: 520px) { .index-tabs .long { display: none; } .index-tabs a { padding: 8px 11px 9px; } }
+
+  /* ===== riêng trang thống kê ===== */
+  .tally-group { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1.5px solid var(--ink-2); border-radius: 4px; background: #fff; }
+  .tally { position: relative; padding: 14px 16px 14px; border-right: 1.5px dashed var(--rule); min-width: 0; }
+  .tally:last-child { border-right: 0; }
+  .tally .lab { font-family: var(--hand); font-size: 17px; color: var(--ink-2); display: flex; align-items: center; gap: 7px; }
+  .tally .lab .ic { width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center; font-size: 13px; }
+  .tally .big-num { margin: 6px 0 4px; font-size: 42px; }
+  .tally .big-num small { font-family: var(--sans); font-size: 15px; color: var(--pencil); margin-left: 3px; }
+  .tally .hint { font-size: 12.5px; color: var(--pencil); }
+  .tally .code { position: absolute; right: 10px; top: 10px; font-size: 10.5px; color: #b5ac9c; font-family: ui-monospace, Consolas, monospace; }
+  .tally.red .big-num { color: var(--ptit); }
+  .tally.green .big-num { color: var(--leaf-deep); }
+  .tally.blue .big-num { color: #23638f; }
+  .group-cap { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; font-size: 13.5px; }
+  .group-cap .chip { font-size: 12px; }
+  .chart-card svg { display: block; width: 100%; height: auto; }
+  .chart-card .leg { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12.5px; color: var(--pencil); margin-top: 6px; }
+  .chart-card .leg i { display: inline-block; width: 14px; height: 10px; border-radius: 2px; border: 1.5px solid var(--ink); vertical-align: -1px; margin-right: 5px; }
+  .charts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; }
+  .charts .wide { grid-column: 1 / -1; }
+  .charts > *, .side-notes > * { min-width: 0; }
+  .side-notes { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr); gap: 22px; align-items: start; }
+  .sk-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .sk-grid .skeleton { height: 104px; }
+  @media (max-width: 1180px) {
+    .tally-group { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tally:nth-child(2) { border-right: 0; }
+    .tally:nth-child(-n+2) { border-bottom: 1.5px dashed var(--rule); }
+    .side-notes { grid-template-columns: 1fr 1fr; }
+    .side-notes .sticky:first-child { grid-column: 1 / -1; }
+  }
+  .chart-scroll { overflow-x: auto; }
+  .m-only { display: none; }
+  @media (max-width: 920px) {
+    .chart-scroll svg { min-width: 820px; }
+    .m-only { display: block; }
+    .charts, .side-notes { grid-template-columns: minmax(0, 1fr); }
+    .sk-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 520px) {
+    .tally { padding: 12px 10px; }
+    .tally .big-num { font-size: 32px; }
+    .tally .lab { font-size: 15px; }
+    .section-title .rule-line { display: none; }
+  }
+</style>
+</head>
+<body data-page="quan-tri-thong-ke" data-role="admin">
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <main class="main">
+    <header class="topbar" id="topbar"></header>
+
+    <div class="duty-head">
+      <div>
+        <div class="crumb">Bàn quản trị · <span>Thống kê</span></div>
+        <h1 class="h-page"><span class="squiggle">Thống kê hệ thống</span></h1>
+        <p class="serif-note">Số liệu tổng hợp 30 ngày gần nhất. Quản trị viên không xem được dữ liệu cá nhân hay bữa ăn của người dùng.</p>
+      </div>
+      <aside class="duty-slip" aria-label="Phiếu trực">
+        <div class="t">SỔ TRỰC HỆ THỐNG · QUYỂN 01</div>
+        <div>Người trực: <b>Trần Quản Trị</b></div>
+        <div>Ngày: <b>Thứ Năm, 27/11/2026</b></div>
+        <div>Kỳ số liệu: <b>29/10 – 27/11/2026</b> (30 ngày)</div>
+        <div class="stamp"><span>PTIT<b>QUẢN TRỊ</b>đã trực</span></div>
+      </aside>
+    </div>
+
+    <nav class="index-tabs" aria-label="Các mục quản trị">
+      <a href="quan-tri-thong-ke.html" aria-current="page"><span class="no">I.</span> Thống kê</a>
+      <a href="quan-tri-nguoi-dung.html"><span class="no">II.</span> Người dùng</a>
+      <a href="quan-tri-nhat-ky.html"><span class="no">III.</span> Nhật ký<span class="long"> hệ thống</span></a>
+    </nav>
+
+    <section class="ledger-book" aria-label="Số liệu tổng hợp">
+      <div class="section-title"><h2 class="h-card">Mục A · Sổ người dùng &amp; bữa ăn</h2><span class="rule-line"></span><span class="chip">toàn thời gian</span></div>
+      <div class="tally-group">
+        <div class="tally">
+          <div class="lab"><span class="ic chip info">👥</span>Tổng người dùng</div>
+          <div class="big-num num">312</div>
+          <div class="hint">kể cả tài khoản chờ xác thực</div>
+        </div>
+        <div class="tally green">
+          <div class="lab"><span class="ic chip ok">✓</span>Đang hoạt động</div>
+          <div class="big-num num">287</div>
+          <div class="hint">19 tài khoản còn chờ xác thực email</div>
+        </div>
+        <div class="tally red">
+          <div class="lab"><span class="ic chip bad">🔒</span>Bị khóa</div>
+          <div class="big-num num">6</div>
+          <div class="hint">đã bị quản trị viên khóa</div>
+        </div>
+        <div class="tally">
+          <div class="lab"><span class="ic chip trua">🍚</span>Tổng bữa ăn</div>
+          <div class="big-num num">9.846</div>
+          <div class="hint">bữa đã xác nhận, chưa xóa</div>
+        </div>
+      </div>
+
+      <div class="section-title mt-3"><h2 class="h-card">Mục B · Sổ nhận diện AI</h2><span class="rule-line"></span><span class="chip warn">30 ngày: 29/10 – 27/11</span></div>
+      <div class="tally-group">
+        <div class="tally blue">
+          <div class="lab"><span class="ic chip info">📷</span>Ảnh AI đã xử lý</div>
+          <div class="big-num num">1.089</div>
+          <div class="hint">lượt nhận diện ghi trong 30 ngày</div>
+        </div>
+        <div class="tally red">
+          <div class="lab"><span class="ic chip bad">✕</span>Lần AI thất bại</div>
+          <div class="big-num num">34</div>
+          <div class="hint">không nhận được phản hồi từ AI (≈ 3,1%)</div>
+        </div>
+        <div class="tally green">
+          <div class="lab"><span class="ic chip ok">🎯</span>Tỷ lệ AI chính xác</div>
+          <div class="big-num num">81,4<small>%</small></div>
+          <div class="hint">Bữa ăn người dùng không phải sửa</div>
+        </div>
+        <div class="tally">
+          <div class="lab"><span class="ic chip">⏱</span>Thời gian xử lý AI TB</div>
+          <div class="big-num num">4,8<small>giây</small></div>
+          <div class="hint">chỉ tính lượt thành công</div>
+        </div>
+      </div>
+      <p class="serif-note small mt-2 mb-0">Số liệu AI tính trong 30 ngày gần nhất, tới hết hôm nay.</p>
+    </section>
+
+    <div class="charts mt-3">
+      <section class="card chart-card wide" aria-label="Bữa ăn ghi nhận theo ngày">
+        <div class="card-head"><h2 class="h-card">🍱 Bữa ăn ghi nhận theo ngày</h2><span class="tiny muted">bữa đã xác nhận, theo ngày ăn</span></div>
+        <div class="chart-scroll" tabindex="0" aria-label="Biểu đồ, vuốt ngang để xem đủ 30 ngày"><svg viewBox="0 -4 1100 234" role="img" aria-label="Biểu đồ cột số bữa ăn ghi nhận mỗi ngày từ 29/10 đến 27/11/2026, dao động 143 đến 262 bữa, trung bình 217 bữa mỗi ngày"><defs><filter id="rM"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="2.5"/></filter><pattern id="hatchM" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#8fc45a"/><line x1="0" y1="0" x2="0" y2="6" stroke="#6aa63f" stroke-width="2.5"/></pattern></defs><g font-family="Pangolin, cursive" font-size="14" fill="#8a8478"><line x1="58" x2="1086" y1="186.0" y2="186.0" stroke="#e3dcf0" stroke-width="1" /><text x="50" y="191.0" text-anchor="end">0</text><line x1="58" x2="1086" y1="159.3" y2="159.3" stroke="#e3dcf0" stroke-width="1" stroke-dasharray="3 5"/><text x="50" y="164.3" text-anchor="end">50</text><line x1="58" x2="1086" y1="132.7" y2="132.7" stroke="#e3dcf0" stroke-width="1" stroke-dasharray="3 5"/><text x="50" y="137.7" text-anchor="end">100</text><line x1="58" x2="1086" y1="106.0" y2="106.0" stroke="#e3dcf0" stroke-width="1" stroke-dasharray="3 5"/><text x="50" y="111.0" text-anchor="end">150</text><line x1="58" x2="1086" y1="79.3" y2="79.3" stroke="#e3dcf0" stroke-width="1" stroke-dasharray="3 5"/><text x="50" y="84.3" text-anchor="end">200</text><line x1="58" x2="1086" y1="52.7" y2="52.7" stroke="#e3dcf0" stroke-width="1" stroke-dasharray="3 5"/><text x="50" y="57.7" text-anchor="end">250</text><line x1="58" x2="1086" y1="26.0" y2="26.0" stroke="#e3dcf0" stroke-width="1" stroke-dasharray="3 5"/><text x="50" y="31.0" text-anchor="end">300</text><text x="58.0" y="212" text-anchor="middle">29/10</text><text x="235.2" y="212" text-anchor="middle">03/11</text><text x="412.5" y="212" text-anchor="middle">08/11</text><text x="589.7" y="212" text-anchor="middle">13/11</text><text x="767.0" y="212" text-anchor="middle">18/11</text><text x="944.2" y="212" text-anchor="middle">23/11</text><text x="1086.0" y="212" text-anchor="middle" fill="#c8102e">27/11</text></g>
+  <line x1="54" y1="186" x2="1092" y2="186" stroke="#2a2823" stroke-width="2" filter="url(#rM)"/>
+  <line x1="58" y1="18" x2="58" y2="189" stroke="#2a2823" stroke-width="1.6" filter="url(#rM)"/>
+  <g filter="url(#rM)" stroke="#2a2823" stroke-width="1.3"><rect x="64.0" y="71.9" width="20" height="114.1" rx="3" fill="url(#hatchM)" ><title>29/10: 214 bữa</title></rect><rect x="98.3" y="65.5" width="20" height="120.5" rx="3" fill="url(#hatchM)" ><title>30/10: 226 bữa</title></rect><rect x="132.7" y="80.4" width="20" height="105.6" rx="3" fill="url(#hatchM)" ><title>31/10: 198 bữa</title></rect><rect x="167.0" y="94.8" width="20" height="91.2" rx="3" fill="url(#hatchM)" ><title>01/11: 171 bữa</title></rect><rect x="201.4" y="62.3" width="20" height="123.7" rx="3" fill="url(#hatchM)" ><title>02/11: 232 bữa</title></rect><rect x="235.7" y="58.0" width="20" height="128.0" rx="3" fill="url(#hatchM)" ><title>03/11: 240 bữa</title></rect><rect x="270.1" y="69.2" width="20" height="116.8" rx="3" fill="url(#hatchM)" ><title>04/11: 219 bữa</title></rect><rect x="304.4" y="75.1" width="20" height="110.9" rx="3" fill="url(#hatchM)" ><title>05/11: 208 bữa</title></rect><rect x="338.8" y="87.3" width="20" height="98.7" rx="3" fill="url(#hatchM)" ><title>06/11: 185 bữa</title></rect><rect x="373.1" y="97.5" width="20" height="88.5" rx="3" fill="url(#hatchM)" ><title>07/11: 166 bữa</title></rect><rect x="407.4" y="63.9" width="20" height="122.1" rx="3" fill="url(#hatchM)" ><title>08/11: 229 bữa</title></rect><rect x="441.8" y="59.1" width="20" height="126.9" rx="3" fill="url(#hatchM)" ><title>09/11: 238 bữa</title></rect><rect x="476.1" y="54.3" width="20" height="131.7" rx="3" fill="url(#hatchM)" ><title>10/11: 247 bữa</title></rect><rect x="510.5" y="68.1" width="20" height="117.9" rx="3" fill="url(#hatchM)" ><title>11/11: 221 bữa</title></rect><rect x="544.8" y="77.7" width="20" height="108.3" rx="3" fill="url(#hatchM)" ><title>12/11: 203 bữa</title></rect><rect x="579.2" y="91.1" width="20" height="94.9" rx="3" fill="url(#hatchM)" ><title>13/11: 178 bữa</title></rect><rect x="613.5" y="100.7" width="20" height="85.3" rx="3" fill="url(#hatchM)" ><title>14/11: 160 bữa</title></rect><rect x="647.9" y="60.1" width="20" height="125.9" rx="3" fill="url(#hatchM)" ><title>15/11: 236 bữa</title></rect><rect x="682.2" y="55.9" width="20" height="130.1" rx="3" fill="url(#hatchM)" ><title>16/11: 244 bữa</title></rect><rect x="716.6" y="51.6" width="20" height="134.4" rx="3" fill="url(#hatchM)" ><title>17/11: 252 bữa</title></rect><rect x="750.9" y="62.8" width="20" height="123.2" rx="3" fill="url(#hatchM)" ><title>18/11: 231 bữa</title></rect><rect x="785.2" y="71.9" width="20" height="114.1" rx="3" fill="url(#hatchM)" ><title>19/11: 214 bữa</title></rect><rect x="819.6" y="84.7" width="20" height="101.3" rx="3" fill="url(#hatchM)" ><title>20/11: 190 bữa</title></rect><rect x="853.9" y="94.8" width="20" height="91.2" rx="3" fill="url(#hatchM)" ><title>21/11: 171 bữa</title></rect><rect x="888.3" y="53.2" width="20" height="132.8" rx="3" fill="url(#hatchM)" ><title>22/11: 249 bữa</title></rect><rect x="922.6" y="48.4" width="20" height="137.6" rx="3" fill="url(#hatchM)" ><title>23/11: 258 bữa</title></rect><rect x="957.0" y="46.3" width="20" height="139.7" rx="3" fill="url(#hatchM)" ><title>24/11: 262 bữa</title></rect><rect x="991.3" y="58.0" width="20" height="128.0" rx="3" fill="url(#hatchM)" ><title>25/11: 240 bữa</title></rect><rect x="1025.7" y="69.2" width="20" height="116.8" rx="3" fill="url(#hatchM)" ><title>26/11: 219 bữa</title></rect><rect x="1060.0" y="109.7" width="20" height="76.3" rx="3" fill="#fff" stroke-dasharray="4 3"><title>27/11: 143 bữa</title></rect></g>
+  <path d="M58 70.3 L1086 70.3" stroke="#c8102e" stroke-width="2" stroke-dasharray="8 6" filter="url(#rM)"/>
+  <rect x="64" y="4.0" width="150" height="22" rx="4" fill="#fffdf8"/>
+  <text x="68" y="20.0" font-family="Pangolin, cursive" font-size="15" fill="#c8102e">- - TB 217 bữa/ngày</text></svg></div>
+        <p class="tiny muted m-only mb-0">← vuốt ngang để xem đủ 30 ngày</p>
+        <div class="leg"><span><i style="background:#8fc45a"></i>số bữa trong ngày</span><span><i style="background:#fff;border-style:dashed"></i>hôm nay, còn đang ghi</span><span style="color:var(--ptit)">- - - trung bình 29 ngày trước (không tính hôm nay)</span></div>
+      </section>
+      <section class="card chart-card" aria-label="Người dùng mới theo ngày">
+        <div class="card-head"><h2 class="h-card">✍️ Người dùng mới</h2><span class="tiny muted">115 tài khoản / 30 ngày</span></div>
+        <svg viewBox="0 0 500 230" role="img" aria-label="Biểu đồ vùng số tài khoản mới mỗi ngày, từ 1 đến 8 tài khoản, tổng 115 trong 30 ngày"><defs><filter id="rU"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="2.5"/></filter><pattern id="hatchU" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#fbe9e9"/><line x1="0" y1="0" x2="0" y2="7" stroke="#c8102e" stroke-opacity=".28" stroke-width="2"/></pattern></defs><g font-family="Pangolin, cursive" font-size="14" fill="#8a8478"><line x1="44" x2="486" y1="186.0" y2="186.0" stroke="#e3dcf0" stroke-width="1" /><text x="36" y="191.0" text-anchor="end">0</text><line x1="44" x2="486" y1="154.0" y2="154.0" stroke="#e3dcf0" stroke-width="1" stroke-dasharray="3 5"/><text x="36" y="159.0" text-anchor="end">2</text><line x1="44" x2="486" y1="122.0" y2="122.0" stroke="#e3dcf0" stroke-width="1" stroke-dasharray="3 5"/><text x="36" y="127.0" text-anchor="end">4</text><line x1="44" x2="486" y1="90.0" y2="90.0" stroke="#e3dcf0" stroke-width="1" stroke-dasharray="3 5"/><text x="36" y="95.0" text-anchor="end">6</text><line x1="44" x2="486" y1="58.0" y2="58.0" stroke="#e3dcf0" stroke-width="1" stroke-dasharray="3 5"/><text x="36" y="63.0" text-anchor="end">8</text><line x1="44" x2="486" y1="26.0" y2="26.0" stroke="#e3dcf0" stroke-width="1" stroke-dasharray="3 5"/><text x="36" y="31.0" text-anchor="end">10</text><text x="44.0" y="212" text-anchor="middle">29/10</text><text x="120.2" y="212" text-anchor="middle">03/11</text><text x="196.4" y="212" text-anchor="middle">08/11</text><text x="272.6" y="212" text-anchor="middle">13/11</text><text x="348.8" y="212" text-anchor="middle">18/11</text><text x="425.0" y="212" text-anchor="middle">23/11</text><text x="486.0" y="212" text-anchor="middle" fill="#c8102e">27/11</text></g>
+  <line x1="40" y1="186" x2="492" y2="186" stroke="#2a2823" stroke-width="2" filter="url(#rU)"/>
+  <line x1="44" y1="18" x2="44" y2="189" stroke="#2a2823" stroke-width="1.6" filter="url(#rU)"/>
+  <path d="M44.0 138.0 C46.5 132.7 54.2 103.3 59.2 106.0 C64.3 108.7 69.4 151.3 74.5 154.0 C79.6 156.7 84.6 132.7 89.7 122.0 C94.8 111.3 99.9 87.3 105.0 90.0 C110.0 92.7 115.1 124.7 120.2 138.0 C125.3 151.3 130.4 167.3 135.4 170.0 C140.5 172.7 145.6 162.0 150.7 154.0 C155.8 146.0 160.9 135.3 165.9 122.0 C171.0 108.7 176.1 76.7 181.2 74.0 C186.3 71.3 191.3 95.3 196.4 106.0 C201.5 116.7 206.6 130.0 211.7 138.0 C216.7 146.0 221.8 156.7 226.9 154.0 C232.0 151.3 237.1 124.7 242.1 122.0 C247.2 119.3 252.3 143.3 257.4 138.0 C262.5 132.7 267.5 103.3 272.6 90.0 C277.7 76.7 282.8 52.7 287.9 58.0 C292.9 63.3 298.0 108.7 303.1 122.0 C308.2 135.3 313.3 132.7 318.3 138.0 C323.4 143.3 328.5 159.3 333.6 154.0 C338.7 148.7 343.7 111.3 348.8 106.0 C353.9 100.7 359.0 116.7 364.1 122.0 C369.1 127.3 374.2 143.3 379.3 138.0 C384.4 132.7 389.5 92.7 394.6 90.0 C399.6 87.3 404.7 111.3 409.8 122.0 C414.9 132.7 420.0 151.3 425.0 154.0 C430.1 156.7 435.2 146.0 440.3 138.0 C445.4 130.0 450.4 108.7 455.5 106.0 C460.6 103.3 465.7 114.0 470.8 122.0 C475.8 130.0 483.5 148.7 486.0 154.0 L486 186 L44 186 Z" fill="url(#hatchU)" filter="url(#rU)"/>
+  <path d="M44.0 138.0 C46.5 132.7 54.2 103.3 59.2 106.0 C64.3 108.7 69.4 151.3 74.5 154.0 C79.6 156.7 84.6 132.7 89.7 122.0 C94.8 111.3 99.9 87.3 105.0 90.0 C110.0 92.7 115.1 124.7 120.2 138.0 C125.3 151.3 130.4 167.3 135.4 170.0 C140.5 172.7 145.6 162.0 150.7 154.0 C155.8 146.0 160.9 135.3 165.9 122.0 C171.0 108.7 176.1 76.7 181.2 74.0 C186.3 71.3 191.3 95.3 196.4 106.0 C201.5 116.7 206.6 130.0 211.7 138.0 C216.7 146.0 221.8 156.7 226.9 154.0 C232.0 151.3 237.1 124.7 242.1 122.0 C247.2 119.3 252.3 143.3 257.4 138.0 C262.5 132.7 267.5 103.3 272.6 90.0 C277.7 76.7 282.8 52.7 287.9 58.0 C292.9 63.3 298.0 108.7 303.1 122.0 C308.2 135.3 313.3 132.7 318.3 138.0 C323.4 143.3 328.5 159.3 333.6 154.0 C338.7 148.7 343.7 111.3 348.8 106.0 C353.9 100.7 359.0 116.7 364.1 122.0 C369.1 127.3 374.2 143.3 379.3 138.0 C384.4 132.7 389.5 92.7 394.6 90.0 C399.6 87.3 404.7 111.3 409.8 122.0 C414.9 132.7 420.0 151.3 425.0 154.0 C430.1 156.7 435.2 146.0 440.3 138.0 C445.4 130.0 450.4 108.7 455.5 106.0 C460.6 103.3 465.7 114.0 470.8 122.0 C475.8 130.0 483.5 148.7 486.0 154.0" fill="none" stroke="#c8102e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" filter="url(#rU)"/>
+  <g fill="#fffdf8" stroke="#c8102e" stroke-width="2"><circle cx="44.0" cy="138.0" r="2.6"><title>29/10: 3 tài khoản mới</title></circle><circle cx="59.2" cy="106.0" r="2.6"><title>30/10: 5 tài khoản mới</title></circle><circle cx="74.5" cy="154.0" r="2.6"><title>31/10: 2 tài khoản mới</title></circle><circle cx="89.7" cy="122.0" r="2.6"><title>01/11: 4 tài khoản mới</title></circle><circle cx="105.0" cy="90.0" r="2.6"><title>02/11: 6 tài khoản mới</title></circle><circle cx="120.2" cy="138.0" r="2.6"><title>03/11: 3 tài khoản mới</title></circle><circle cx="135.4" cy="170.0" r="2.6"><title>04/11: 1 tài khoản mới</title></circle><circle cx="150.7" cy="154.0" r="2.6"><title>05/11: 2 tài khoản mới</title></circle><circle cx="165.9" cy="122.0" r="2.6"><title>06/11: 4 tài khoản mới</title></circle><circle cx="181.2" cy="74.0" r="2.6"><title>07/11: 7 tài khoản mới</title></circle><circle cx="196.4" cy="106.0" r="2.6"><title>08/11: 5 tài khoản mới</title></circle><circle cx="211.7" cy="138.0" r="2.6"><title>09/11: 3 tài khoản mới</title></circle><circle cx="226.9" cy="154.0" r="2.6"><title>10/11: 2 tài khoản mới</title></circle><circle cx="242.1" cy="122.0" r="2.6"><title>11/11: 4 tài khoản mới</title></circle><circle cx="257.4" cy="138.0" r="2.6"><title>12/11: 3 tài khoản mới</title></circle><circle cx="272.6" cy="90.0" r="2.6"><title>13/11: 6 tài khoản mới</title></circle><circle cx="287.9" cy="58.0" r="4.5"><title>14/11: 8 tài khoản mới</title></circle><circle cx="303.1" cy="122.0" r="2.6"><title>15/11: 4 tài khoản mới</title></circle><circle cx="318.3" cy="138.0" r="2.6"><title>16/11: 3 tài khoản mới</title></circle><circle cx="333.6" cy="154.0" r="2.6"><title>17/11: 2 tài khoản mới</title></circle><circle cx="348.8" cy="106.0" r="2.6"><title>18/11: 5 tài khoản mới</title></circle><circle cx="364.1" cy="122.0" r="2.6"><title>19/11: 4 tài khoản mới</title></circle><circle cx="379.3" cy="138.0" r="2.6"><title>20/11: 3 tài khoản mới</title></circle><circle cx="394.6" cy="90.0" r="2.6"><title>21/11: 6 tài khoản mới</title></circle><circle cx="409.8" cy="122.0" r="2.6"><title>22/11: 4 tài khoản mới</title></circle><circle cx="425.0" cy="154.0" r="2.6"><title>23/11: 2 tài khoản mới</title></circle><circle cx="440.3" cy="138.0" r="2.6"><title>24/11: 3 tài khoản mới</title></circle><circle cx="455.5" cy="106.0" r="2.6"><title>25/11: 5 tài khoản mới</title></circle><circle cx="470.8" cy="122.0" r="2.6"><title>26/11: 4 tài khoản mới</title></circle><circle cx="486.0" cy="154.0" r="4.5"><title>27/11: 2 tài khoản mới</title></circle></g>
+  <text x="287.9" y="46.0" text-anchor="middle" font-family="Pangolin, cursive" font-size="14" fill="#c8102e">cao nhất 8</text></svg>
+        <p class="tiny muted mb-0 mt-1">rê chuột lên chấm để xem số liệu từng ngày</p>
+      </section>
+      <section class="card chart-card" aria-label="Lượt nhận diện AI theo ngày">
+        <div class="card-head"><h2 class="h-card">📷 Lượt nhận diện AI</h2><span class="tiny muted">1.089 lượt / 30 ngày</span></div>
+        <svg viewBox="0 0 500 230" role="img" aria-label="Biểu đồ vùng số lượt nhận diện AI mỗi ngày, từ 24 đến 45 lượt"><defs><filter id="rA"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="11"/><feDisplacementMap in="SourceGraphic" scale="2.5"/></filter><pattern id="hatchA" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#e3f0fa"/><line x1="0" y1="0" x2="0" y2="7" stroke="#3f93d1" stroke-opacity=".28" stroke-width="2"/></pattern></defs><g font-family="Pangolin, cursive" font-size="14" fill="#8a8478"><line x1="44" x2="486" y1="186.0" y2="186.0" stroke="#e3dcf0" stroke-width="1" /><text x="36" y="191.0" text-anchor="end">0</text><line x1="44" x2="486" y1="154.0" y2="154.0" stroke="#e3dcf0" stroke-width="1" stroke-dasharray="3 5"/><text x="36" y="159.0" text-anchor="end">10</text><line x1="44" x2="486" y1="122.0" y2="122.0" stroke="#e3dcf0" stroke-width="1" stroke-dasharray="3 5"/><text x="36" y="127.0" text-anchor="end">20</text><line x1="44" x2="486" y1="90.0" y2="90.0" stroke="#e3dcf0" stroke-width="1" stroke-dasharray="3 5"/><text x="36" y="95.0" text-anchor="end">30</text><line x1="44" x2="486" y1="58.0" y2="58.0" stroke="#e3dcf0" stroke-width="1" stroke-dasharray="3 5"/><text x="36" y="63.0" text-anchor="end">40</text><line x1="44" x2="486" y1="26.0" y2="26.0" stroke="#e3dcf0" stroke-width="1" stroke-dasharray="3 5"/><text x="36" y="31.0" text-anchor="end">50</text><text x="44.0" y="212" text-anchor="middle">29/10</text><text x="120.2" y="212" text-anchor="middle">03/11</text><text x="196.4" y="212" text-anchor="middle">08/11</text><text x="272.6" y="212" text-anchor="middle">13/11</text><text x="348.8" y="212" text-anchor="middle">18/11</text><text x="425.0" y="212" text-anchor="middle">23/11</text><text x="486.0" y="212" text-anchor="middle" fill="#c8102e">27/11</text></g>
+  <line x1="40" y1="186" x2="492" y2="186" stroke="#2a2823" stroke-width="2" filter="url(#rA)"/>
+  <line x1="44" y1="18" x2="44" y2="189" stroke="#2a2823" stroke-width="1.6" filter="url(#rA)"/>
+  <path d="M44.0 70.8 C46.5 69.7 54.2 62.8 59.2 64.4 C64.3 66.0 69.4 75.6 74.5 80.4 C79.6 85.2 84.6 96.9 89.7 93.2 C94.8 89.5 99.9 64.4 105.0 58.0 C110.0 51.6 115.1 53.2 120.2 54.8 C125.3 56.4 130.4 64.4 135.4 67.6 C140.5 70.8 145.6 70.8 150.7 74.0 C155.8 77.2 160.9 82.5 165.9 86.8 C171.0 91.1 176.1 103.9 181.2 99.6 C186.3 95.3 191.3 68.1 196.4 61.2 C201.5 54.3 206.6 59.6 211.7 58.0 C216.7 56.4 221.8 50.5 226.9 51.6 C232.0 52.7 237.1 60.1 242.1 64.4 C247.2 68.7 252.3 72.9 257.4 77.2 C262.5 81.5 267.5 86.3 272.6 90.0 C277.7 93.7 282.8 104.9 287.9 99.6 C292.9 94.3 298.0 65.5 303.1 58.0 C308.2 50.5 313.3 56.4 318.3 54.8 C323.4 53.2 328.5 47.3 333.6 48.4 C338.7 49.5 343.7 57.5 348.8 61.2 C353.9 64.9 359.0 67.1 364.1 70.8 C369.1 74.5 374.2 79.3 379.3 83.6 C384.4 87.9 389.5 101.7 394.6 96.4 C399.6 91.1 404.7 60.1 409.8 51.6 C414.9 43.1 420.0 46.8 425.0 45.2 C430.1 43.6 435.2 40.4 440.3 42.0 C445.4 43.6 450.4 50.5 455.5 54.8 C460.6 59.1 465.7 58.5 470.8 67.6 C475.8 76.7 483.5 102.3 486.0 109.2 L486 186 L44 186 Z" fill="url(#hatchA)" filter="url(#rA)"/>
+  <path d="M44.0 70.8 C46.5 69.7 54.2 62.8 59.2 64.4 C64.3 66.0 69.4 75.6 74.5 80.4 C79.6 85.2 84.6 96.9 89.7 93.2 C94.8 89.5 99.9 64.4 105.0 58.0 C110.0 51.6 115.1 53.2 120.2 54.8 C125.3 56.4 130.4 64.4 135.4 67.6 C140.5 70.8 145.6 70.8 150.7 74.0 C155.8 77.2 160.9 82.5 165.9 86.8 C171.0 91.1 176.1 103.9 181.2 99.6 C186.3 95.3 191.3 68.1 196.4 61.2 C201.5 54.3 206.6 59.6 211.7 58.0 C216.7 56.4 221.8 50.5 226.9 51.6 C232.0 52.7 237.1 60.1 242.1 64.4 C247.2 68.7 252.3 72.9 257.4 77.2 C262.5 81.5 267.5 86.3 272.6 90.0 C277.7 93.7 282.8 104.9 287.9 99.6 C292.9 94.3 298.0 65.5 303.1 58.0 C308.2 50.5 313.3 56.4 318.3 54.8 C323.4 53.2 328.5 47.3 333.6 48.4 C338.7 49.5 343.7 57.5 348.8 61.2 C353.9 64.9 359.0 67.1 364.1 70.8 C369.1 74.5 374.2 79.3 379.3 83.6 C384.4 87.9 389.5 101.7 394.6 96.4 C399.6 91.1 404.7 60.1 409.8 51.6 C414.9 43.1 420.0 46.8 425.0 45.2 C430.1 43.6 435.2 40.4 440.3 42.0 C445.4 43.6 450.4 50.5 455.5 54.8 C460.6 59.1 465.7 58.5 470.8 67.6 C475.8 76.7 483.5 102.3 486.0 109.2" fill="none" stroke="#3f93d1" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" filter="url(#rA)"/>
+  <g fill="#fffdf8" stroke="#3f93d1" stroke-width="2"><circle cx="44.0" cy="70.8" r="2.6"><title>29/10: 36 lượt nhận diện</title></circle><circle cx="59.2" cy="64.4" r="2.6"><title>30/10: 38 lượt nhận diện</title></circle><circle cx="74.5" cy="80.4" r="2.6"><title>31/10: 33 lượt nhận diện</title></circle><circle cx="89.7" cy="93.2" r="2.6"><title>01/11: 29 lượt nhận diện</title></circle><circle cx="105.0" cy="58.0" r="2.6"><title>02/11: 40 lượt nhận diện</title></circle><circle cx="120.2" cy="54.8" r="2.6"><title>03/11: 41 lượt nhận diện</title></circle><circle cx="135.4" cy="67.6" r="2.6"><title>04/11: 37 lượt nhận diện</title></circle><circle cx="150.7" cy="74.0" r="2.6"><title>05/11: 35 lượt nhận diện</title></circle><circle cx="165.9" cy="86.8" r="2.6"><title>06/11: 31 lượt nhận diện</title></circle><circle cx="181.2" cy="99.6" r="2.6"><title>07/11: 27 lượt nhận diện</title></circle><circle cx="196.4" cy="61.2" r="2.6"><title>08/11: 39 lượt nhận diện</title></circle><circle cx="211.7" cy="58.0" r="2.6"><title>09/11: 40 lượt nhận diện</title></circle><circle cx="226.9" cy="51.6" r="2.6"><title>10/11: 42 lượt nhận diện</title></circle><circle cx="242.1" cy="64.4" r="2.6"><title>11/11: 38 lượt nhận diện</title></circle><circle cx="257.4" cy="77.2" r="2.6"><title>12/11: 34 lượt nhận diện</title></circle><circle cx="272.6" cy="90.0" r="2.6"><title>13/11: 30 lượt nhận diện</title></circle><circle cx="287.9" cy="99.6" r="2.6"><title>14/11: 27 lượt nhận diện</title></circle><circle cx="303.1" cy="58.0" r="2.6"><title>15/11: 40 lượt nhận diện</title></circle><circle cx="318.3" cy="54.8" r="2.6"><title>16/11: 41 lượt nhận diện</title></circle><circle cx="333.6" cy="48.4" r="2.6"><title>17/11: 43 lượt nhận diện</title></circle><circle cx="348.8" cy="61.2" r="2.6"><title>18/11: 39 lượt nhận diện</title></circle><circle cx="364.1" cy="70.8" r="2.6"><title>19/11: 36 lượt nhận diện</title></circle><circle cx="379.3" cy="83.6" r="2.6"><title>20/11: 32 lượt nhận diện</title></circle><circle cx="394.6" cy="96.4" r="2.6"><title>21/11: 28 lượt nhận diện</title></circle><circle cx="409.8" cy="51.6" r="2.6"><title>22/11: 42 lượt nhận diện</title></circle><circle cx="425.0" cy="45.2" r="2.6"><title>23/11: 44 lượt nhận diện</title></circle><circle cx="440.3" cy="42.0" r="4.5"><title>24/11: 45 lượt nhận diện</title></circle><circle cx="455.5" cy="54.8" r="2.6"><title>25/11: 41 lượt nhận diện</title></circle><circle cx="470.8" cy="67.6" r="2.6"><title>26/11: 37 lượt nhận diện</title></circle><circle cx="486.0" cy="109.2" r="4.5"><title>27/11: 24 lượt nhận diện</title></circle></g>
+  <text x="440.3" y="30.0" text-anchor="middle" font-family="Pangolin, cursive" font-size="14" fill="#3f93d1">cao nhất 45</text></svg>
+        <p class="tiny muted mb-0 mt-1">cuối tuần thường ít lượt chụp hơn</p>
+      </section>
+    </div>
+
+    <div class="side-notes mt-4">
+      <article class="sticky pink privacy-note"><span class="pin"></span>
+        <h4>🔐 Quyền riêng tư</h4>
+        Quản trị viên <b>không xem bữa ăn, ảnh món ăn hay hồ sơ</b> của người dùng. Mọi con số ở đây chỉ là số đếm tổng hợp, ẩn danh.
+      </article>
+      <article class="sticky blue" style="transform:rotate(1deg)"><span class="pin"></span>
+        <h4>Cách tính “chính xác”</h4>
+        <span class="small">Trong các lượt AI thành công gắn với bữa đã xác nhận: tỷ lệ bữa người dùng <i>không phải sửa</i> món hay khẩu phần.</span>
+      </article>
+    </div>
+
+    <footer class="signature" id="signature"></footer>
+  </main>
+</div>
+<nav class="bottom-nav" id="bottomNav"></nav>
+<script src="assets/app.js"></script>
+</body>
+</html>

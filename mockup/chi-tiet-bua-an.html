@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chi tiết bữa ăn · NutriVision</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Lora:ital,wght@1,400;1,500&family=Pangolin&display=swap&subset=vietnamese" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  /* ---- riêng trang Chi tiết bữa ăn ---- */
+  .ico { width: 18px; height: 18px; flex: none; }
+  .back { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; text-decoration: none; color: var(--ink-2); font-size: 14px; }
+  .head-meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+  .head-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  .top-grid { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 28px; align-items: start; }
+  .photo { position: relative; padding: 10px 6px 0; }
+  .photo .polaroid img { aspect-ratio: 4 / 3; }
+  .photo .stamp { position: absolute; right: -10px; bottom: -14px; background: var(--sheet); mix-blend-mode: normal; opacity: 1; box-shadow: 0 0 0 4px var(--sheet); }
+  .swipe { display: none; }
+  @media (max-width: 760px) { .swipe { display: block; } }
+
+  .energy { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 22px; align-items: center; }
+  .energy .big-num { font-size: 58px; }
+  .pct-list { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 10px; }
+  .pct-list li { display: grid; gap: 4px; font-size: 14px; }
+  .pct-list .top { display: flex; justify-content: space-between; }
+  .donut { width: 220px; }
+  .legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 12px; font-size: 13px; margin-top: 4px; }
+  .legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .legend i { width: 10px; height: 10px; border-radius: 3px; background: var(--c); }
+
+  .table-wrap { overflow-x: auto; }
+  .table-wrap .table { min-width: 620px; }
+  .table td small { display: block; color: var(--pencil); font-size: 12px; }
+  .table tfoot td { font-weight: 700; border-top: 2px solid var(--ink); border-bottom: 0; }
+
+  .compare { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+  .compare h3 { font-family: var(--hand); font-weight: 400; font-size: 20px; margin-bottom: 8px; }
+  .compare ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; }
+  .compare li { padding: 5px 2px; border-bottom: 1px dashed var(--grid-strong); font-size: 14.5px; }
+  .compare li.gone { color: var(--ptit); text-decoration: line-through; text-decoration-thickness: 2px; }
+  .compare li.new { color: var(--leaf-deep); font-weight: 700; }
+  .compare li.new::after { content: " ✚"; font-size: 12px; }
+  .compare .col { padding: 14px 16px; border-radius: var(--wobble); border: 1.5px solid var(--rule); background: #fff; position: relative; }
+  .compare .col.ai { background: #fff; border-style: dashed; border-color: var(--ptit); }
+  .compare .col.final { background: var(--leaf-soft); border-color: #cfe3bb; }
+
+
+
+
+  @media (max-width: 1180px) {
+    .top-grid { grid-template-columns: 280px minmax(0, 1fr); }
+    .energy { grid-template-columns: 1fr; justify-items: center; }
+    .energy > div:first-child { width: 100%; }
+  }
+  @media (max-width: 920px) {
+    .top-grid { grid-template-columns: 1fr; }
+    .photo { max-width: 320px; justify-self: center; width: 100%; }
+    .compare { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 700px) {
+    .head-acts .btn { flex: 1 1 auto; }
+    .energy .big-num { font-size: 48px; }
+  }
+</style>
+</head>
+<body data-page="chi-tiet-bua-an" data-role="user">
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <main class="main">
+    <header class="topbar" id="topbar"></header>
+
+    <a class="back" href="lich-su.html">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+      Lịch sử bữa ăn
+    </a>
+
+    <div class="page-head">
+      <div>
+        <h1 class="h-page">Cơm gà nướng, rau trộn</h1>
+        <div class="head-meta">
+          <span class="chip trua">☀️ Bữa trưa</span>
+          <span class="serif-note small num">Thứ Năm 27/11/2026 · 12:05</span>
+          <span class="chip ai">AI 86%</span>
+          <span class="chip warn">✎ Đã chỉnh sửa</span>
+        </div>
+      </div>
+      <div class="head-acts">
+        <button type="button" class="btn btn-sm btn-ghost" data-open="revert">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h10a6 6 0 0 1 0 12H8"/><path d="M8 4 4 8l4 4"/></svg>
+          Hoàn tác về AI gốc
+        </button>
+        <button type="button" class="btn btn-sm btn-outline" data-toast='Đã ghi “Cơm gà nướng, rau trộn” vào bữa trưa hôm nay · 820 kcal · <button class="link-btn">Hoàn tác</button>'>
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v4.5h-4.5"/></svg>
+          Ăn lại hôm nay
+        </button>
+        <a class="btn btn-sm btn-primary" href="hieu-chinh.html">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>
+          Sửa
+        </a>
+        <button type="button" class="btn btn-sm btn-danger" data-open="delete">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13"/></svg>
+          Xóa
+        </button>
+      </div>
+    </div>
+
+    <div class="top-grid">
+      <div class="photo">
+        <figure class="polaroid">
+          <span class="tape"></span>
+          <img src="assets/img/mon-uc-ga-bowl.jpg" alt="Ảnh bữa trưa: cơm gà nướng, xà lách, dưa leo">
+          <figcaption>trưa 27/11 · 12:05</figcaption>
+        </figure>
+        <div class="stamp sm"><span>đã<b>CHỐT</b>12:09</span></div>
+      </div>
+
+      <section class="card" aria-label="Năng lượng và cơ cấu dinh dưỡng">
+        <div class="energy">
+          <div>
+            <h2 class="h-card">🍚 Tổng năng lượng</h2>
+            <div class="row mt-1" style="align-items:baseline;gap:8px"><span class="big-num num">820</span><span class="muted">kcal</span></div>
+            <p class="small mt-0"><span class="marker"><b>32,5%</b> nhu cầu ngày</span> <span class="muted">(mục tiêu 2.526 kcal)</span></p>
+            <div class="bar pencil"><span style="width:32.5%"></span></div>
+            <ul class="pct-list">
+              <li><div class="top"><span>🥚 Đạm: <b>33,7%</b> nhu cầu ngày</span><span class="num muted">42,6 / 126 g</span></div><div class="bar pencil"><span style="width:33.7%;background-color:var(--protein)"></span></div></li>
+              <li><div class="top"><span>🍚 Tinh bột: <b>30,1%</b> nhu cầu ngày</span><span class="num muted">95,0 / 316 g</span></div><div class="bar pencil"><span style="width:30.1%;background-color:var(--carb)"></span></div></li>
+              <li><div class="top"><span>🥑 Béo: <b>34,7%</b> nhu cầu ngày</span><span class="num muted">29,2 / 84 g</span></div><div class="bar pencil"><span style="width:34.7%;background-color:var(--fat)"></span></div></li>
+              <li><div class="top"><span>🥦 Xơ: <b>2,4g</b></span><span class="num muted">mục tiêu 25 g</span></div></li>
+            </ul>
+          </div>
+          <figure class="donut">
+            <svg viewBox="0 0 160 160" width="220" height="220" role="img" aria-label="Cơ cấu macro theo gram: đạm 42,6 g, tinh bột 95,0 g, béo 29,2 g, tổng 167 g">
+              <defs>
+                <filter id="rd"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="9"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter>
+                <pattern id="hp" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#e8743b"/><line x1="0" y1="0" x2="0" y2="6" stroke="#f3a37b" stroke-width="2.5"/></pattern>
+                <pattern id="hc" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#e2a92b"/><line x1="0" y1="0" x2="0" y2="6" stroke="#f0cd78" stroke-width="2.5"/></pattern>
+                <pattern id="hf" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#4a86d6"/><line x1="0" y1="0" x2="0" y2="6" stroke="#8db5ea" stroke-width="2.5"/></pattern>
+              </defs>
+              <g transform="rotate(-90 80 80)" fill="none" stroke-width="24" filter="url(#rd)">
+                <circle cx="80" cy="80" r="52" stroke="url(#hp)" stroke-dasharray="81.4 326.7"/>
+                <circle cx="80" cy="80" r="52" stroke="url(#hc)" stroke-dasharray="184.2 326.7" stroke-dashoffset="-83.4"/>
+                <circle cx="80" cy="80" r="52" stroke="url(#hf)" stroke-dasharray="55.2 326.7" stroke-dashoffset="-269.6"/>
+              </g>
+              <g filter="url(#rd)" fill="none" stroke="#2a2823" stroke-width="1.6">
+                <circle cx="80" cy="80" r="65"/><circle cx="80" cy="80" r="39"/>
+              </g>
+              <text x="80" y="80" text-anchor="middle" font-family="Pangolin, cursive" font-size="26" fill="#2a2823">167 g</text>
+              <text x="80" y="98" text-anchor="middle" font-family="Pangolin, cursive" font-size="13" fill="#8a8478">macro</text>
+            </svg>
+            <figcaption class="legend">
+              <span style="--c:var(--protein)"><i></i>Đạm 42,6 g (26%)</span>
+              <span style="--c:var(--carb)"><i></i>Tinh bột 95,0 g (57%)</span>
+              <span style="--c:var(--fat)"><i></i>Béo 29,2 g (17%)</span>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+    </div>
+
+    <!-- bảng thành phần -->
+    <section class="card notebook punched mt-3" aria-label="Thành phần">
+      <span class="tape left"></span>
+      <div class="card-head"><h2 class="h-card">Thành phần (6)</h2><span class="tiny muted">xếp theo calo giảm dần</span></div>
+      <p class="swipe tiny muted mt-0">← vuốt ngang để xem đủ cột →</p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Thành phần</th><th>Khẩu phần</th><th class="r">Calo</th><th class="r">Đạm</th><th class="r">Tinh bột</th><th class="r">Béo</th></tr></thead>
+          <tbody class="num">
+            <tr><td><b>Cơm trắng</b><small>Cơm trắng · 130 kcal/100g</small></td><td>1,5 bát<small>300g</small></td><td class="r">390</td><td class="r">8,1</td><td class="r">84,6</td><td class="r">0,9</td></tr>
+            <tr><td><b>Đùi gà nướng</b><small>Thịt gà nướng · 190 kcal/100g</small></td><td>150 g<small>150g</small></td><td class="r">285</td><td class="r">32,4</td><td class="r">0,0</td><td class="r">17,2</td></tr>
+            <tr><td><b>Mỡ hành</b><small>Mỡ hành · 640 kcal/100g</small></td><td>15 g<small>15g</small></td><td class="r">96</td><td class="r">0,1</td><td class="r">0,5</td><td class="r">10,5</td></tr>
+            <tr><td><b>Sốt mắm tỏi</b><small>Nước mắm pha tỏi ớt · 90 kcal/100g</small></td><td>30 g<small>30g</small></td><td class="r">27</td><td class="r">0,6</td><td class="r">5,4</td><td class="r">0,3</td></tr>
+            <tr><td><b>Xà lách trộn</b><small>Xà lách · 15 kcal/100g</small></td><td>80 g<small>80g</small></td><td class="r">12</td><td class="r">1,0</td><td class="r">2,3</td><td class="r">0,2</td></tr>
+            <tr><td><b>Dưa leo</b><small>Dưa chuột · 16 kcal/100g</small></td><td>60 g<small>60g</small></td><td class="r">10</td><td class="r">0,4</td><td class="r">2,2</td><td class="r">0,1</td></tr>
+          </tbody>
+          <tfoot class="num"><tr><td>Tổng bữa</td><td>570g</td><td class="r">820 kcal</td><td class="r">42,6 g</td><td class="r">95,0 g</td><td class="r">29,2 g</td></tr></tfoot>
+        </table>
+      </div>
+    </section>
+
+    <!-- so sánh AI gốc -->
+    <section class="card mt-3" aria-label="So sánh AI gốc và kết quả cuối">
+      <div class="card-head"><h2 class="h-card">🔍 AI đoán gì, mình chốt gì?</h2></div>
+      <div class="compare">
+        <div class="col ai">
+          <h3>AI nhận diện: Cơm gà nướng</h3>
+          <ul>
+            <li class="gone">Cơm trắng – 250 g</li>
+            <li>Đùi gà nướng – 150 g</li>
+            <li>Mỡ hành – 15 g</li>
+            <li>Sốt mắm tỏi – 30 g</li>
+            <li>Xà lách trộn – 80 g</li>
+            <li class="gone">Cà chua – 40 g</li>
+          </ul>
+        </div>
+        <div class="col final">
+          <span class="tape green"></span>
+          <h3>Kết quả cuối: Cơm gà nướng, rau trộn</h3>
+          <ul>
+            <li class="new">Cơm trắng – 1,5 bát</li>
+            <li>Đùi gà nướng – 150 g</li>
+            <li>Mỡ hành – 15 g</li>
+            <li>Sốt mắm tỏi – 30 g</li>
+            <li>Xà lách trộn – 80 g</li>
+            <li class="new">Dưa leo – 60 g</li>
+          </ul>
+        </div>
+      </div>
+      <p class="serif-note small mt-2 mb-0">Mục đỏ gạch ngang: đã bị thay đổi/xóa · mục xanh: do bạn chỉnh sửa hoặc thêm.</p>
+    </section>
+
+    <footer class="signature" id="signature"></footer>
+  </main>
+</div>
+<nav class="bottom-nav" id="bottomNav"></nav>
+
+<!-- hộp thoại hoàn tác (chế độ xem) -->
+<div class="dialog-backdrop" id="revert" role="dialog" aria-modal="true" aria-labelledby="rvT">
+  <div class="card dialog">
+    <span class="tape"></span>
+    <h2 class="h-card" id="rvT">Hoàn tác về kết quả AI gốc?</h2>
+    <p class="small">Tên món và thành phần sẽ được khôi phục như AI nhận diện ban đầu, dinh dưỡng được tính lại.</p>
+    <div class="row wrap mt-2" style="justify-content:flex-end">
+      <button class="btn btn-ghost" data-close>Giữ nguyên</button>
+      <button class="btn btn-red" data-close data-toast="Đã hoàn tác về kết quả AI gốc">Hoàn tác</button>
+    </div>
+  </div>
+</div>
+<!-- hộp thoại xóa -->
+<div class="dialog-backdrop" id="delete" role="dialog" aria-modal="true" aria-labelledby="delT">
+  <div class="card dialog">
+    <span class="tape red"></span>
+    <h2 class="h-card" id="delT">Xóa bữa ăn này?</h2>
+    <p class="small">"Cơm gà nướng, rau trộn" sẽ bị xóa khỏi nhật ký và tổng hợp dinh dưỡng của ngày hôm đó được tính lại.</p>
+    <div class="row wrap mt-2" style="justify-content:flex-end">
+      <button class="btn btn-ghost" data-close>Giữ lại</button>
+      <button class="btn btn-red" data-close data-toast="Đã xóa bữa ăn">Xóa bữa ăn</button>
+    </div>
+  </div>
+</div>
+<script src="assets/app.js"></script>
+</body>
+</html>
