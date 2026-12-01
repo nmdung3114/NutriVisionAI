@@ -45,8 +45,8 @@ function smoothPath(pts: [number, number][]): string {
 }
 
 /**
- * Biểu đồ "vẽ tay" theo ngày (cột hoặc vùng) bằng SVG: nét mực run nhẹ, nền gạch chéo.
- * Ngày cuối (hôm nay) được tô nét đứt vì còn đang ghi.
+ * Biểu đồ theo ngày (cột hoặc vùng) bằng SVG phẳng, sạch sẽ.
+ * Ngày cuối (hôm nay) hiển thị viền nét đứt vì dữ liệu còn tiếp tục cập nhật.
  */
 export function HandChart({
   data,
@@ -79,7 +79,6 @@ export function HandChart({
   const slot = n ? (right - left) / n : 0;
   const x = (i: number) => (kind === "bar" ? left + slot * (i + 0.5) : n > 1 ? left + (i * (right - left)) / (n - 1) : (left + right) / 2);
   const c = TONE[tone];
-  const ink = "var(--ink)";
 
   const ticks: number[] = [];
   for (let v = 0; v <= top + 1e-9; v += step) ticks.push(v);
@@ -99,37 +98,32 @@ export function HandChart({
   return (
     <svg viewBox={`0 -4 ${width} ${H + 4}`} role="img" aria-label={label} className="block h-auto w-full">
       <defs>
-        <filter id={`w${uid}`} filterUnits="userSpaceOnUse" x="-10" y="-14" width={width + 20} height={H + 28}>
-          <feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="7" />
-          <feDisplacementMap in="SourceGraphic" scale="2.5" />
-        </filter>
-        <pattern id={`h${uid}`} width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-          <rect width="7" height="7" fill={kind === "bar" ? c.line : c.soft} fillOpacity={kind === "bar" ? 0.55 : 1} />
-          <line x1="0" y1="0" x2="0" y2="7" stroke={c.line} strokeOpacity={kind === "bar" ? 0.9 : 0.3} strokeWidth="2.2" />
-        </pattern>
+        <linearGradient id={`g${uid}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor={c.line} stopOpacity="0.22" />
+          <stop offset="100%" stopColor={c.line} stopOpacity="0.02" />
+        </linearGradient>
       </defs>
 
-      <g className="font-hand" fontSize="14" fill="var(--pencil)">
+      <g fontSize="11.5" fill="var(--pencil)" className="tabular-nums">
         {ticks.map((v, i) => (
           <g key={v}>
-            <line x1={left} x2={right} y1={y(v)} y2={y(v)} stroke="var(--grid-strong)" strokeWidth="1" strokeDasharray={i ? "3 5" : undefined} />
-            <text x={left - 8} y={y(v) + 5} textAnchor="end">
+            <line x1={left} x2={right} y1={y(v)} y2={y(v)} stroke="var(--rule)" strokeWidth="1" strokeDasharray={i ? "3 4" : undefined} />
+            <text x={left - 8} y={y(v) + 4} textAnchor="end">
               {fmt(v)}
             </text>
           </g>
         ))}
         {xLabels.map((i) => (
-          <text key={i} x={x(i)} y="212" textAnchor="middle" fill={i === n - 1 ? "var(--ptit)" : undefined}>
+          <text key={i} x={x(i)} y="210" textAnchor="middle" fill={i === n - 1 ? "var(--ink)" : undefined} fontWeight={i === n - 1 ? 600 : 400}>
             {formatDayMonth(data[i].ngay)}
           </text>
         ))}
       </g>
 
-      <line x1={left - 4} y1={BASE} x2={right + 6} y2={BASE} stroke={ink} strokeWidth="2" filter={`url(#w${uid})`} />
-      <line x1={left} y1={TOP - 8} x2={left} y2={BASE + 3} stroke={ink} strokeWidth="1.6" filter={`url(#w${uid})`} />
+      <line x1={left} y1={BASE} x2={right} y2={BASE} stroke="var(--rule)" strokeWidth="1.2" />
 
       {kind === "bar" ? (
-        <g filter={`url(#w${uid})`} stroke={ink} strokeWidth="1.3">
+        <g>
           {values.map((v, i) => {
             const today = i === n - 1;
             const h = Math.max(BASE - y(v), v > 0 ? 2 : 0);
@@ -141,8 +135,11 @@ export function HandChart({
                 width={barW}
                 height={h}
                 rx="3"
-                fill={today ? "var(--sheet)" : `url(#h${uid})`}
-                strokeDasharray={today ? "4 3" : undefined}
+                fill={today ? c.soft : c.line}
+                fillOpacity={today ? 1 : 0.82}
+                stroke={today ? c.line : undefined}
+                strokeWidth={today ? 1.5 : 0}
+                strokeDasharray={today ? "3 2" : undefined}
               >
                 <title>{`${formatDayMonth(data[i].ngay)}: ${fmt(v)} ${unit}`}</title>
               </rect>
@@ -152,11 +149,11 @@ export function HandChart({
       ) : (
         n > 0 && (
           <>
-            <path d={`${line} L${x(n - 1)} ${BASE} L${x(0)} ${BASE} Z`} fill={`url(#h${uid})`} filter={`url(#w${uid})`} />
-            <path d={line} fill="none" stroke={c.line} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" filter={`url(#w${uid})`} />
-            <g fill="var(--sheet)" stroke={c.line} strokeWidth="2">
+            <path d={`${line} L${x(n - 1)} ${BASE} L${x(0)} ${BASE} Z`} fill={`url(#g${uid})`} />
+            <path d={line} fill="none" stroke={c.line} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+            <g fill="var(--sheet)" stroke={c.line} strokeWidth="1.8">
               {pts.map(([px, py], i) => (
-                <circle key={data[i].ngay} cx={px} cy={py} r={i === peakIdx || i === n - 1 ? 4.5 : 2.6}>
+                <circle key={data[i].ngay} cx={px} cy={py} r={i === peakIdx || i === n - 1 ? 4 : 2.5}>
                   <title>{`${formatDayMonth(data[i].ngay)}: ${fmt(values[i])} ${unit}`}</title>
                 </circle>
               ))}
@@ -168,29 +165,29 @@ export function HandChart({
       {kind === "area" && peakIdx >= 0 && (
         <text
           x={Math.min(Math.max(x(peakIdx), left + 36), right - 36)}
-          y={y(max) - 12}
+          y={y(max) - 10}
           textAnchor="middle"
-          className="font-hand"
-          fontSize="14"
+          fontSize="11.5"
+          fontWeight={600}
           fill={c.line}
         >
-          cao nhất {fmt(max)}
+          Cao nhất {fmt(max)}
         </text>
       )}
 
       {avg !== null && avg > 0 && (
         <>
-          <path d={`M${left} ${y(avg)} L${right} ${y(avg)}`} stroke="var(--ptit)" strokeWidth="2" strokeDasharray="8 6" filter={`url(#w${uid})`} />
-          <rect x={left + 6} y="0" width="170" height="22" rx="4" fill="var(--sheet)" />
-          <text x={left + 10} y="16" className="font-hand" fontSize="15" fill="var(--ptit)">
-            - - TB {fmt(avg, avg < 10 ? 1 : 0)} {unit}/ngày
+          <path d={`M${left} ${y(avg)} L${right} ${y(avg)}`} stroke="var(--ptit)" strokeWidth="1.5" strokeDasharray="6 4" />
+          <rect x={left + 6} y="0" width="160" height="20" rx="4" fill="var(--sheet)" />
+          <text x={left + 10} y="14" fontSize="11.5" fontWeight={600} fill="var(--ptit)">
+            TB {fmt(avg, avg < 10 ? 1 : 0)} {unit}/ngày
           </text>
         </>
       )}
 
       {total === 0 && (
-        <text x={(left + right) / 2} y={(TOP + BASE) / 2} textAnchor="middle" className="font-hand" fontSize="17" fill="var(--pencil)">
-          chưa có số liệu trong {n} ngày này
+        <text x={(left + right) / 2} y={(TOP + BASE) / 2} textAnchor="middle" fontSize="13" fill="var(--pencil)">
+          Chưa có số liệu trong {n} ngày này
         </text>
       )}
     </svg>

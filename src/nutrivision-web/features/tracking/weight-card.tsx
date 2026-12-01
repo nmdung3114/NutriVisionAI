@@ -14,6 +14,8 @@ import { errorMessage } from "@/lib/api/errors";
 import { formatDate, todayStr } from "@/lib/date";
 import { fmt } from "@/lib/meal";
 import { cn } from "@/lib/utils";
+import { DatePicker } from "@/components/shared/date-picker";
+import { MetricHelp, type MetricTopic } from "@/components/shared/metric-help";
 import { bmiChip } from "@/features/profile/bmi-chip";
 import { WeightChart } from "./weight-chart";
 
@@ -38,10 +40,13 @@ function Delta({ label, value }: { label: string; value: number | null }) {
   );
 }
 
-function Metric({ label, children, extra }: { label: string; children: React.ReactNode; extra?: React.ReactNode }) {
+function Metric({ label, help, children, extra }: { label: string; help?: MetricTopic; children: React.ReactNode; extra?: React.ReactNode }) {
   return (
     <div className="rounded-xl border-[1.5px] border-dashed border-[var(--grid-strong)] bg-sheet/70 px-3.5 py-3">
-      <p className="text-[12.5px] font-semibold text-pencil">{label}</p>
+      <p className="flex items-center gap-1 text-[12.5px] font-semibold text-pencil">
+        <span>{label}</span>
+        {help && <MetricHelp topic={help} />}
+      </p>
       <p className="font-hand text-[30px] leading-[1.1] tabular-nums">{children}</p>
       {extra}
     </div>
@@ -97,8 +102,7 @@ export function WeightCard() {
       <span className="tape tape-right" aria-hidden />
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="h-card">⚖️ Cân nặng</h2>
-          <p className="serif-note text-sm">Bản ghi mới nhất được cập nhật vào hồ sơ và tính lại BMI, TDEE.</p>
+          <h2 className="h-card">Cân nặng</h2>
         </div>
         <Tabs value={range} onValueChange={setRange}>
           <TabsList aria-label="Khoảng thời gian">
@@ -125,6 +129,7 @@ export function WeightCard() {
         <Delta label="30 ngày" value={data?.thayDoi30Ngay ?? null} />
         <Metric
           label="BMI"
+          help="bmi"
           extra={
             data?.phanLoaiBmi && (
               <span className={cn("inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold", bmiTone)}>{data.phanLoaiBmi}</span>
@@ -143,10 +148,7 @@ export function WeightCard() {
               <span className="font-hand text-lg text-ink-2">Ghi ít nhất 2 lần để xem biểu đồ cân nặng.</span>
             </div>
           ) : (
-            <>
-              <WeightChart rows={rows} days={Number(range)} />
-              <p className="serif-note mt-1 text-sm">Rê chuột lên một điểm để xem ngày, số kg và ghi chú.</p>
-            </>
+            <WeightChart rows={rows} days={Number(range)} />
           )}
 
           {rows.length > 0 && (
@@ -179,19 +181,18 @@ export function WeightCard() {
         <div className="space-y-6">
           <form onSubmit={submit} className="paper-card relative space-y-3.5 p-5" noValidate aria-label="Ghi cân nặng">
             <span className="tape tape-green" aria-hidden />
-            <h3 className="h-card text-xl">✏️ Ghi cân nặng</h3>
+            <h3 className="h-card text-xl">Ghi cân nặng</h3>
             <label className="block text-sm font-semibold text-ink-2">
               Cân nặng (kg)
               <Input inputMode="decimal" placeholder="VD: 62,5" value={kg} onChange={(e) => setKg(e.target.value)} className="mt-1" aria-invalid={!!error} />
             </label>
-            <label className="block text-sm font-semibold text-ink-2">
-              Ngày
-              <Input type="date" max={todayStr()} value={ngay} onChange={(e) => setNgay(e.target.value)} className="mt-1" />
-            </label>
+            <div className="block text-sm font-semibold text-ink-2">
+              <label htmlFor="weight-date" className="block">Ngày</label>
+              <DatePicker id="weight-date" max={todayStr()} value={ngay} onChange={setNgay} className="mt-1 font-normal" />
+            </div>
             <label className="block text-sm font-semibold text-ink-2">
               Ghi chú (tùy chọn)
               <Input maxLength={200} placeholder="VD: sau khi tập" value={ghiChu} onChange={(e) => setGhiChu(e.target.value)} className="mt-1" />
-              <span className="mt-1 block text-xs font-normal text-pencil">Tối đa 200 ký tự.</span>
             </label>
             {error && (
               <p role="alert" className="text-sm font-medium text-destructive">
@@ -201,7 +202,6 @@ export function WeightCard() {
             <Button type="submit" className="w-full font-bold" disabled={log.isPending}>
               {log.isPending && <Loader2 className="animate-spin" />} Lưu cân nặng
             </Button>
-            <p className="text-xs text-pencil">Mỗi ngày một lần ghi – ghi lại trong cùng ngày sẽ cập nhật số cũ.</p>
           </form>
           <aside className="sticky-note sticky-green rotate-[1.2deg]">
             <span className="pin" aria-hidden />

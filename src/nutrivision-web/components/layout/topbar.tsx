@@ -35,7 +35,7 @@ export function Topbar() {
         </SheetContent>
       </Sheet>
 
-      <Link href="/dashboard" aria-label="NutriVision – về trang tổng quan" className="flex items-center gap-2 lg:hidden">
+      <Link href={isAdmin ? "/admin" : "/dashboard"} aria-label={isAdmin ? "NutriVision – về bàn quản trị" : "NutriVision – về trang tổng quan"} className="flex items-center gap-2 lg:hidden">
         <LogoMark className="size-9" />
         <span className="font-hand text-[22px] text-leaf-deep">
           Nutri<span className="text-ptit">Vision</span>

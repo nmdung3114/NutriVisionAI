@@ -72,9 +72,7 @@ export function DashboardPage() {
       <div className="grid items-start gap-6 lg:grid-cols-2">
         <section className="paper-card p-5 sm:p-6" aria-label="Calo 7 ngày gần nhất">
           <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-3">
-            <h2 className="h-card">
-              <span aria-hidden>📈</span> 7 ngày qua
-            </h2>
+            <h2 className="h-card">7 ngày qua</h2>
             <span className="text-xs text-pencil">vạch đỏ = mục tiêu · cột nét đứt = hôm nay</span>
           </div>
           <CalorieBarChart data={data.bayNgay} height={240} />

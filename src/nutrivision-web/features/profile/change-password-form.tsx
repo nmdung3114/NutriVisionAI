@@ -40,7 +40,7 @@ export function ChangePasswordForm() {
   return (
     <form onSubmit={onSubmit} noValidate aria-label="Đổi mật khẩu" className="paper-card notebook punched relative space-y-4 py-6 pr-5 sm:pr-6">
       <span className="tape tape-red" aria-hidden />
-      <h2 className="h-card">🔑 Đổi mật khẩu</h2>
+      <h2 className="h-card">Đổi mật khẩu</h2>
       <Field label="Mật khẩu hiện tại" htmlFor="matKhauHienTai" error={e.matKhauHienTai?.message}>
         <PasswordInput id="matKhauHienTai" autoComplete="current-password" aria-invalid={!!e.matKhauHienTai} {...register("matKhauHienTai")} />
       </Field>

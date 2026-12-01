@@ -53,15 +53,13 @@ public class AuthService(
 
         var now = clock.UtcNow;
         var user = NguoiDung.TaoMoi(mail, request.HoTen.Trim(), hasher.Hash(request.MatKhau), now);
-        var raw = tokens.GenerateOpaqueToken();
-        user.DatTokenXacThucEmail(tokens.HashToken(raw), now.AddHours(_policy.EmailVerifyHours), now);
+        user.KichHoat(now);
 
         db.NguoiDungs.Add(user);
         audit.Ghi(HanhDong.DangKy, "NguoiDung", user.Id.ToString(), $"Đăng ký tài khoản {mail}", user.Id);
         await db.SaveChangesAsync(ct);
 
-        var sent = await TrySendVerifyEmailAsync(user, raw, ct);
-        return new RegisterResult(mail, sent);
+        return new RegisterResult(mail, false);
     }
 
     private async Task<bool> TrySendVerifyEmailAsync(NguoiDung user, string rawToken, CancellationToken ct)
@@ -150,7 +148,7 @@ public class AuthService(
         {
             audit.Ghi(HanhDong.DangNhapThatBai, "NguoiDung", user.Id.ToString(), "Đăng nhập bị từ chối: tài khoản đang bị khóa", user.Id);
             await db.SaveChangesAsync(ct);
-            throw new AppException(ErrorCodes.AccountDisabled, "Tài khoản của bạn đã bị khóa. Vui lòng liên hệ quản trị viên.", 403);
+            throw new AppException(ErrorCodes.AccountDisabled, "Tài khoản của bạn đã bị khóa. Vui lòng liên hệ quản trị viên qua email manhdung3114@gmail.com.", 403);
         }
 
         if (!user.EmailDaXacThuc || user.TrangThai == TrangThaiTaiKhoan.Pending)

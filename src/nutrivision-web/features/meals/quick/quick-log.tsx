@@ -26,9 +26,7 @@ export function QuickLog({ title = "Ghi nhanh món hay ăn", compact = false, lo
   return (
     <section className="paper-card p-5 sm:p-6" aria-label={title}>
       <div className="mb-5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h2 className="h-card">
-          <span aria-hidden>⚡</span> {title}
-        </h2>
+        <h2 className="h-card">{title}</h2>
         <p className="serif-note text-sm">
           một chạm là ghi vào {mealTypeEmoji(loaiNow)} {loai ? mealTypeLabel(loaiNow).toLowerCase() : "bữa hiện tại"}, không cần chụp ảnh
         </p>

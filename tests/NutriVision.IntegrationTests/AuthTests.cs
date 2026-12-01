@@ -9,24 +9,14 @@ public class AuthTests(ApiFactory f) : IntegrationTestBase(f)
     private static object Reg(string email, string pw = "Passw0rd1", bool terms = true) =>
         new { hoTen = "Nguyễn A", email, matKhau = pw, xacNhanMatKhau = pw, dongYDieuKhoan = terms };
 
-    [Fact] // AC-01, AC-04, AC-05, AC-08
-    public async Task Register_Verify_Login_Flow()
+    [Fact] // Đăng ký xong kích hoạt ACTIVE và đăng nhập được ngay
+    public async Task Register_Activates_And_Allows_Immediate_Login()
     {
         var c = NewClient();
         var email = $"a{Guid.NewGuid():N}@test.vn";
         var reg = await c.Post("/api/auth/register", Reg(email));
         Assert.Equal(200, reg.Status);
-        Assert.True(reg.Data.GetProperty("emailDaGui").GetBoolean());
-
-        var blocked = await c.Login(email, "Passw0rd1"); // BR-03
-        Assert.Equal(403, blocked.Status);
-        Assert.Equal(ErrorCodes.EmailNotVerified, blocked.Code);
-
-        var token = Factory.Email.TokenFor(email);
-        Assert.True((await c.Post("/api/auth/verify-email", new { token })).Success);
-
-        var again = await c.Post("/api/auth/verify-email", new { token }); // BR-04
-        Assert.Equal(ErrorCodes.TokenUsed, again.Code);
+        Assert.False(reg.Data.GetProperty("emailDaGui").GetBoolean());
 
         var bad = await c.Post("/api/auth/verify-email", new { token = "khong-hop-le" });
         Assert.Equal(ErrorCodes.TokenInvalid, bad.Code);
@@ -59,14 +49,17 @@ public class AuthTests(ApiFactory f) : IntegrationTestBase(f)
     {
         var c = NewClient();
         var email = $"e{Guid.NewGuid():N}@test.vn";
-        await c.Post("/api/auth/register", Reg(email));
-        var token = Factory.Email.TokenFor(email);
+        const string token = "expired-verify-token";
 
-        using var scope = Factory.Services.CreateScope();
-        var db = scope.ServiceProvider.GetRequiredService<NutriVision.Infrastructure.Persistence.ApplicationDbContext>();
-        var user = db.NguoiDungs.First(u => u.Email == email);
-        user.DatTokenXacThucEmail(user.TokenXacThucEmail!, DateTimeOffset.UtcNow.AddHours(-1), DateTimeOffset.UtcNow);
-        await db.SaveChangesAsync();
+        using (var scope = Factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<NutriVision.Infrastructure.Persistence.ApplicationDbContext>();
+            var tokens = scope.ServiceProvider.GetRequiredService<NutriVision.Application.Abstractions.ITokenService>();
+            var user = NutriVision.Domain.Entities.NguoiDung.TaoMoi(email, "Nguyễn E", "hash", DateTimeOffset.UtcNow);
+            user.DatTokenXacThucEmail(tokens.HashToken(token), DateTimeOffset.UtcNow.AddHours(-1), DateTimeOffset.UtcNow);
+            db.NguoiDungs.Add(user);
+            await db.SaveChangesAsync();
+        }
 
         var r = await c.Post("/api/auth/verify-email", new { token });
         Assert.Equal(ErrorCodes.TokenExpired, r.Code);

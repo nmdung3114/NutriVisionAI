@@ -9,6 +9,7 @@ import { Save } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { DatePicker } from "@/components/shared/date-picker";
 import { Field } from "@/components/shared/field";
 import { profileApi } from "@/lib/api/profile";
 import { errorMessage } from "@/lib/api/errors";
@@ -100,7 +101,7 @@ export function ProfileForm({ profile }: { profile: Profile }) {
 
       <section className="paper-card notebook punched relative py-5 pr-5 sm:py-6 sm:pr-6" aria-label="Thông tin thể trạng">
         <span className="tape tape-right tape-green" aria-hidden />
-        <h2 className="h-card mb-3">📝 Thông tin thể trạng</h2>
+        <h2 className="h-card mb-3">Thông tin thể trạng</h2>
         <div className="grid gap-x-4 gap-y-4 sm:grid-cols-2">
           <Field label="Họ và tên" htmlFor="hoTen" error={e.hoTen?.message} required className="sm:col-span-2">
             <Input id="hoTen" className={LINED} aria-invalid={!!e.hoTen} {...register("hoTen")} />
@@ -123,12 +124,25 @@ export function ProfileForm({ profile }: { profile: Profile }) {
             />
           </Field>
           <Field label="Ngày sinh" htmlFor="ngaySinh" error={e.ngaySinh?.message} required hint={age !== null && Number.isFinite(age) && age >= 0 ? `${age} tuổi` : undefined}>
-            <Input id="ngaySinh" className={LINED} type="date" max={todayStr()} aria-invalid={!!e.ngaySinh} {...register("ngaySinh")} />
+            <Controller
+              control={control}
+              name="ngaySinh"
+              render={({ field }) => (
+                <DatePicker
+                  id="ngaySinh"
+                  className={LINED}
+                  value={field.value}
+                  onChange={field.onChange}
+                  max={todayStr()}
+                  aria-invalid={!!e.ngaySinh}
+                />
+              )}
+            />
           </Field>
-          <Field label="Chiều cao (cm)" htmlFor="chieuCao" error={e.chieuCao?.message} required hint="50 – 200 cm">
+          <Field label="Chiều cao (cm)" htmlFor="chieuCao" error={e.chieuCao?.message} required>
             <Input id="chieuCao" className={LINED} type="number" inputMode="decimal" step="0.1" aria-invalid={!!e.chieuCao} {...register("chieuCao", { valueAsNumber: true })} />
           </Field>
-          <Field label="Cân nặng (kg)" htmlFor="canNang" error={e.canNang?.message} required hint="10 – 150 kg">
+          <Field label="Cân nặng (kg)" htmlFor="canNang" error={e.canNang?.message} required>
             <Input id="canNang" className={LINED} type="number" inputMode="decimal" step="0.1" aria-invalid={!!e.canNang} {...register("canNang", { valueAsNumber: true })} />
           </Field>
           <Field label="Mức độ vận động" htmlFor="mucDoVanDong" error={e.mucDoVanDong?.message} required className="sm:col-span-2">
@@ -156,7 +170,7 @@ export function ProfileForm({ profile }: { profile: Profile }) {
           </Field>
         </div>
 
-        <h3 className="mt-7 font-hand text-[21px]">🎯 Mục tiêu calo mỗi ngày</h3>
+        <h3 className="mt-7 font-hand text-[21px]">Mục tiêu calo mỗi ngày</h3>
         <p className="mb-3 text-sm text-ink-2">
           Mục tiêu hiện tại: <b className="tabular-nums text-ink">{profile.mucTieuCalo.toLocaleString("vi-VN")} kcal</b>
         </p>

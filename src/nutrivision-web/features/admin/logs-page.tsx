@@ -7,6 +7,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { DatePicker } from "@/components/shared/date-picker";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ErrorState } from "@/components/shared/error-state";
 import { adminApi } from "@/lib/api/admin";
@@ -15,46 +16,23 @@ import { useDebounced } from "@/hooks/use-debounced";
 import { formatDate, formatDateTime, toDateInput, todayStr, weekdayName, addDays } from "@/lib/date";
 import { cn } from "@/lib/utils";
 import type { AdminLog } from "@/types/api";
-import { AdminHeader, LedgerBook, NoteSticky, SectionTitle } from "./admin-chrome";
+import { AdminHeader, LedgerBook, SectionTitle } from "./admin-chrome";
 import { Pagination } from "./pagination";
 
 /** Chỉ gửi khi đã gõ đủ dạng email (backend khớp đúng email, tối đa 256 ký tự). */
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PAGE_SIZE = 30;
 
-type Kind = "info" | "warn" | "ok" | "ai" | "phu" | "bad";
-
-const KIND_CLS: Record<Kind, string> = {
-  info: "bg-water-soft text-info border-water/30",
-  warn: "bg-star-soft text-warn border-star/40",
-  ok: "bg-leaf-soft text-leaf-deep border-leaf/30",
-  ai: "bg-purple/15 text-violet border-purple/30",
-  phu: "bg-paper-2 text-ink-2 border-rule font-semibold",
-  bad: "bg-ptit-soft text-ptit-deep border-ptit/30",
-};
-
-const LEGEND: { kind: Kind; label: string }[] = [
-  { kind: "info", label: "tài khoản" },
-  { kind: "warn", label: "cảnh báo đăng nhập" },
-  { kind: "ok", label: "bữa ăn" },
-  { kind: "ai", label: "AI" },
-  { kind: "phu", label: "hồ sơ · cân nặng" },
-  { kind: "bad", label: "quản trị" },
-];
-
-/** Nhóm màu nhãn theo mã hành động (chỉ để dễ đọc, không đổi dữ liệu). */
-function kindOf(code: string): Kind {
-  if (code.startsWith("ADMIN")) return "bad";
-  if (code === "DANG_NHAP_THAT_BAI" || code.startsWith("KHOA_TAM")) return "warn";
-  if (code.includes("BUA_AN")) return "ok";
-  if (code.endsWith("_AI")) return "ai";
-  if (code.includes("HO_SO") || code.includes("CAN_NANG")) return "phu";
-  return "info";
+function codeTone(code: string): string {
+  if (code.startsWith("ADMIN")) return "border-ptit/25 bg-ptit-soft/70 text-ptit-deep";
+  if (code === "DANG_NHAP_THAT_BAI" || code.startsWith("KHOA_TAM")) return "border-star/40 bg-star-soft text-warn";
+  if (code.endsWith("_AI") || code.includes("BUA_AN")) return "border-leaf/25 bg-leaf-soft/70 text-leaf-deep";
+  return "border-rule bg-paper-2 text-ink-2";
 }
 
 function Code({ code, className }: { code: string; className?: string }) {
   return (
-    <span className={cn("inline-block rounded-md border px-2 py-[3px] font-mono text-[11.5px] tracking-[.2px] [overflow-wrap:anywhere]", KIND_CLS[kindOf(code)], className)}>
+    <span className={cn("inline-block rounded border px-2 py-0.5 font-mono text-[11.5px] [overflow-wrap:anywhere]", codeTone(code), className)}>
       {code}
     </span>
   );
@@ -77,7 +55,7 @@ function Actor({ l }: { l: AdminLog }) {
   return l.emailNguoiThucHien ? (
     <span className="text-[13px] text-ink-2 [overflow-wrap:anywhere]">{l.emailNguoiThucHien}</span>
   ) : (
-    <span className="font-hand text-[15.5px] text-pencil">⚙ Hệ thống</span>
+    <span className="text-sm text-pencil">Hệ thống</span>
   );
 }
 
@@ -118,7 +96,7 @@ export function LogsPage() {
 
   return (
     <div>
-      <AdminHeader crumb="Nhật ký hệ thống" title="Nhật ký hệ thống" description="Theo dõi các hành động quan trọng của người dùng và quản trị viên." />
+      <AdminHeader crumb="Nhật ký hệ thống" title="Nhật ký hệ thống" />
 
       <LedgerBook label="Nhật ký hệ thống">
         <SectionTitle title="Bộ lọc sổ trực" chip={`${PAGE_SIZE} dòng / trang · mới nhất trước`} />
@@ -135,11 +113,11 @@ export function LogsPage() {
           </div>
           <div className="min-w-0">
             <label htmlFor="log-from" className="mb-1.5 block text-sm font-semibold text-ink-2">Từ ngày</label>
-            <Input id="log-from" type="date" value={from} onChange={(e) => { setFrom(e.target.value); setPage(1); }} />
+            <DatePicker id="log-from" clearable max={to || todayStr()} value={from} onChange={(v) => { setFrom(v); setPage(1); }} />
           </div>
           <div className="min-w-0">
             <label htmlFor="log-to" className="mb-1.5 block text-sm font-semibold text-ink-2">Đến ngày</label>
-            <Input id="log-to" type="date" value={to} onChange={(e) => { setTo(e.target.value); setPage(1); }} />
+            <DatePicker id="log-to" clearable min={from || undefined} max={todayStr()} value={to} onChange={(v) => { setTo(v); setPage(1); }} />
           </div>
           <div className="col-span-2 min-w-0 sm:col-span-1">
             <label htmlFor="log-email" className="mb-1.5 block text-sm font-semibold text-ink-2">Email người dùng</label>
@@ -152,13 +130,11 @@ export function LogsPage() {
               onChange={(e) => { setEmail(e.target.value); setPage(1); }}
               placeholder="ten@vidu.vn"
               aria-invalid={emailInvalid}
-              aria-describedby="log-email-hint"
+              aria-describedby={emailInvalid ? "log-email-hint" : undefined}
               className="text-[13px]"
             />
-            {emailInvalid ? (
+            {emailInvalid && (
               <p id="log-email-hint" className="mt-1 text-xs text-destructive">Nhập email đầy đủ, ví dụ ten@vidu.vn</p>
-            ) : (
-              <p id="log-email-hint" className="mt-1 text-xs text-pencil">Gồm thao tác của người đó và thao tác quản trị tác động lên tài khoản đó.</p>
             )}
           </div>
         </div>
@@ -187,17 +163,15 @@ export function LogsPage() {
           <EmptyState illustration="search" title="Không có nhật ký phù hợp" description="Hãy thử nới rộng bộ lọc." />
         ) : (
           <div className={cn("transition-opacity", isFetching && "opacity-70")}>
-            <div className="notebook punched relative mt-5 rounded-[4px] border-[1.5px] border-rule pb-3 pr-3 pt-1.5 sm:pr-[18px]">
-              <span className="absolute -top-3.5 right-2 rounded-full border border-ptit/30 bg-ptit-soft px-2.5 py-0.5 text-xs font-semibold text-ptit-deep sm:right-[18px]">✎ chỉ đọc</span>
-
+            <div className="mt-4 overflow-x-auto rounded-lg border border-rule">
               {/* màn rộng: bảng */}
-              <table className="hidden w-full border-collapse text-[13.8px] xl:table" aria-label="Bảng nhật ký hệ thống">
+              <table className="hidden w-full border-collapse text-[13.5px] xl:table" aria-label="Bảng nhật ký hệ thống">
                 <thead>
-                  <tr className="border-b-2 border-ink font-hand text-base text-ink-2 [&_th]:px-2.5 [&_th]:pb-1.5 [&_th]:pt-2.5 [&_th]:text-left [&_th]:font-normal">
+                  <tr className="border-b border-rule bg-paper-2/60 text-xs font-semibold uppercase tracking-wide text-pencil [&_th]:px-3 [&_th]:py-2.5 [&_th]:text-left">
                     <th>Thời gian</th>
                     <th>Người thực hiện</th>
                     <th>
-                      Hành động <span className="text-xs text-pencil">/ đối tượng</span>
+                      Hành động <span className="font-normal normal-case">/ đối tượng</span>
                     </th>
                     <th>Chi tiết</th>
                     <th>IP</th>
@@ -208,18 +182,18 @@ export function LogsPage() {
                     const lb = dayLabel(g.day);
                     return (
                       <Fragment key={g.day}>
-                        <tr>
-                          <td colSpan={5} className="px-2.5 pb-1 pt-4">
-                            <span className="font-hand text-xl text-ptit">— {lb.main} —</span> {lb.note && <span className="serif-note text-sm">{lb.note}</span>}
+                        <tr className="bg-paper-2/40">
+                          <td colSpan={5} className="border-y border-rule px-3 py-1.5 text-xs font-semibold text-ink-2">
+                            {lb.main} {lb.note && <span className="ml-1 font-normal text-pencil">({lb.note})</span>}
                           </td>
                         </tr>
                         {g.items.map((l) => (
-                          <tr key={l.id} className="align-top hover:bg-star-soft/55 [&_td]:px-2 [&_td]:py-[7px] [&_td]:leading-[1.45]">
-                            <td className="whitespace-nowrap font-hand text-base text-ink">{formatDateTime(l.ngayTao)}</td>
+                          <tr key={l.id} className="border-b border-rule/70 align-top hover:bg-paper-2/50 [&_td]:px-3 [&_td]:py-2 [&_td]:leading-[1.45]">
+                            <td className="whitespace-nowrap text-xs tabular-nums text-ink-2">{formatDateTime(l.ngayTao)}</td>
                             <td className="min-w-[200px]"><Actor l={l} /></td>
                             <td>
                               <Code code={l.loaiHanhDong} />
-                              <span className="mt-[3px] block text-[12.5px] text-pencil">↳ {l.bangTacDong ?? "–"}</span>
+                              <span className="mt-[3px] block text-xs text-pencil">↳ {l.bangTacDong ?? "–"}</span>
                             </td>
                             <td className="max-w-[300px]">
                               <span className="block truncate"><Detail text={l.chiTiet} /></span>
@@ -234,33 +208,33 @@ export function LogsPage() {
               </table>
 
               {/* màn hẹp: từng dòng ghi */}
-              <div className="xl:hidden">
+              <div className="divide-y divide-rule px-3 xl:hidden">
                 {groups.map((g) => {
                   const lb = dayLabel(g.day);
                   return (
-                    <section key={g.day} aria-label={lb.main}>
-                      <h3 className="pb-1 pt-4 font-hand text-xl font-normal text-ptit">
-                        — {lb.main} — {lb.note && <span className="serif-note text-sm">{lb.note}</span>}
+                    <section key={g.day} aria-label={lb.main} className="py-2">
+                      <h3 className="py-1.5 text-xs font-semibold text-ink-2">
+                        {lb.main} {lb.note && <span className="ml-1 font-normal text-pencil">({lb.note})</span>}
                       </h3>
                       <ul>
                         {g.items.map((l) => (
-                          <li key={l.id} className="border-b-[1.5px] border-dashed border-grid-strong py-2 text-[13.8px] leading-[1.45] last:border-b-0">
+                          <li key={l.id} className="border-b border-rule/60 py-2 text-[13.5px] leading-[1.45] last:border-b-0">
                             <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                              <span className="font-hand text-base text-ink">{formatDateTime(l.ngayTao)}</span>
+                              <span className="text-xs tabular-nums text-pencil">{formatDateTime(l.ngayTao)}</span>
                               <Code code={l.loaiHanhDong} />
-                              <span className="text-[12.5px] text-pencil">↳ {l.bangTacDong ?? "–"}</span>
+                              <span className="text-xs text-pencil">↳ {l.bangTacDong ?? "–"}</span>
                             </div>
                             <div className="mt-0.5">
-                              <span className="mr-1 font-hand text-sm text-pencil">Người thực hiện:</span>
+                              <span className="mr-1 text-xs text-pencil">Người thực hiện:</span>
                               <Actor l={l} />
                             </div>
                             <div className="mt-0.5 [overflow-wrap:anywhere]">
-                              <span className="mr-1 font-hand text-sm text-pencil">Chi tiết:</span>
+                              <span className="mr-1 text-xs text-pencil">Chi tiết:</span>
                               <Detail text={l.chiTiet} />
                             </div>
                             {l.diaChiIP && (
                               <div className="mt-0.5">
-                                <span className="mr-1 font-hand text-sm text-pencil">IP:</span>
+                                <span className="mr-1 text-xs text-pencil">IP:</span>
                                 <span className="font-mono text-xs text-pencil">{l.diaChiIP}</span>
                               </div>
                             )}
@@ -273,30 +247,10 @@ export function LogsPage() {
               </div>
             </div>
 
-            <div className="mt-3 flex flex-wrap items-center gap-2 text-[12.5px] text-pencil">
-              <span>Màu nhãn:</span>
-              {LEGEND.map((x) => (
-                <span key={x.kind} className={cn("rounded-md border px-2 py-[3px] font-mono text-[11.5px]", KIND_CLS[x.kind])}>
-                  {x.label}
-                </span>
-              ))}
-            </div>
             <Pagination page={data.page} totalPages={data.totalPages} total={data.totalCount} onPage={setPage} />
           </div>
         )}
       </LedgerBook>
-
-      <div className="mt-9 grid items-start gap-6 md:grid-cols-2 xl:grid-cols-3">
-        <NoteSticky tone="pink" title="🔐 Quyền riêng tư">
-          Sổ trực ghi <i>ai làm gì, lúc nào</i> để truy vết. Quản trị viên vẫn không mở được bữa ăn, ảnh hay hồ sơ của người dùng.
-        </NoteSticky>
-        <NoteSticky tilt="1deg" title="“Hệ thống” là ai?">
-          Dòng không có người thực hiện (chưa đăng nhập, khóa tạm tự động…) được ghi là <b>Hệ thống</b>.
-        </NoteSticky>
-        <NoteSticky tone="blue" tilt="-.8deg" title="Chi tiết bị cắt?">
-          Rê chuột lên dòng chữ nghiêng để xem đầy đủ.
-        </NoteSticky>
-      </div>
     </div>
   );
 }

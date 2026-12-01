@@ -9,7 +9,7 @@ import { initials } from "@/components/layout/user-avatar";
 import { assetUrl } from "@/lib/config";
 import { profileApi } from "@/lib/api/profile";
 import { ApiError, errorMessage } from "@/lib/api/errors";
-import { AVATAR_MAX, formatBytes, validateImageBasics } from "@/lib/image";
+import { formatBytes, prepareAvatarImage } from "@/lib/image";
 import { useAuth } from "@/providers/auth-provider";
 import type { Profile } from "@/types/api";
 
@@ -42,16 +42,16 @@ export function AvatarCard({ profile }: { profile: Profile }) {
     },
   });
 
-  const pick = (f: File | undefined) => {
+  const pick = async (f: File | undefined) => {
     if (!f) return;
-    const err = validateImageBasics(f, AVATAR_MAX);
-    if (err) {
-      setError(err);
+    const res = await prepareAvatarImage(f);
+    if ("error" in res) {
+      setError(res.error);
       setFile(null);
       return;
     }
     setError(null);
-    setFile(f);
+    setFile(res.file);
   };
 
   const avatar = assetUrl(profile.anhDaiDienUrl);
@@ -84,7 +84,6 @@ export function AvatarCard({ profile }: { profile: Profile }) {
       <div className="min-w-0">
         <h2 className="mt-1 break-words font-hand text-[26px] leading-tight xl:mt-3.5">{profile.hoTen}</h2>
         <p className="break-all text-sm text-pencil">{profile.email}</p>
-        <p className="mt-2 text-xs text-pencil">JPG, PNG hoặc WEBP, tối đa 5MB.</p>
         {!profile.daDayDu && !error && (
           <p className="mt-2 flex items-center justify-center gap-1.5 text-xs text-warn sm:justify-start xl:justify-center">
             <Info className="size-3.5 shrink-0" /> Hãy lưu hồ sơ trước khi đổi ảnh đại diện.
@@ -122,7 +121,7 @@ export function AvatarCard({ profile }: { profile: Profile }) {
             </div>
           </>
         )}
-        <input ref={ref} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" tabIndex={-1} aria-label="Chọn ảnh đại diện" onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ""; }} />
+        <input ref={ref} type="file" accept="image/*" className="sr-only" tabIndex={-1} aria-label="Chọn ảnh đại diện" onChange={(e) => { void pick(e.target.files?.[0]); e.target.value = ""; }} />
       </div>
     </aside>
   );

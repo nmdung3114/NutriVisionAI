@@ -382,3 +382,22 @@ BEGIN
 END $EF$;
 COMMIT;
 
+START TRANSACTION;
+
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM ef_migrations_history WHERE "MigrationId" = '20261201041654_BoNhatKyNuocUong') THEN
+    DROP TABLE nhat_ky_nuoc_uong;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM ef_migrations_history WHERE "MigrationId" = '20261201041654_BoNhatKyNuocUong') THEN
+    INSERT INTO ef_migrations_history ("MigrationId", "ProductVersion")
+    VALUES ('20261201041654_BoNhatKyNuocUong', '8.0.34');
+    END IF;
+END $EF$;
+COMMIT;
+

@@ -449,42 +449,6 @@ namespace NutriVision.Infrastructure.Persistence.Migrations
                     b.ToTable("nhat_ky_he_thong", (string)null);
                 });
 
-            modelBuilder.Entity("NutriVision.Domain.Entities.NhatKyNuocUong", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid")
-                        .HasColumnName("id");
-
-                    b.Property<int>("LuongMl")
-                        .HasColumnType("integer")
-                        .HasColumnName("luong_ml");
-
-                    b.Property<DateOnly>("Ngay")
-                        .HasColumnType("date")
-                        .HasColumnName("ngay");
-
-                    b.Property<DateTimeOffset>("NgayCapNhat")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("ngay_cap_nhat");
-
-                    b.Property<Guid>("NguoiDungId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("nguoi_dung_id");
-
-                    b.HasKey("Id")
-                        .HasName("pk_nhat_ky_nuoc_uong");
-
-                    b.HasIndex("NguoiDungId", "Ngay")
-                        .IsUnique()
-                        .HasDatabaseName("ix_nhat_ky_nuoc_uong_nguoi_dung_id_ngay");
-
-                    b.ToTable("nhat_ky_nuoc_uong", null, t =>
-                        {
-                            t.HasCheckConstraint("ck_nhat_ky_nuoc_uong_luong_ml", "\"luong_ml\" >= 0 AND \"luong_ml\" <= 10000");
-                        });
-                });
-
             modelBuilder.Entity("NutriVision.Domain.Entities.ThanhPhanBuaAn", b =>
                 {
                     b.Property<Guid>("Id")
@@ -819,18 +783,6 @@ namespace NutriVision.Infrastructure.Persistence.Migrations
                         .HasConstraintName("fk_nhat_ky_he_thong_nguoi_dung_nguoi_dung_thuc_hien_id");
 
                     b.Navigation("NguoiDungThucHien");
-                });
-
-            modelBuilder.Entity("NutriVision.Domain.Entities.NhatKyNuocUong", b =>
-                {
-                    b.HasOne("NutriVision.Domain.Entities.NguoiDung", "NguoiDung")
-                        .WithMany()
-                        .HasForeignKey("NguoiDungId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
-                        .HasConstraintName("fk_nhat_ky_nuoc_uong_nguoi_dung_nguoi_dung_id");
-
-                    b.Navigation("NguoiDung");
                 });
 
             modelBuilder.Entity("NutriVision.Domain.Entities.ThanhPhanBuaAn", b =>

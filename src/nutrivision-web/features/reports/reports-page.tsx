@@ -5,7 +5,7 @@ import { useMemo, useState } from "react";
 import { Download, FileSpreadsheet, FileText } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { DatePicker } from "@/components/shared/date-picker";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PageHeader } from "@/components/shared/page-header";
@@ -52,13 +52,11 @@ function RatingStamp({ r }: { r: Rating }) {
 
 const STAT_TILT = ["", "rotate-[0.8deg]", "-rotate-[0.6deg]", "rotate-1"];
 
-function StatNote({ i, color, emoji, label, value, unit, hint, rating }: { i: number; color: string; emoji: string; label: string; value: string; unit: string; hint: string; rating: Rating }) {
+function StatNote({ i, color, label, value, unit, hint, rating }: { i: number; color: string; label: string; value: string; unit: string; hint: string; rating: Rating }) {
   return (
     <article className={cn("sticky-note min-h-[172px] max-sm:min-h-0", color, STAT_TILT[i])}>
       <span className="pin" aria-hidden />
-      <p className="font-hand text-lg text-ink-2">
-        <span aria-hidden>{emoji}</span> {label}
-      </p>
+      <p className="font-hand text-lg text-ink-2">{label}</p>
       <p className="mt-1.5 font-hand text-[40px] leading-[1.05] tabular-nums">
         {value} <small className="font-sans text-[13px] text-pencil">{unit}</small>
       </p>
@@ -77,7 +75,7 @@ function Recommendations({ items }: { items: Report["khuyenNghi"] }) {
   const tilt = ["", "rotate-[1.3deg]", "", "rotate-[0.6deg]", "-rotate-[1.8deg]", "rotate-1"];
   return (
     <section aria-label="Khuyến nghị thông minh">
-      <h2 className="h-card">📌 Khuyến nghị cho giai đoạn này</h2>
+      <h2 className="h-card">Khuyến nghị cho giai đoạn này</h2>
       <p className="serif-note mt-1 text-sm">Giấy vàng là điều cần chú ý, giấy xanh là thông tin thêm.</p>
       {items.length === 0 ? (
         <p className="mt-3 text-sm text-pencil">Chưa có khuyến nghị cho giai đoạn này.</p>
@@ -172,14 +170,14 @@ export function ReportsPage() {
         </div>
         {preset === "custom" && (
           <div className="mt-3.5 flex flex-wrap items-end gap-3">
-            <label className="min-w-[170px] text-sm font-semibold text-ink-2 max-sm:w-full">
-              Từ ngày
-              <Input type="date" max={todayStr()} value={custom.from} onChange={(e) => setCustom((c) => ({ ...c, from: e.target.value }))} className="mt-1" />
-            </label>
-            <label className="min-w-[170px] text-sm font-semibold text-ink-2 max-sm:w-full">
-              Đến ngày
-              <Input type="date" max={todayStr()} value={custom.to} onChange={(e) => setCustom((c) => ({ ...c, to: e.target.value }))} className="mt-1" />
-            </label>
+            <div className="min-w-[170px] text-sm font-semibold text-ink-2 max-sm:w-full">
+              <label htmlFor="report-from" className="block">Từ ngày</label>
+              <DatePicker id="report-from" max={todayStr()} value={custom.from} onChange={(v) => setCustom((c) => ({ ...c, from: v }))} className="mt-1 font-normal" />
+            </div>
+            <div className="min-w-[170px] text-sm font-semibold text-ink-2 max-sm:w-full">
+              <label htmlFor="report-to" className="block">Đến ngày</label>
+              <DatePicker id="report-to" max={todayStr()} value={custom.to} onChange={(v) => setCustom((c) => ({ ...c, to: v }))} className="mt-1 font-normal" />
+            </div>
           </div>
         )}
       </section>
@@ -215,16 +213,15 @@ export function ReportsPage() {
                 <StatNote
                   i={0}
                   color=""
-                  emoji="🍚"
                   label="Calo trung bình/ngày"
                   value={fmt(data.trungBinhNgay.calo)}
                   unit="kcal"
                   hint={`${fmt(data.phanTramMucTieu)}% mục tiêu (${fmt(data.mucTieuCaloTrungBinh)} kcal) · ${data.soNgayCoDuLieu}/${data.soNgay} ngày có dữ liệu`}
                   rating={data.danhGia.calo}
                 />
-                <StatNote i={1} color="sticky-pink" emoji="🥚" label="Đạm trung bình" value={fmt(data.trungBinhNgay.chatDam, 1)} unit="g/ngày" hint={`${fmt(data.tyLeNangLuong.chatDam, 1)}% năng lượng`} rating={data.danhGia.chatDam} />
-                <StatNote i={2} color="sticky-green" emoji="🌾" label="Tinh bột trung bình" value={fmt(data.trungBinhNgay.tinhBot, 1)} unit="g/ngày" hint={`${fmt(data.tyLeNangLuong.tinhBot, 1)}% năng lượng`} rating={data.danhGia.tinhBot} />
-                <StatNote i={3} color="sticky-blue" emoji="🥑" label="Chất béo trung bình" value={fmt(data.trungBinhNgay.chatBeo, 1)} unit="g/ngày" hint={`${fmt(data.tyLeNangLuong.chatBeo, 1)}% năng lượng`} rating={data.danhGia.chatBeo} />
+                <StatNote i={1} color="sticky-pink" label="Đạm trung bình" value={fmt(data.trungBinhNgay.chatDam, 1)} unit="g/ngày" hint={`${fmt(data.tyLeNangLuong.chatDam, 1)}% năng lượng`} rating={data.danhGia.chatDam} />
+                <StatNote i={2} color="sticky-green" label="Tinh bột trung bình" value={fmt(data.trungBinhNgay.tinhBot, 1)} unit="g/ngày" hint={`${fmt(data.tyLeNangLuong.tinhBot, 1)}% năng lượng`} rating={data.danhGia.tinhBot} />
+                <StatNote i={3} color="sticky-blue" label="Chất béo trung bình" value={fmt(data.trungBinhNgay.chatBeo, 1)} unit="g/ngày" hint={`${fmt(data.tyLeNangLuong.chatBeo, 1)}% năng lượng`} rating={data.danhGia.chatBeo} />
               </div>
               <p className="serif-note mt-3 text-sm">Cách chấm: calo Thấp &lt; {CALO_LOWER_PCT}% · Cao &gt; {CALO_UPPER_PCT}% mục tiêu; đạm/tinh bột/béo so với 20/50/30% năng lượng, Thấp &lt; 85% · Cao &gt; 115%.</p>
             </div>
@@ -232,7 +229,7 @@ export function ReportsPage() {
             <div className="grid gap-6 lg:grid-cols-2">
               <section className="paper-card min-w-0 p-5" aria-label="Năng lượng theo ngày">
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                  <h2 className="h-card">📊 Năng lượng theo ngày</h2>
+                  <h2 className="h-card">Năng lượng theo ngày</h2>
                   <span className="text-xs text-pencil">vạch đỏ = mục tiêu</span>
                 </div>
                 <EnergyChart data={data.theoNgay} />
@@ -244,7 +241,7 @@ export function ReportsPage() {
 
               <section className="paper-card notebook relative min-w-0 py-5 pr-5" aria-label="Cơ cấu nhóm chất">
                 <span className="tape" aria-hidden />
-                <h2 className="h-card mb-3">🥧 Cơ cấu nhóm chất</h2>
+                <h2 className="h-card mb-3">Cơ cấu nhóm chất</h2>
                 <div className="grid items-center gap-5 sm:grid-cols-[180px_minmax(0,1fr)]">
                   <MacroDonut slices={macroSlices(data.tyLeNangLuong)} centerLabel={fmt(data.trungBinhNgay.calo)} centerSub="kcal/ngày" unit="%" height={180} />
                   <div className="space-y-3">

@@ -33,7 +33,7 @@ const HINTS: Record<string, string> = {
   INVALID_CREDENTIALS: "Email hoặc mật khẩu chưa đúng. Hãy thử lại hoặc dùng \"Quên mật khẩu\".",
   EMAIL_NOT_VERIFIED: "Bạn cần xác thực email trước khi đăng nhập. Hãy kiểm tra hộp thư hoặc gửi lại email xác thực.",
   ACCOUNT_TEMP_LOCKED: "Tài khoản tạm khóa do nhập sai mật khẩu nhiều lần. Vui lòng thử lại sau.",
-  ACCOUNT_DISABLED: "Tài khoản đã bị vô hiệu hóa. Hãy liên hệ quản trị viên để được hỗ trợ.",
+  ACCOUNT_DISABLED: "Tài khoản đã bị vô hiệu hóa. Hãy liên hệ quản trị viên qua email manhdung3114@gmail.com để được hỗ trợ.",
   EMAIL_EXISTS: "Email này đã được đăng ký. Bạn có thể đăng nhập hoặc đặt lại mật khẩu.",
   TOKEN_INVALID: "Liên kết không hợp lệ. Hãy yêu cầu gửi lại liên kết mới.",
   TOKEN_EXPIRED: "Liên kết đã hết hạn. Hãy yêu cầu gửi lại liên kết mới.",

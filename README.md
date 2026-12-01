@@ -28,7 +28,6 @@ docs/api-contract.md             Hợp đồng API giữa frontend và backend
 docs/ai-integration.md           Hợp đồng kết nối dịch vụ AI riêng (Provider=Http) + mock AI server
 docs/pipeline-integration.md     Tích hợp pipeline: quyền, quy ước dữ liệu, nạp tăng dần, đánh giá AI, ghi bảng thực phẩm
 docs/huong-dan-cho-nhom-pipeline-va-ai.md  Tóm tắt việc cần biết / cần làm / điểm nối cho nhóm Pipeline và nhóm AI
-docs/tai-lieu-chuc-nang-va-huong-dan-su-dung.md  Danh sách màn hình, chức năng và cách sử dụng web
 database/pipeline-access.sql     Tài khoản PostgreSQL quyền tối thiểu cho pipeline
 tools/mock-ai-server/            Mock AI đúng hợp đồng để phát triển/demo
 ```
@@ -78,7 +77,7 @@ Tài khoản demo (chỉ seed ở Development): `user@nutrivision.ai / User@123`
 
 Hoặc dòng lệnh: `docker exec -it nutrivision-postgres psql -U nutrivision -d nutrivision`. Tên bảng/cột là chữ thường có gạch dưới (`bua_an.tong_calo`).
 
-Email ở môi trường dev **không gửi thật**: nội dung (kèm link xác thực / đặt lại mật khẩu) được ghi vào `src/NutriVision.Api/App_Data/outbox/*.html` và log.
+Email ở môi trường dev **không gửi thật**: nội dung (ví dụ link đặt lại mật khẩu) được ghi vào `src/NutriVision.Api/App_Data/outbox/*.html` và log. Đăng ký tài khoản mới tự động kích hoạt `ACTIVE` để đăng nhập ngay, không bắt xác thực qua email.
 
 **Gửi email thật qua Gmail:** chạy `./tools/cau-hinh-email.sh`, nhập Gmail + mật khẩu ứng dụng (tạo tại https://myaccount.google.com/apppasswords, cần bật xác minh 2 bước), rồi khởi động lại backend. Thông tin lưu bằng `dotnet user-secrets` ngoài thư mục dự án, không lên GitHub. Tắt: `./tools/cau-hinh-email.sh --tat`.
 
@@ -88,7 +87,7 @@ Mọi khóa bí mật đặt qua biến môi trường (hoặc `dotnet user-secr
 
 | Mục đích | Biến môi trường |
 |---|---|
-| PostgreSQL | `Database__Provider=Postgres`, `Database__ConnectionString=Host=...;Port=5432;Database=nutrivision;Username=...;Password=...` (migration tự áp dụng khi khởi động; hoặc chạy `database/schema.sql`) |
+| PostgreSQL | `Database__Provider=Postgres`, `Database__ConnectionString=Host=...;Port=5432;Database=nutrivision;Username=...;Password=...` (migration tự áp dụng khi khởi động; dùng tài khoản app ít quyền thì đặt `Database__AutoMigrate=false` và chạy `database/schema.sql` trước) |
 | JWT (bắt buộc, ≥ 32 ký tự) | `Jwt__Secret=...` |
 | AI Gemini | `Ai__Provider=Gemini`, `Ai__ApiKey=<khóa từ Google AI Studio>`, tùy chọn `Ai__Model=gemini-2.5-flash` |
 | AI riêng của nhóm | `Ai__Provider=Http`, `Ai__BaseUrl=http://<dịch-vụ-ai>`, tùy chọn `Ai__ApiKey`, `Ai__Path=/analyze` (xem `docs/ai-integration.md`) |
@@ -111,9 +110,9 @@ NV_TEST_POSTGRES="Host=localhost;Port=5433;Username=nutrivision;Password=NutriVi
 cd src/nutrivision-web && npm run lint && npx tsc --noEmit && npm test && npm run build
 ```
 
-Kiểm thử tích hợp chạy API thật trên SQLite tạm, thay AI và email bằng test double, và phủ các AC chính: đăng ký/xác thực/token dùng 1 lần/hết hạn (AC-01…06), khóa sau 5 lần sai (AC-09), refresh xoay vòng + phát hiện dùng lại, quên/đổi mật khẩu và hủy phiên (AC-11…14), phân quyền 403 và admin không tự khóa (AC-15, 16), hồ sơ và tính lại chỉ số (AC-17…22), quét ảnh → bản nháp → xác nhận → dashboard (AC-23…39), lịch sử/phân trang/lọc/403 bữa ăn người khác/xóa mềm (AC-40…46), dashboard chỉ tính bữa đã xác nhận (AC-47…49), báo cáo và xuất PDF/CSV (AC-50…52), gợi ý món (AC-53), quản trị và nhật ký (AC-54…58).
+Kiểm thử tích hợp chạy API thật trên SQLite tạm, thay AI và email bằng test double, và phủ các AC chính: đăng ký kích hoạt ngay/token dùng 1 lần/hết hạn, khóa sau 5 lần sai (AC-09), refresh xoay vòng + phát hiện dùng lại, quên/đổi mật khẩu và hủy phiên (AC-11…14), phân quyền 403 và admin không tự khóa (AC-15, 16), hồ sơ và tính lại chỉ số (AC-17…22), quét ảnh → bản nháp → xác nhận → dashboard (AC-23…39), lịch sử/phân trang/lọc/403 bữa ăn người khác/xóa mềm (AC-40…46), dashboard chỉ tính bữa đã xác nhận (AC-47…49), báo cáo và xuất PDF/CSV (AC-50…52), gợi ý món (AC-53), quản trị và nhật ký (AC-54…58).
 
-Ngoài ra đã chạy E2E trên Chrome với backend + frontend thật: đăng ký → xác thực qua link email → đăng nhập → hồ sơ + avatar → quét ảnh (AI chưa cấu hình → nhập tay) → hiệu chỉnh, xác nhận → dashboard, lịch sử, chi tiết, xóa → báo cáo, tải PDF/CSV → admin khóa tài khoản (người dùng bị đẩy ra ngay).
+Ngoài ra đã chạy E2E trên Chrome với backend + frontend thật: đăng ký → đăng nhập → hồ sơ + avatar → quét ảnh (AI chưa cấu hình → nhập tay) → hiệu chỉnh, xác nhận → dashboard, lịch sử, chi tiết, xóa → báo cáo, tải PDF/CSV → admin khóa tài khoản (người dùng bị đẩy ra ngay).
 
 ## 5. Giả định và quyết định thiết kế
 

@@ -47,9 +47,7 @@ export function MonthHeatmap({ today }: { today: string }) {
   return (
     <section className="paper-card p-5 sm:p-6" aria-label="Lịch dinh dưỡng theo tháng">
       <div className="flex items-center gap-2">
-        <h2 className="h-card min-w-0 flex-1">
-          <span aria-hidden>🗓️</span> {monthLabel(cursor.nam, cursor.thang)}
-        </h2>
+        <h2 className="h-card min-w-0 flex-1">{monthLabel(cursor.nam, cursor.thang)}</h2>
         <Button variant="ghost" size="icon-sm" aria-label="Tháng trước" onClick={() => shift(-1)}>
           <ChevronLeft className="size-4" />
         </Button>
