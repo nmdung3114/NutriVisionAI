@@ -8,7 +8,6 @@ import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/shared/logo";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { FullPageLoader } from "@/components/layout/app-shell";
-import { Signature } from "@/components/layout/signature";
 import { useAuth } from "@/providers/auth-provider";
 import { cn } from "@/lib/utils";
 
@@ -337,8 +336,6 @@ export function Landing() {
           </div>
         </section>
       </main>
-
-      <Signature />
     </div>
   );
 }

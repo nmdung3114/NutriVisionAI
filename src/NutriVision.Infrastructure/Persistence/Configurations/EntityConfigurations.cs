@@ -185,14 +185,3 @@ public class NhatKyCanNangConfiguration : IEntityTypeConfiguration<NhatKyCanNang
         b.HasOne(x => x.NguoiDung).WithMany().HasForeignKey(x => x.NguoiDungId).OnDelete(DeleteBehavior.Cascade);
     }
 }
-
-public class NhatKyNuocUongConfiguration : IEntityTypeConfiguration<NhatKyNuocUong>
-{
-    public void Configure(EntityTypeBuilder<NhatKyNuocUong> b)
-    {
-        b.ToTable("NhatKyNuocUong", t => t.HasCheckConstraint("ck_nhat_ky_nuoc_uong_luong_ml", "\"luong_ml\" >= 0 AND \"luong_ml\" <= 10000"));
-        b.HasKey(x => x.Id);
-        b.HasIndex(x => new { x.NguoiDungId, x.Ngay }).IsUnique();
-        b.HasOne(x => x.NguoiDung).WithMany().HasForeignKey(x => x.NguoiDungId).OnDelete(DeleteBehavior.Cascade);
-    }
-}

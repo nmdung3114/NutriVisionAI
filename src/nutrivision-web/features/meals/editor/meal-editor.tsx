@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import { DatePicker } from "@/components/shared/date-picker";
 import { EmptyState } from "@/components/shared/empty-state";
 import { SafeImage } from "@/components/shared/safe-image";
 import { useProfile, useUnits } from "@/hooks/use-api";
@@ -355,13 +356,12 @@ export function MealEditor({ mode, meal, initialLoai = "Trua", failedNotice, onE
               <label className="font-hand text-base text-ink-2" htmlFor="ngayAn">
                 Ngày ăn
               </label>
-              <Input
+              <DatePicker
                 id="ngayAn"
-                type="date"
                 max={todayStr()}
                 value={state.ngayAn}
-                onChange={(e) => patch({ ngayAn: e.target.value || todayStr() })}
-                className="mt-1 h-10 rounded-none border-0 border-b-2 border-dotted border-grid-strong bg-transparent px-0.5 dark:bg-transparent"
+                onChange={(v) => patch({ ngayAn: v || todayStr() })}
+                className="mt-1 h-10 rounded-none border-0 border-b-2 border-dotted border-grid-strong bg-transparent px-0.5 shadow-none dark:bg-transparent"
               />
             </div>
           </div>

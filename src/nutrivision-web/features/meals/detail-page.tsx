@@ -38,7 +38,7 @@ function AiComparison({ meal }: { meal: Meal }) {
   const li = "border-b border-dashed border-grid-strong px-0.5 py-1.5 text-[14.5px] last:border-b-0";
   return (
     <section className="paper-card p-5 sm:p-6" aria-label="So sánh AI gốc và kết quả cuối">
-      <h2 className="h-card mb-4">🔍 AI đoán gì, mình chốt gì?</h2>
+      <h2 className="h-card mb-4">AI đoán gì, mình chốt gì?</h2>
       <div className="grid gap-5 md:grid-cols-2">
         <div className="rounded-wobble border-[1.5px] border-dashed border-ptit bg-sheet px-4 py-3.5">
           <h3 className="mb-2 font-hand text-xl leading-tight">AI nhận diện: {ai.tenMonAn || "(trống)"}</h3>
@@ -71,13 +71,13 @@ function AiComparison({ meal }: { meal: Meal }) {
   );
 }
 
-function MacroLine({ icon, label, value, target, color }: { icon: string; label: string; value: number; target: number; color: string }) {
+function MacroLine({ label, value, target, color }: { label: string; value: number; target: number; color: string }) {
   const pct = percentOf(value, target);
   return (
     <li className="grid gap-1 text-sm">
       <div className="flex flex-wrap justify-between gap-x-3">
         <span>
-          {icon} {label}: <b>{pct}%</b> nhu cầu ngày
+          {label}: <b>{pct}%</b> nhu cầu ngày
         </span>
         <span className="tabular-nums text-pencil">
           {fmt(value, 1)} / {fmt(target)} g
@@ -204,7 +204,7 @@ export function MealDetailPage({ id }: { id: string }) {
         <section className="paper-card p-5 sm:p-6" aria-label="Năng lượng và cơ cấu dinh dưỡng">
           <div className="grid items-center gap-6 xl:grid-cols-[minmax(0,1fr)_220px]">
             <div className="min-w-0">
-              <h2 className="h-card">🍚 Tổng năng lượng</h2>
+              <h2 className="h-card">Tổng năng lượng</h2>
               <div className="mt-1 flex items-baseline gap-2">
                 <span className="font-hand text-[48px] leading-none tabular-nums sm:text-[58px]">{fmt(n.calo)}</span>
                 <span className="text-pencil">kcal</span>
@@ -217,12 +217,12 @@ export function MealDetailPage({ id }: { id: string }) {
               </p>
               <PencilBar value={meal.phanTramNhuCauNgay} />
               <ul className="mt-4 grid gap-2.5">
-                <MacroLine icon="🥚" label="Đạm" value={n.chatDam} target={macro.chatDam} color={MACRO_COLORS.chatDam} />
-                <MacroLine icon="🍚" label="Tinh bột" value={n.tinhBot} target={macro.tinhBot} color={MACRO_COLORS.tinhBot} />
-                <MacroLine icon="🥑" label="Béo" value={n.chatBeo} target={macro.chatBeo} color={MACRO_COLORS.chatBeo} />
+                <MacroLine label="Đạm" value={n.chatDam} target={macro.chatDam} color={MACRO_COLORS.chatDam} />
+                <MacroLine label="Tinh bột" value={n.tinhBot} target={macro.tinhBot} color={MACRO_COLORS.tinhBot} />
+                <MacroLine label="Béo" value={n.chatBeo} target={macro.chatBeo} color={MACRO_COLORS.chatBeo} />
                 <li className="flex flex-wrap justify-between gap-x-3 text-sm">
                   <span>
-                    🥦 Xơ: <b>{fmt(n.chatXo, 1)} g</b>
+                    Xơ: <b>{fmt(n.chatXo, 1)} g</b>
                   </span>
                   <span className="text-pencil">mục tiêu {fmt(macro.chatXo)} g</span>
                 </li>

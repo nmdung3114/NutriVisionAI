@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Đăng nhập" };
 export default function LoginPage() {
   return (
     <AuthShell
-      title="Chào mừng trở lại 👋"
+      title="Chào mừng trở lại"
       subtitle="Đăng nhập để tiếp tục theo dõi dinh dưỡng của bạn."
       footer={
         <>

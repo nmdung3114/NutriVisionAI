@@ -232,8 +232,6 @@ public abstract class IntegrationTestBase(ApiFactory factory)
         var c = NewClient();
         var reg = await c.Post("/api/auth/register", new { hoTen = "Người Test", email, matKhau = password, xacNhanMatKhau = password, dongYDieuKhoan = true });
         Assert.True(reg.Success, reg.Code);
-        var ver = await c.Post("/api/auth/verify-email", new { token = factory.Email.TokenFor(email) });
-        Assert.True(ver.Success, ver.Code);
         Assert.True((await c.Login(email, password)).Success);
         if (withProfile)
         {

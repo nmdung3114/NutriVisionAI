@@ -90,14 +90,12 @@ export function HeroGreeting({ data }: { data: Dashboard }) {
   );
 }
 
-function MacroBar({ label, emoji, value, target, color }: { label: string; emoji: string; value: number; target: number; color: string }) {
+function MacroBar({ label, value, target, color }: { label: string; value: number; target: number; color: string }) {
   const p = target > 0 ? Math.min((value / target) * 100, 100) : 0;
   return (
     <div className="grid gap-1.5">
       <div className="flex justify-between gap-2 text-sm">
-        <span>
-          <span aria-hidden>{emoji}</span> {label}
-        </span>
+        <span>{label}</span>
         <span className="tabular-nums text-ink-2">
           <b className="text-ink">{fmt(value)}</b> / {fmt(target)} g
         </span>
@@ -125,9 +123,7 @@ export function EnergyCard({ data }: { data: Dashboard }) {
   return (
     <section className="paper-card p-5 sm:p-6" aria-label="Năng lượng hôm nay">
       <div className="mb-4 flex items-center justify-between gap-3">
-        <h2 className="h-card">
-          <span aria-hidden>🍚</span> Năng lượng hôm nay
-        </h2>
+        <h2 className="h-card">Năng lượng hôm nay</h2>
         {h.soBuaAn > 0 ? (
           <span className={cn("inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-semibold", meta.bg)}>
             <span aria-hidden className="size-2 rounded-full bg-current" />
@@ -140,9 +136,9 @@ export function EnergyCard({ data }: { data: Dashboard }) {
       <div className="grid items-center justify-items-center gap-5 sm:grid-cols-[150px_1fr] sm:justify-items-stretch">
         <ActivityRings rings={[ring]} size={150} center={{ value: h.calo, caption: `/ ${fmt(data.mucTieuCalo)} kcal` }} />
         <div className="grid w-full gap-3.5">
-          <MacroBar label="Chất đạm" emoji="🥚" value={h.chatDam} target={data.mucTieuMacro.chatDam} color={MACRO_COLORS.chatDam} />
-          <MacroBar label="Tinh bột" emoji="🍚" value={h.tinhBot} target={data.mucTieuMacro.tinhBot} color={MACRO_COLORS.tinhBot} />
-          <MacroBar label="Chất béo" emoji="🥑" value={h.chatBeo} target={data.mucTieuMacro.chatBeo} color={MACRO_COLORS.chatBeo} />
+          <MacroBar label="Chất đạm" value={h.chatDam} target={data.mucTieuMacro.chatDam} color={MACRO_COLORS.chatDam} />
+          <MacroBar label="Tinh bột" value={h.tinhBot} target={data.mucTieuMacro.tinhBot} color={MACRO_COLORS.tinhBot} />
+          <MacroBar label="Chất béo" value={h.chatBeo} target={data.mucTieuMacro.chatBeo} color={MACRO_COLORS.chatBeo} />
           <p className="serif-note text-sm">
             {h.soBuaAn > 0
               ? `Tỷ lệ năng lượng: đạm ${fmt(data.tyLeMacro.chatDam)}% · tinh bột ${fmt(data.tyLeMacro.tinhBot)}% · béo ${fmt(data.tyLeMacro.chatBeo)}% (khuyến nghị 20 / 50 / 30).`

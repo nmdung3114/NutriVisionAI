@@ -4,7 +4,6 @@ import { useState } from "react";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Lock, ScrollText, Search, ShieldCheck, Unlock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -22,35 +21,22 @@ import { formatDate } from "@/lib/date";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/providers/auth-provider";
 import type { AdminUser, Role } from "@/types/api";
-import { AdminHeader, LedgerBook, NoteSticky, SectionTitle } from "./admin-chrome";
+import { AdminHeader, LedgerBook, SectionTitle } from "./admin-chrome";
 import { Pagination } from "./pagination";
 
 const PAGE_SIZE = 20;
 
-/** Nhãn trạng thái dạng con dấu chữ nhật nhỏ. */
+/** Nhãn trạng thái tài khoản có màu phân biệt rõ ràng. */
 const STATUS: Record<string, { label: string; cls: string }> = {
-  ACTIVE: { label: "Hoạt động", cls: "text-leaf -rotate-3" },
-  PENDING: { label: "Chờ xác thực", cls: "text-warn rotate-2 border-dashed" },
-  LOCKED: { label: "Đã khóa", cls: "text-ptit -rotate-[5deg]" },
+  ACTIVE: { label: "Hoạt động", cls: "border-leaf/30 bg-leaf-soft text-leaf-deep" },
+  PENDING: { label: "Chờ xác thực", cls: "border-star/40 bg-star-soft text-warn" },
+  LOCKED: { label: "Đã khóa", cls: "border-ptit/30 bg-ptit-soft text-ptit-deep" },
 };
-
-const AVATAR_TONES = ["bg-leaf-soft text-leaf-deep", "bg-star-soft text-warn", "bg-water-soft text-info", "bg-sticky-pink text-ptit-deep", "bg-paper-2 text-ink-2"];
-
-function toneOf(id: string): string {
-  let h = 0;
-  for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) | 0;
-  return AVATAR_TONES[Math.abs(h) % AVATAR_TONES.length];
-}
 
 function StatusStamp({ status }: { status: string }) {
   const st = STATUS[status] ?? STATUS.PENDING;
   return (
-    <span
-      className={cn(
-        "m-[3px] inline-block whitespace-nowrap rounded-[4px] border-2 border-current px-2 pb-1 pt-[5px] font-hand text-[13.5px] uppercase leading-none tracking-[.6px] opacity-90 outline outline-1 outline-offset-2 outline-current",
-        st.cls,
-      )}
-    >
+    <span className={cn("inline-flex whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-semibold", st.cls)}>
       {st.label}
     </span>
   );
@@ -58,11 +44,11 @@ function StatusStamp({ status }: { status: string }) {
 
 function RoleChip({ role }: { role: Role }) {
   return role === "ADMIN" ? (
-    <span className="inline-flex items-center gap-1 rounded-full border border-ptit/30 bg-ptit-soft px-2.5 py-0.5 text-xs font-semibold text-ptit-deep">
-      <ShieldCheck className="size-3.5" aria-hidden /> Quản trị
+    <span className="inline-flex items-center rounded-full border border-water/30 bg-water-soft px-2.5 py-0.5 text-xs font-semibold text-info">
+      Quản trị
     </span>
   ) : (
-    <span className="inline-flex items-center rounded-full border border-rule bg-paper-2 px-2.5 py-0.5 text-xs font-semibold text-ink-2">Người dùng</span>
+    <span className="inline-flex items-center rounded-full border border-rule bg-paper-2 px-2.5 py-0.5 text-xs font-medium text-ink-2">Người dùng</span>
   );
 }
 
@@ -72,17 +58,14 @@ function Who({ u, self }: { u: AdminUser; self: boolean }) {
     <div className="flex min-w-0 items-center gap-2.5">
       <span
         aria-hidden
-        className={cn(
-          "grid size-9 shrink-0 place-items-center rounded-full border-2 border-sheet text-[12.5px] font-bold shadow-[0_0_0_1.5px_var(--rule)]",
-          u.vaiTro === "ADMIN" ? "bg-ptit-soft text-ptit-deep" : toneOf(u.id),
-        )}
+        className="grid size-8 shrink-0 place-items-center rounded-full border border-rule bg-paper-2 text-xs font-semibold text-ink-2"
       >
         {initials(u.hoTen)}
       </span>
       <span className="min-w-0">
-        <b className={cn("block font-semibold text-ink", locked && "line-through decoration-ptit/55 decoration-2")}>
+        <b className={cn("block font-semibold text-ink", locked && "text-pencil line-through")}>
           {u.hoTen}
-          {self && <span className="ml-1 font-hand text-base font-normal text-ptit">(Bạn)</span>}
+          {self && <span className="ml-1.5 text-xs font-normal text-pencil">(Bạn)</span>}
         </b>
         <small className="block text-[12.5px] text-pencil [overflow-wrap:anywhere]">{u.email}</small>
       </span>
@@ -134,11 +117,11 @@ export function UsersPage() {
             <span tabIndex={self ? 0 : -1}>
               <Button
                 size="sm"
-                variant={locked || self || u.trangThai === "PENDING" ? "outline" : "destructive"}
+                variant="outline"
                 disabled={self || u.trangThai === "PENDING"}
                 onClick={() => setLockTarget(u)}
               >
-                {locked ? <Unlock /> : <Lock />} {locked ? "Mở khóa" : "Khóa"}
+                {locked ? "Mở khóa" : "Khóa"}
               </Button>
             </span>
           </TooltipTrigger>
@@ -156,7 +139,7 @@ export function UsersPage() {
         </Tooltip>
         <Button asChild size="sm" variant="ghost">
           <Link href={`/admin/logs?email=${encodeURIComponent(u.email)}`} aria-label={`Xem nhật ký của ${u.email}`} title="Xem nhật ký của người này">
-            <ScrollText /> <span className="lg:sr-only">Xem nhật ký</span>
+            Nhật ký
           </Link>
         </Button>
       </div>
@@ -167,18 +150,15 @@ export function UsersPage() {
 
   return (
     <div>
-      <AdminHeader crumb="Người dùng" title="Quản lý người dùng" description="Tìm kiếm, khóa/mở khóa tài khoản và phân quyền." />
+      <AdminHeader crumb="Người dùng" title="Quản lý người dùng" />
 
       <LedgerBook label="Danh sách người dùng">
-        <SectionTitle title="Sổ tài khoản" chip={`${PAGE_SIZE} dòng / trang · mới tạo trước`} />
+        <SectionTitle title="Danh sách tài khoản" chip={`${PAGE_SIZE} dòng / trang`} />
 
         <div role="search" className="grid grid-cols-2 items-end gap-x-3.5 gap-y-3 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1fr)]">
           <div className="col-span-2 lg:col-span-1">
             <label htmlFor="admin-q" className="mb-1.5 block text-sm font-semibold text-ink-2">Tìm kiếm</label>
-            <div className="relative">
-              <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-pencil" aria-hidden />
-              <Input id="admin-q" type="search" value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} placeholder="Tìm theo tên hoặc email…" className="pl-9" />
-            </div>
+            <Input id="admin-q" type="search" value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} placeholder="Tìm theo tên hoặc email…" />
           </div>
           <div className="min-w-0">
             <label htmlFor="admin-st" className="mb-1.5 block text-sm font-semibold text-ink-2">Lọc trạng thái</label>
@@ -204,14 +184,11 @@ export function UsersPage() {
             </Select>
           </div>
         </div>
-        <div className="mt-3 mb-1 flex flex-wrap justify-between gap-2.5 text-[13px] text-pencil">
-          <span>Kết quả tự cập nhật khi bạn gõ hoặc đổi bộ lọc.</span>
-          {data && data.items.length > 0 && (
-            <span>
-              Đang hiện {data.items.length} / {data.totalCount.toLocaleString("vi-VN")} người dùng.
-            </span>
-          )}
-        </div>
+        {data && data.items.length > 0 && (
+          <div className="mt-3 mb-1 text-right text-[13px] text-pencil">
+            Đang hiện {data.items.length} / {data.totalCount.toLocaleString("vi-VN")} người dùng.
+          </div>
+        )}
 
         {isLoading ? (
           <div role="status" aria-label="Đang tải">
@@ -229,11 +206,11 @@ export function UsersPage() {
           />
         ) : (
           <div className={cn("transition-opacity", isFetching && "opacity-70")}>
-            {/* màn rộng: bảng sổ kế toán */}
+            {/* màn rộng: bảng dữ liệu */}
             <table className="mt-2 hidden w-full border-collapse text-sm lg:table" aria-label="Bảng người dùng">
               <thead>
-                <tr className="border-y-2 border-ink font-hand text-[16.5px] text-ink-2 [&_th]:px-3 [&_th]:pb-2 [&_th]:pt-2.5 [&_th]:text-left [&_th]:font-normal">
-                  <th className="w-[52px] border-r-4 border-double border-r-ptit/45 text-center!">STT</th>
+                <tr className="border-y border-rule bg-paper-2/60 text-xs font-semibold uppercase tracking-wide text-pencil [&_th]:px-3 [&_th]:py-2.5 [&_th]:text-left">
+                  <th className="w-[52px] text-center!">STT</th>
                   <th>Người dùng</th>
                   <th>Vai trò</th>
                   <th>Trạng thái</th>
@@ -245,15 +222,14 @@ export function UsersPage() {
                 {data.items.map((u, i) => {
                   const self = u.id === me?.id;
                   return (
-                    <tr key={u.id} className={cn("border-b border-dashed border-grid-strong hover:bg-paper-2/70 [&_td]:px-3 [&_td]:py-2.5 [&_td]:align-middle", self && "bg-star-soft/50")}>
-                      <td className="border-r-4 border-double border-r-ptit/45 text-center font-hand text-base text-pencil">{offset + i + 1}</td>
+                    <tr key={u.id} className={cn("border-b border-rule hover:bg-paper-2/60 [&_td]:px-3 [&_td]:py-3 [&_td]:align-middle", self && "bg-paper-2/50")}>
+                      <td className="text-center text-xs tabular-nums text-pencil">{offset + i + 1}</td>
                       <td>
                         <Who u={u} self={self} />
-                        {self && <p className="mt-1.5 font-hand text-[15px] text-ptit">↳ đây là bạn – không tự khóa hay tự đổi vai trò được</p>}
                       </td>
                       <td><RoleChip role={u.vaiTro} /></td>
                       <td><StatusStamp status={u.trangThai} /></td>
-                      <td className="whitespace-nowrap font-hand text-base text-ink-2">{formatDate(u.ngayTao)}</td>
+                      <td className="whitespace-nowrap text-sm tabular-nums text-ink-2">{formatDate(u.ngayTao)}</td>
                       <td>{actions(u, self)}</td>
                     </tr>
                   );
@@ -266,17 +242,16 @@ export function UsersPage() {
               {data.items.map((u, i) => {
                 const self = u.id === me?.id;
                 return (
-                  <li key={u.id} className={cn("relative border-b-[1.5px] border-dashed border-rule py-3", self && "bg-star-soft/50")}>
-                    <span className="absolute right-0 top-2.5 font-hand text-base text-pencil">{offset + i + 1}</span>
+                  <li key={u.id} className={cn("relative border-b border-rule py-3", self && "bg-paper-2/50")}>
+                    <span className="absolute right-0 top-3 text-xs tabular-nums text-pencil">#{offset + i + 1}</span>
                     <div className="pr-8"><Who u={u} self={self} /></div>
-                    {self && <p className="mt-1.5 font-hand text-[15px] text-ptit">↳ đây là bạn – không tự khóa hay tự đổi vai trò được</p>}
-                    <div className="mt-2 flex flex-wrap items-center gap-2.5">
+                    <div className="mt-2 flex flex-wrap items-center gap-2">
                       <RoleChip role={u.vaiTro} />
                       <StatusStamp status={u.trangThai} />
                     </div>
-                    <p className="mt-1 text-sm text-ink-2">
-                      <span className="mr-1 font-hand text-[15px] text-pencil">Ngày tạo:</span>
-                      <span className="font-hand text-base">{formatDate(u.ngayTao)}</span>
+                    <p className="mt-1.5 text-xs text-ink-2">
+                      <span className="mr-1 text-pencil">Ngày tạo:</span>
+                      <span className="tabular-nums">{formatDate(u.ngayTao)}</span>
                     </p>
                     <div className="mt-2">{actions(u, self)}</div>
                   </li>
@@ -288,28 +263,15 @@ export function UsersPage() {
         )}
       </LedgerBook>
 
-      <div className="mt-9 grid items-start gap-6 md:grid-cols-2 xl:grid-cols-3">
-        <NoteSticky tone="pink" title="🔐 Quyền riêng tư">
-          Quản trị viên <b>không xem bữa ăn, ảnh hay hồ sơ</b> của người dùng – sổ này chỉ có tên, email, vai trò, trạng thái và ngày tạo.
-        </NoteSticky>
-        <NoteSticky tilt="1deg" title="Khóa thì sao?">
-          Người bị khóa bị đăng xuất ngay trên mọi thiết bị. Mở khóa: nếu chưa xác thực email thì trở về <b>Chờ xác thực</b>, đồng thời xóa số lần đăng nhập sai.
-        </NoteSticky>
-        <NoteSticky tone="blue" tilt="-.8deg" title="Không tự khóa mình">
-          Bạn không thể khóa hay đổi vai trò cho chính tài khoản của mình. Tài khoản chưa xác thực email thì chưa khóa được.
-        </NoteSticky>
-      </div>
-
       <AlertDialog open={!!lockTarget} onOpenChange={(o) => !o && setLockTarget(null)}>
         <AlertDialogContent>
-          <span className={cn("tape", lockTarget?.trangThai === "LOCKED" ? "tape-green" : "tape-red")} aria-hidden />
           <AlertDialogHeader>
-            <AlertDialogTitle className="h-card">{lockTarget?.trangThai === "LOCKED" ? "Mở khóa tài khoản?" : "Khóa tài khoản?"}</AlertDialogTitle>
+            <AlertDialogTitle className="text-lg font-semibold">{lockTarget?.trangThai === "LOCKED" ? "Mở khóa tài khoản?" : "Khóa tài khoản?"}</AlertDialogTitle>
             <AlertDialogDescription>
               <b className="text-ink">{lockTarget?.email}</b>{" "}
               {lockTarget?.trangThai === "LOCKED" ? "sẽ có thể đăng nhập trở lại." : "sẽ bị đăng xuất và không thể đăng nhập cho tới khi được mở khóa."}
             </AlertDialogDescription>
-            <p className="serif-note text-[13.5px]">
+            <p className="text-xs text-pencil">
               {lockTarget?.trangThai === "LOCKED"
                 ? "Nếu email chưa xác thực, tài khoản sẽ về trạng thái Chờ xác thực."
                 : "Thao tác này sẽ được ghi vào nhật ký hệ thống."}
@@ -329,9 +291,8 @@ export function UsersPage() {
 
       <Dialog open={!!roleTarget} onOpenChange={(o) => !o && setRoleTarget(null)}>
         <DialogContent>
-          <span className="tape" aria-hidden />
           <DialogHeader>
-            <DialogTitle className="h-card">Đổi vai trò</DialogTitle>
+            <DialogTitle className="text-lg font-semibold">Đổi vai trò</DialogTitle>
             <DialogDescription>{roleTarget?.hoTen} ({roleTarget?.email})</DialogDescription>
           </DialogHeader>
           <div>

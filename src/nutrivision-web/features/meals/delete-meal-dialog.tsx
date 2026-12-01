@@ -27,7 +27,7 @@ export function DeleteMealDialog({ meal, onClose, onDeleted }: { meal: { id: str
       <AlertDialogContent className={PAPER_DIALOG}>
         <span aria-hidden className="tape tape-red" />
         <AlertDialogHeader>
-          <AlertDialogTitle className={PAPER_DIALOG_TITLE}>🗑️ Xóa bữa ăn này?</AlertDialogTitle>
+          <AlertDialogTitle className={PAPER_DIALOG_TITLE}>Xóa bữa ăn này?</AlertDialogTitle>
           <AlertDialogDescription>
             “{meal?.tenMonAn}” sẽ bị xóa khỏi nhật ký và tổng hợp dinh dưỡng của ngày hôm đó được tính lại.
           </AlertDialogDescription>

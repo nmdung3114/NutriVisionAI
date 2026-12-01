@@ -1,4 +1,4 @@
-import { BookOpen, Camera, ChartLine, House, Scale, ShieldCheck, ScrollText, UserRound, Users, type LucideIcon } from "lucide-react";
+import { BookOpen, Camera, ChartLine, House, Scale, ShieldCheck, ScrollText, Users, type LucideIcon } from "lucide-react";
 
 export interface NavItem {
   href: string;
@@ -15,8 +15,7 @@ export const USER_NAV: NavItem[] = [
   { href: "/meals/new", label: "Ghi bữa ăn", short: "Ghi bữa", icon: Camera },
   { href: "/meals", label: "Nhật ký ăn uống", short: "Nhật ký", icon: BookOpen, exact: true },
   { href: "/reports", label: "Báo cáo", short: "Báo cáo", icon: ChartLine },
-  { href: "/tracking", label: "Cân nặng & nước", short: "Cân nặng", icon: Scale },
-  { href: "/profile", label: "Hồ sơ của mình", short: "Hồ sơ", icon: UserRound },
+  { href: "/tracking", label: "Cân nặng", short: "Cân nặng", icon: Scale },
 ];
 
 export const ADMIN_NAV: NavItem[] = [

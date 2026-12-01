@@ -9,9 +9,7 @@ export function Suggestions() {
   const { data, isLoading, isError } = useSuggestions();
   return (
     <section className="paper-card p-5 sm:p-6" aria-label="Gợi ý món ăn">
-      <h2 className="h-card">
-        <span aria-hidden>🍲</span> Gợi ý cho bạn
-      </h2>
+      <h2 className="h-card">Gợi ý cho bạn</h2>
       <p className="serif-note mb-3 mt-1 text-sm">dựa trên lịch sử 30 ngày và mục tiêu calo của bạn</p>
       {isLoading ? (
         <div className="space-y-3">

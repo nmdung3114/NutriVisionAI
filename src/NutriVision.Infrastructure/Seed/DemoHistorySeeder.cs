@@ -111,10 +111,6 @@ public static class DemoHistorySeeder
                 meal.XacNhan(thoiGian);
                 db.BuaAns.Add(meal);
             }
-
-            // Nước uống mỗi ngày 1,2–2,6 lít
-            if (!await db.NhatKyNuocUongs.AnyAsync(w => w.NguoiDungId == user.Id && w.Ngay == d, ct))
-                db.NhatKyNuocUongs.Add(new NhatKyNuocUong { NguoiDungId = user.Id, Ngay = d, LuongMl = 1200 + rnd.Next(0, 29) * 50, NgayCapNhat = now });
         }
 
         // Cân nặng giảm dần nhẹ, ghi mỗi 3–4 ngày (chỉ khi chưa có nhật ký cân nặng)

@@ -5,7 +5,7 @@ import { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { DatePicker } from "@/components/shared/date-picker";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -70,7 +70,6 @@ export function HistoryPage() {
       <NotebookHead
         title="Nhật ký"
         highlight="ăn uống"
-        note="Xem lại, chỉnh sửa hoặc xóa các bữa ăn đã ghi nhận – mỗi ngày là một trang vở."
         actions={
           <Button asChild variant="ptit" className="font-bold">
             <Link href="/meals/new">
@@ -91,9 +90,9 @@ export function HistoryPage() {
         </Tabs>
         {preset === "custom" && (
           <div className="flex items-center gap-2">
-            <Input type="date" aria-label="Từ ngày" max={todayStr()} value={custom.from} onChange={(e) => { setCustom((c) => ({ ...c, from: e.target.value })); setPage(1); }} className="h-9 min-w-0 flex-1 sm:w-40 sm:flex-none" />
+            <DatePicker aria-label="Từ ngày" max={todayStr()} value={custom.from} onChange={(v) => { setCustom((c) => ({ ...c, from: v })); setPage(1); }} className="h-9 min-w-0 flex-1 sm:w-40 sm:flex-none" />
             <span className="font-hand text-pencil">→</span>
-            <Input type="date" aria-label="Đến ngày" max={todayStr()} value={custom.to} onChange={(e) => { setCustom((c) => ({ ...c, to: e.target.value })); setPage(1); }} className="h-9 min-w-0 flex-1 sm:w-40 sm:flex-none" />
+            <DatePicker aria-label="Đến ngày" max={todayStr()} value={custom.to} onChange={(v) => { setCustom((c) => ({ ...c, to: v })); setPage(1); }} className="h-9 min-w-0 flex-1 sm:w-40 sm:flex-none" />
           </div>
         )}
         <Select value={loai} onValueChange={(v) => { setLoai(v as LoaiBuaAn | "all"); setPage(1); }}>
@@ -204,7 +203,7 @@ export function HistoryPage() {
           <aside aria-label="Ghi chú bên lề" className="grid gap-6 md:grid-cols-2 xl:sticky xl:top-20 xl:grid-cols-1">
             {pageStats.days.length > 0 && (
               <section className="paper-card p-5">
-                <h2 className="h-card text-[19px]">📒 Các ngày trên trang này</h2>
+                <h2 className="h-card text-[19px]">Các ngày trên trang này</h2>
                 <div
                   className="mt-3 flex h-[90px] items-end gap-1.5"
                   role="img"
@@ -240,7 +239,7 @@ export function HistoryPage() {
               </section>
             )}
             <section className="paper-card p-5">
-              <h2 className="h-card text-[19px]">🖍️ Chú thích</h2>
+              <h2 className="h-card text-[19px]">Chú thích</h2>
               <div className="mt-2 grid gap-2 text-sm">
                 <span className="flex flex-wrap gap-1.5">
                   {MEAL_TYPES.map((t) => (

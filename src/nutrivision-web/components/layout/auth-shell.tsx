@@ -1,6 +1,5 @@
 import { Check } from "lucide-react";
 import { Logo } from "@/components/shared/logo";
-import { Signature } from "./signature";
 
 const POINTS = [
   "Chụp ảnh món ăn, AI nhận diện trong vài giây",
@@ -64,7 +63,6 @@ export function AuthShell({ title, subtitle, children, footer }: { title: string
             <div className="mt-6">{children}</div>
             {footer && <div className="mt-6 border-t-2 border-dashed border-rule pt-4 text-center text-sm text-pencil">{footer}</div>}
           </section>
-          <Signature />
         </div>
       </main>
     </div>

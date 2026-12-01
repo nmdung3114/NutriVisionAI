@@ -7,7 +7,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Sidebar } from "./sidebar";
 import { Topbar } from "./topbar";
 import { BottomNav } from "./bottom-nav";
-import { Signature } from "./signature";
 import { LogoMark } from "@/components/shared/logo";
 
 export function FullPageLoader() {
@@ -39,34 +38,50 @@ export function AuthGuard({ children, role }: { children: React.ReactNode; role?
   return <>{children}</>;
 }
 
-/** Trang dành cho khách: đã đăng nhập thì chuyển vào dashboard. */
+/** Trang dành cho khách: đã đăng nhập thì chuyển vào trang chính theo vai trò. */
 export function GuestGuard({ children }: { children: React.ReactNode }) {
-  const { status } = useAuth();
+  const { status, user } = useAuth();
   const router = useRouter();
   useEffect(() => {
     if (status === "authenticated") {
+      const fallback = user?.vaiTro === "ADMIN" ? "/admin" : "/dashboard";
       const next = new URLSearchParams(window.location.search).get("next");
-      router.replace(next && next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard");
+      router.replace(next && next.startsWith("/") && !next.startsWith("//") ? next : fallback);
     }
-  }, [status, router]);
+  }, [status, user, router]);
   if (status !== "anonymous") return <FullPageLoader />;
+  return <>{children}</>;
+}
+
+function AdminRouteGuard({ children }: { children: React.ReactNode }) {
+  const { status, user } = useAuth();
+  const pathname = usePathname();
+  const router = useRouter();
+  const blockUserRoute = status === "authenticated" && user?.vaiTro === "ADMIN" && !pathname.startsWith("/admin") && !pathname.startsWith("/profile");
+
+  useEffect(() => {
+    if (blockUserRoute) router.replace("/admin");
+  }, [blockUserRoute, router]);
+
+  if (blockUserRoute) return <FullPageLoader />;
   return <>{children}</>;
 }
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <AuthGuard>
-      <div className="min-h-dvh">
-        <Sidebar />
-        <div className="lg:pl-[268px]">
-          <Topbar />
-          <main id="main" className="mx-auto w-full max-w-6xl px-4 pb-28 pt-2 lg:px-8 lg:pb-10">
-            {children}
-            <Signature />
-          </main>
+      <AdminRouteGuard>
+        <div className="min-h-dvh">
+          <Sidebar />
+          <div className="lg:pl-[268px]">
+            <Topbar />
+            <main id="main" className="mx-auto w-full max-w-6xl px-4 pb-28 pt-2 lg:px-8 lg:pb-10">
+              {children}
+            </main>
+          </div>
+          <BottomNav />
         </div>
-        <BottomNav />
-      </div>
+      </AdminRouteGuard>
     </AuthGuard>
   );
 }

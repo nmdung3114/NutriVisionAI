@@ -9,7 +9,7 @@ import { AlertCircle, Camera, Check, ImagePlus, Loader2, PenLine, ScanLine, Tras
 import { Button } from "@/components/ui/button";
 import { mealsApi } from "@/lib/api/meals";
 import { ApiError, errorHint, errorMessage } from "@/lib/api/errors";
-import { formatBytes, validateMealImage } from "@/lib/image";
+import { formatBytes, prepareMealImage } from "@/lib/image";
 import { MEAL_THEME, MEAL_TYPES, isMealType, mealTypeByHour } from "@/lib/meal";
 import { QuickLog } from "./quick/quick-log";
 import { ScanOverlay, ScanSteps } from "./scan-overlay";
@@ -68,14 +68,14 @@ export function ScanPage() {
 
   const accept = useCallback(async (file: File | undefined) => {
     if (!file) return;
-    const res = await validateMealImage(file);
+    const res = await prepareMealImage(file);
     if ("error" in res) {
       setPicked(null);
       setError({ title: res.error });
       return;
     }
     setError(null);
-    setPicked({ file, url: URL.createObjectURL(file), width: res.width, height: res.height });
+    setPicked({ file: res.file, url: URL.createObjectURL(res.file), width: res.width, height: res.height });
   }, []);
 
   const startScan = async () => {
@@ -129,7 +129,6 @@ export function ScanPage() {
         }
         title="Hôm nay mình ăn gì?"
         highlight="Ghi lại nhé"
-        note="Bước 1/2 · Chọn loại bữa và tải ảnh để AI nhận diện món ăn."
         actions={
           <Button type="button" variant="outline" disabled={scanning} onClick={() => router.push(`/meals/review/new?mode=manual&loai=${loai}`)}>
             <PenLine /> Nhập tay món ăn
@@ -137,8 +136,7 @@ export function ScanPage() {
         }
       />
 
-      <div className="grid items-start gap-7 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-        <section className="paper-card notebook punched relative pb-5 pr-4 pt-6 sm:pr-6" aria-label="Ghi bữa ăn bằng ảnh">
+      <section className="paper-card notebook punched relative pb-5 pr-4 pt-6 sm:pr-6" aria-label="Ghi bữa ăn bằng ảnh">
           <span aria-hidden className="tape tape-left" />
           <fieldset>
             <legend className="h-card">
@@ -209,7 +207,7 @@ export function ScanPage() {
             >
               <UploadCloud aria-hidden className="mx-auto size-11 text-leaf" strokeWidth={1.6} />
               <p className="mt-2 font-hand text-[22px] leading-tight">Kéo thả ảnh món ăn vào đây</p>
-              <p className="mt-1 text-sm text-pencil">JPG, JPEG, PNG hoặc WEBP · tối đa 10MB · tối thiểu 224×224 px</p>
+              <p className="mt-1 text-sm text-pencil">Hỗ trợ mọi ảnh · tự động tối ưu kích thước khi tải lên</p>
               <div className="mt-5 flex flex-wrap justify-center gap-3">
                 <Button type="button" onClick={() => fileRef.current?.click()}>
                   <ImagePlus /> Chọn ảnh từ máy
@@ -255,7 +253,7 @@ export function ScanPage() {
               </div>
             </div>
           )}
-          <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" tabIndex={-1} aria-label="Chọn tệp ảnh" onChange={(e) => { void accept(e.target.files?.[0]); e.target.value = ""; }} />
+          <input ref={fileRef} type="file" accept="image/*" className="sr-only" tabIndex={-1} aria-label="Chọn tệp ảnh" onChange={(e) => { void accept(e.target.files?.[0]); e.target.value = ""; }} />
           <input ref={captureRef} type="file" accept="image/*" capture="environment" className="sr-only" tabIndex={-1} aria-label="Chụp ảnh bằng camera" onChange={(e) => { void accept(e.target.files?.[0]); e.target.value = ""; }} />
 
           {scanning && (
@@ -287,37 +285,7 @@ export function ScanPage() {
               {scanning ? <Loader2 className="animate-spin" /> : <ScanLine />} TIẾP TỤC NHẬN DIỆN AI
             </Button>
           </div>
-        </section>
-
-        <aside className="grid gap-6 pt-2 md:grid-cols-2 lg:grid-cols-1" aria-label="Lưu ý về ảnh">
-          <article className="sticky-note">
-            <span className="pin" />
-            <h4>📏 Ảnh thế nào thì nhận?</h4>
-            <ul className="list-disc space-y-1 pl-[18px] text-sm">
-              <li>
-                <b className="text-leaf-deep">JPG, JPEG, PNG, WEBP</b> – hệ thống đọc cả “chữ ký” tệp, đổi đuôi .gif thành .jpg là không qua được đâu nha.
-              </li>
-              <li>
-                Tối đa <b>10 MB</b>.
-              </li>
-              <li>
-                Mỗi cạnh tối thiểu <b>224 px</b>.
-              </li>
-            </ul>
-          </article>
-          <article className="sticky-note sticky-green rotate-[1.3deg] motion-reduce:rotate-0">
-            <span className="pin" />
-            <h4>📸 Mẹo chụp</h4>
-            <span className="text-sm">Chụp từ trên xuống, thấy rõ cả đĩa và bát canh. Món nhiều lớp (bún, phở) thì gắp bớt rau lên cho AI thấy sợi.</span>
-          </article>
-          <section className="paper-card p-5 shadow-none md:col-span-2 lg:col-span-1">
-            <h3 className="h-card text-[19px]">Kết quả AI chỉ là gợi ý</h3>
-            <p className="mt-1.5 text-sm">
-              AI tạo một <b>bản nháp</b>. Bữa ăn chỉ được tính vào tổng hôm nay khi bạn kiểm tra và bấm <i>Xác nhận</i> ở bước 2. Bản nháp bỏ dở sẽ tự dọn sau 24 giờ cùng ảnh.
-            </p>
-          </section>
-        </aside>
-      </div>
+      </section>
 
       {!scanning && (
         <div className="mt-8">

@@ -1,5 +1,4 @@
 import { Logo } from "@/components/shared/logo";
-import { Signature } from "@/components/layout/signature";
 import { cn } from "@/lib/utils";
 
 /** Mép dưới răng cưa như trang giấy bị xé khỏi sổ. */
@@ -71,7 +70,6 @@ export function TornPage({
           )}
         </div>
       </main>
-      <Signature />
     </div>
   );
 }

@@ -2,15 +2,18 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Camera, House } from "lucide-react";
+import { Camera } from "lucide-react";
 import { ADMIN_NAV, USER_NAV, isActive, type NavItem } from "./nav-items";
+import { useAuth } from "@/providers/auth-provider";
 import { cn } from "@/lib/utils";
 
 export function BottomNav() {
   const pathname = usePathname();
+  const { user } = useAuth();
+  const isAdmin = user?.vaiTro === "ADMIN";
   const byHref = Object.fromEntries(USER_NAV.map((n) => [n.href, n]));
-  const left = [byHref["/dashboard"], byHref["/meals"]];
-  const right = [byHref["/reports"], byHref["/profile"]];
+  const left = [byHref["/dashboard"], byHref["/meals"]].filter((x): x is NavItem => Boolean(x));
+  const right = [byHref["/reports"], byHref["/tracking"]].filter((x): x is NavItem => Boolean(x));
   const renderItem = (item: NavItem) => {
     const active = isActive(pathname, item);
     return (
@@ -29,14 +32,13 @@ export function BottomNav() {
       </li>
     );
   };
-  if (pathname.startsWith("/admin")) {
-    const items: NavItem[] = [...ADMIN_NAV, { href: "/dashboard", label: "Trang dùng", short: "Trang dùng", icon: House }];
+  if (isAdmin || pathname.startsWith("/admin")) {
     return (
       <nav
         aria-label="Điều hướng quản trị"
         className="fixed inset-x-0 bottom-0 z-30 border-t-2 border-dashed border-rule bg-sheet px-1.5 pb-[calc(6px+env(safe-area-inset-bottom))] pt-1.5 lg:hidden"
       >
-        <ul className="mx-auto flex max-w-lg items-end">{items.map(renderItem)}</ul>
+        <ul className="mx-auto flex max-w-lg items-end">{ADMIN_NAV.map(renderItem)}</ul>
       </nav>
     );
   }

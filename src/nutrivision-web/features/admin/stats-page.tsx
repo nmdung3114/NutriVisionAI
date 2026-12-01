@@ -1,17 +1,16 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Bot, Camera, Lock, Target, Timer, UserCheck, Users, UtensilsCrossed } from "lucide-react";
-import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { DatePicker } from "@/components/shared/date-picker";
 import { ErrorState } from "@/components/shared/error-state";
 import { useAdminStats } from "@/hooks/use-api";
 import { daysInRange, formatDate, formatDayMonth, lastNDays, todayStr, validateDateRange } from "@/lib/date";
 import { fmt } from "@/lib/meal";
 import { cn } from "@/lib/utils";
 import type { AdminStatistics, DayCount } from "@/types/api";
-import { AdminHeader, LedgerBook, NoteSticky, SectionTitle } from "./admin-chrome";
+import { AdminHeader, LedgerBook, SectionTitle } from "./admin-chrome";
 import { HandChart } from "./hand-chart";
 
 type TallyTone = "ink" | "green" | "red" | "blue";
@@ -23,48 +22,26 @@ const NUM_TONE: Record<TallyTone, string> = {
   blue: "text-info",
 };
 
-const ICON_TONE: Record<TallyTone, string> = {
-  ink: "bg-paper-2 text-ink-2",
-  green: "bg-leaf-soft text-leaf-deep",
-  red: "bg-ptit-soft text-ptit-deep",
-  blue: "bg-water-soft text-info",
-};
-
 interface TallyItem {
   label: string;
   value: string;
   unit?: string;
   hint: React.ReactNode;
-  icon: React.ReactNode;
-  tone: TallyTone;
+  tone?: TallyTone;
 }
 
-/** Bốn ô kiểm đếm trong một khung kẻ, ngăn bằng nét đứt. */
+/** Bốn ô kiểm đếm trong một khung kẻ gọn. */
 function TallyGroup({ items }: { items: TallyItem[] }) {
   return (
-    <div className="grid grid-cols-2 rounded-[4px] border-[1.5px] border-ink-2 bg-sheet xl:grid-cols-4">
-      {items.map((t, i) => (
-        <div
-          key={t.label}
-          className={cn(
-            "relative min-w-0 border-dashed border-rule px-2.5 py-3 sm:px-4 sm:py-3.5",
-            i % 2 === 0 && "border-r-[1.5px]",
-            i === 1 && "xl:border-r-[1.5px]",
-            i === 3 && "xl:border-r-0",
-            i < 2 && "border-b-[1.5px] xl:border-b-0",
-          )}
-        >
-          <div className="flex items-center gap-1.5 font-hand text-[15px] text-ink-2 sm:gap-2 sm:text-[17px]">
-            <span className={cn("grid size-[22px] shrink-0 place-items-center rounded-md [&_svg]:size-3.5", ICON_TONE[t.tone])} aria-hidden>
-              {t.icon}
-            </span>
-            <span className="min-w-0">{t.label}</span>
-          </div>
-          <div className={cn("mt-1.5 mb-1 font-hand text-[32px] leading-none tabular-nums sm:text-[42px]", NUM_TONE[t.tone])}>
+    <div className="grid grid-cols-2 divide-x divide-y divide-rule rounded-xl border border-rule bg-sheet xl:grid-cols-4 xl:divide-y-0">
+      {items.map((t) => (
+        <div key={t.label} className="min-w-0 px-4 py-3.5">
+          <div className="text-xs font-semibold text-ink-2 sm:text-[13px]">{t.label}</div>
+          <div className={cn("mt-2 mb-1 text-2xl font-bold leading-none tabular-nums sm:text-3xl", NUM_TONE[t.tone ?? "ink"])}>
             {t.value}
-            {t.unit && <small className="ml-1 font-sans text-[15px] text-pencil">{t.unit}</small>}
+            {t.unit && <small className="ml-1 text-sm font-medium text-pencil">{t.unit}</small>}
           </div>
-          <div className="text-[12.5px] text-pencil">{t.hint}</div>
+          <div className="text-xs text-pencil">{t.hint}</div>
         </div>
       ))}
     </div>
@@ -73,9 +50,9 @@ function TallyGroup({ items }: { items: TallyItem[] }) {
 
 function ChartCard({ title, sub, children, className }: { title: string; sub: string; children: React.ReactNode; className?: string }) {
   return (
-    <section aria-label={title} className={cn("paper-card min-w-0 p-4 sm:p-5", className)}>
-      <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <h2 className="h-card text-ink">{title}</h2>
+    <section aria-label={title} className={cn("min-w-0 rounded-xl border border-rule bg-sheet p-4 shadow-xs sm:p-5", className)}>
+      <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+        <h2 className="text-base font-semibold text-ink">{title}</h2>
         <span className="text-xs text-pencil">{sub}</span>
       </div>
       {children}
@@ -105,12 +82,9 @@ function accuracyHint(n: number) {
   );
 }
 
-function Content({ data, period }: { data: AdminStatistics; period: { from: string; to: string } }) {
+function Content({ data }: { data: AdminStatistics }) {
   const pending = Math.max(0, data.tongNguoiDung - data.nguoiDungHoatDong - data.nguoiDungBiKhoa);
   const days = data.aiTheoNgay.length || data.buaAnTheoNgay.length;
-  // Kỳ của chính dữ liệu đang hiển thị (khi đổi kỳ, dữ liệu cũ còn hiện mờ tới lúc có số mới).
-  const shown = data.aiTheoNgay.length ? { from: data.aiTheoNgay[0].ngay, to: data.aiTheoNgay[data.aiTheoNgay.length - 1].ngay } : period;
-  const endsToday = shown.to === todayStr();
   const failPct = data.soAnhAIXuLy > 0 ? (data.soLanAIThatBai / data.soAnhAIXuLy) * 100 : null;
   const meals = data.buaAnTheoNgay;
   const n = meals.length;
@@ -118,43 +92,40 @@ function Content({ data, period }: { data: AdminStatistics; period: { from: stri
   return (
     <>
       <LedgerBook label="Số liệu tổng hợp" className="mt-0">
-        <SectionTitle title="Mục A · Sổ người dùng & bữa ăn" chip="toàn thời gian" />
+        <SectionTitle title="Người dùng & bữa ăn" chip="toàn thời gian" />
         <TallyGroup
           items={[
-            { label: "Tổng người dùng", value: fmt(data.tongNguoiDung), hint: "kể cả tài khoản chờ xác thực", icon: <Users />, tone: "ink" },
+            { label: "Tổng người dùng", value: fmt(data.tongNguoiDung), hint: "kể cả tài khoản chờ xác thực", tone: "ink" },
             {
               label: "Đang hoạt động",
               value: fmt(data.nguoiDungHoatDong),
               hint: pending > 0 ? `${fmt(pending)} tài khoản còn chờ xác thực email` : "đã xác thực email, không bị khóa",
-              icon: <UserCheck />,
               tone: "green",
             },
-            { label: "Bị khóa", value: fmt(data.nguoiDungBiKhoa), hint: "đã bị quản trị viên khóa", icon: <Lock />, tone: "red" },
-            { label: "Tổng bữa ăn", value: fmt(data.tongBuaAn), hint: "bữa đã xác nhận, chưa xóa", icon: <UtensilsCrossed />, tone: "ink" },
+            { label: "Bị khóa", value: fmt(data.nguoiDungBiKhoa), hint: "đã bị quản trị viên khóa", tone: data.nguoiDungBiKhoa > 0 ? "red" : "ink" },
+            { label: "Tổng bữa ăn", value: fmt(data.tongBuaAn), hint: "bữa đã xác nhận, chưa xóa", tone: "ink" },
           ]}
         />
 
         <SectionTitle
           className="mt-6"
-          title="Mục B · Sổ nhận diện AI"
+          title="Nhận diện AI"
           chip={`${days} ngày${days ? `: ${range(data.aiTheoNgay)}` : ""}`}
         />
         <TallyGroup
           items={[
-            { label: "Ảnh AI đã xử lý", value: fmt(data.soAnhAIXuLy), hint: `lượt nhận diện ghi trong ${days} ngày`, icon: <Camera />, tone: "blue" },
+            { label: "Ảnh AI đã xử lý", value: fmt(data.soAnhAIXuLy), hint: `lượt nhận diện ghi trong ${days} ngày`, tone: "blue" },
             {
               label: "Lần AI thất bại",
               value: fmt(data.soLanAIThatBai),
               hint: `không nhận được phản hồi từ AI${failPct !== null ? ` (≈ ${fmt(failPct, 1)}%)` : ""}`,
-              icon: <Bot />,
-              tone: "red",
+              tone: data.soLanAIThatBai > 0 ? "red" : "ink",
             },
             {
               label: "Tỷ lệ AI chính xác",
               value: data.tyLeAIChinhXacPhanTram === null ? "–" : fmt(data.tyLeAIChinhXacPhanTram, 1),
               unit: data.tyLeAIChinhXacPhanTram === null ? undefined : "%",
               hint: accuracyHint(data.soBuaAIDaXacNhan),
-              icon: <Target />,
               tone: "green",
             },
             {
@@ -162,14 +133,10 @@ function Content({ data, period }: { data: AdminStatistics; period: { from: stri
               value: data.thoiGianXuLyAITrungBinhMs === null ? "–" : fmt(data.thoiGianXuLyAITrungBinhMs / 1000, 1),
               unit: data.thoiGianXuLyAITrungBinhMs === null ? undefined : "giây",
               hint: "chỉ tính lượt thành công",
-              icon: <Timer />,
               tone: "ink",
             },
           ]}
         />
-        <p className="serif-note mt-3 text-[13.5px]">
-          Số liệu AI tính trong kỳ {formatDate(shown.from)} – {formatDate(shown.to)} ({days} ngày{endsToday ? ", tới hết hôm nay" : ""}). Mục A luôn là toàn thời gian.
-        </p>
       </LedgerBook>
 
       <div className="mt-6 grid gap-5 lg:grid-cols-2">
@@ -209,7 +176,6 @@ function Content({ data, period }: { data: AdminStatistics; period: { from: stri
             unit="tài khoản mới"
             label={`Biểu đồ vùng số tài khoản mới mỗi ngày, tổng ${fmt(sum(data.nguoiDungMoiTheoNgay))} trong ${data.nguoiDungMoiTheoNgay.length} ngày`}
           />
-          <p className="mt-1 text-xs text-pencil">rê chuột lên chấm để xem số liệu từng ngày</p>
         </ChartCard>
 
         <ChartCard title="Lượt nhận diện AI" sub={`${fmt(sum(data.aiTheoNgay))} lượt / ${data.aiTheoNgay.length} ngày`}>
@@ -220,17 +186,7 @@ function Content({ data, period }: { data: AdminStatistics; period: { from: stri
             unit="lượt nhận diện"
             label={`Biểu đồ vùng số lượt nhận diện AI mỗi ngày, tổng ${fmt(sum(data.aiTheoNgay))} lượt trong ${data.aiTheoNgay.length} ngày`}
           />
-          <p className="mt-1 text-xs text-pencil">rê chuột lên chấm để xem số liệu từng ngày</p>
         </ChartCard>
-      </div>
-
-      <div className="mt-9 grid items-start gap-6 md:grid-cols-2 xl:grid-cols-[1.2fr_1fr_1fr]">
-        <NoteSticky tone="pink" title="🔐 Quyền riêng tư">
-          Quản trị viên <b>không xem bữa ăn, ảnh món ăn hay hồ sơ</b> của người dùng. Mọi con số ở đây chỉ là số đếm tổng hợp, ẩn danh.
-        </NoteSticky>
-        <NoteSticky tone="blue" tilt="1deg" title="Cách tính “chính xác”">
-          Trong các lượt AI thành công gắn với bữa đã xác nhận: tỷ lệ bữa người dùng <i>không phải sửa</i> món hay khẩu phần.
-        </NoteSticky>
       </div>
     </>
   );
@@ -251,7 +207,6 @@ export function AdminStatsPage() {
       <AdminHeader
         crumb="Thống kê"
         title="Thống kê hệ thống"
-        description="Số liệu tổng hợp theo kỳ bạn chọn. Quản trị viên không xem được dữ liệu cá nhân hay bữa ăn của người dùng."
         extra={
           !customError ? (
             <div>
@@ -261,9 +216,9 @@ export function AdminStatsPage() {
         }
       />
 
-      <section aria-label="Chọn kỳ thống kê" className="paper-card mb-6 mt-6 p-4">
+      <section aria-label="Chọn kỳ thống kê" className="mb-6 mt-5 rounded-xl border border-rule bg-sheet p-4 shadow-xs">
         <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2.5">
-          <span className="font-hand text-[17px] text-ink-2">Kỳ thống kê:</span>
+          <span className="text-sm font-semibold text-ink-2">Kỳ thống kê:</span>
           <Tabs value={preset} onValueChange={(v) => setPreset(v as Preset)}>
             <TabsList>
               <TabsTrigger value="7" className="px-3">7 ngày</TabsTrigger>
@@ -280,29 +235,29 @@ export function AdminStatsPage() {
         </div>
         {preset === "custom" && (
           <div className="mt-3.5 flex flex-wrap items-end gap-3">
-            <label className="min-w-[170px] text-sm font-semibold text-ink-2 max-sm:w-full">
-              Từ ngày
-              <Input
-                type="date"
+            <div className="min-w-[170px] text-sm font-semibold text-ink-2 max-sm:w-full">
+              <label htmlFor="stats-from" className="block">Từ ngày</label>
+              <DatePicker
+                id="stats-from"
                 max={custom.to && custom.to < today ? custom.to : today}
                 value={custom.from}
-                onChange={(e) => setCustom((c) => ({ ...c, from: e.target.value }))}
+                onChange={(v) => setCustom((c) => ({ ...c, from: v }))}
                 aria-invalid={!!customError}
-                className="mt-1"
+                className="mt-1 font-normal"
               />
-            </label>
-            <label className="min-w-[170px] text-sm font-semibold text-ink-2 max-sm:w-full">
-              Đến ngày
-              <Input
-                type="date"
+            </div>
+            <div className="min-w-[170px] text-sm font-semibold text-ink-2 max-sm:w-full">
+              <label htmlFor="stats-to" className="block">Đến ngày</label>
+              <DatePicker
+                id="stats-to"
                 min={custom.from || undefined}
                 max={today}
                 value={custom.to}
-                onChange={(e) => setCustom((c) => ({ ...c, to: e.target.value }))}
+                onChange={(v) => setCustom((c) => ({ ...c, to: v }))}
                 aria-invalid={!!customError}
-                className="mt-1"
+                className="mt-1 font-normal"
               />
-            </label>
+            </div>
             <span className="pb-2 text-xs text-pencil">tối đa {MAX_DAYS} ngày, không quá hôm nay</span>
           </div>
         )}
@@ -322,7 +277,7 @@ export function AdminStatsPage() {
         </LedgerBook>
       ) : (
         <div className={cn("transition-opacity", isFetching && "opacity-70")}>
-          <Content data={data} period={period} />
+          <Content data={data} />
         </div>
       )}
     </div>
